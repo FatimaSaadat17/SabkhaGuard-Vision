@@ -3,151 +3,350 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore Sentinel-2 imagery, soil label coverage and model results for the Liwa Crescent.">
-  <title>Liwa Salinity Dashboard · SabkhaGuard Vision</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="generated/data.js" defer></script>
-  <script src="dashboard.js" defer></script>
+  <meta name="description" content="SabkhaGuard Vision turns satellite imagery, historical EAD map labels and water-quality scenarios into a transparent salinity-screening workflow for Liwa farms.">
+  <meta name="theme-color" content="#082b22">
+  <title>SabkhaGuard Vision · Liwa salinity intelligence</title>
+  <link rel="stylesheet" href="styles.css?v=20261206-2">
+  <script src="data/model-data.js?v=20261206-2" defer></script>
+  <script src="data/evidence.js?v=20261206-2" defer></script>
+  <script src="dashboard.js?v=20261206-2" defer></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="frame topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>SabkhaGuard <strong>Vision</strong></span></div>
-      <nav aria-label="Dashboard sections"><a href="#map">Stress map</a><a id="verification-link" href="#verification" hidden>Field checks</a><a id="blending-link" href="#blending" hidden>Water blending</a><a id="diagnostics-link" href="#diagnostics" hidden>Training plots</a></nav>
-    </div>
+  <div class="reading-progress" aria-hidden="true"><i id="reading-progress"></i></div>
+
+  <header class="site-header" id="site-header">
+    <a class="wordmark" href="#home" aria-label="SabkhaGuard Vision home">
+      <span class="wordmark-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>SabkhaGuard</span><small>VISION</small>
+    </a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+      <a href="#method">Method</a>
+      <a href="#map">Risk map</a>
+      <a href="#farms">Farms</a>
+      <a href="#blend">Blend lab</a>
+      <a href="#evidence">Evidence</a>
+    </nav>
+    <a class="header-cta" href="#map">Open the map</a>
   </header>
-  <main class="frame">
-    <section class="intro" aria-labelledby="title">
-      <div>
-        <p class="location">Al Dhafra, Abu Dhabi</p>
-        <h1 id="title">Liwa salinity dashboard</h1>
+
+  <main>
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="hero-image" aria-hidden="true"></div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-grid">
+        <div class="hero-copy reveal">
+          <p class="eyebrow light"><span></span>Liwa Crescent · Abu Dhabi</p>
+          <h1 id="hero-title">What the desert<br>can’t tell you.</h1>
+          <p class="hero-intro">Satellite screening for the salt stress hiding beneath Liwa’s farms—connected to groundwater context and a transparent freshwater-blending prototype.</p>
+          <div class="hero-actions">
+            <a class="button button-light" href="#map">Explore the live map</a>
+            <a class="text-link light-link" href="#method">See how it works</a>
+          </div>
+        </div>
+
+        <aside class="hero-signal reveal" aria-label="Current screening status">
+          <div class="signal-topline"><span>Screening signal</span><i>Live prototype</i></div>
+          <strong><span id="hero-plot-count">25</span> plots</strong>
+          <p>High modeled soil risk overlaps a high historical groundwater salinity band.</p>
+          <div class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <small>Follow-up required · not a field diagnosis</small>
+        </aside>
+      </div>
+      <a class="hero-scroll" href="#method"><span>Scroll to investigate</span><i aria-hidden="true"></i></a>
+    </section>
+
+    <div class="ticker" aria-label="Project facts">
+      <div class="ticker-track">
+        <span>10 years Sentinel-2</span><i>✦</i><span>25 farms shortlisted</span><i>✦</i><span>0 real field checks</span><i>✦</i><span>U-Net stress screening</span><i>✦</i><span>Mock blend laboratory</span><i>✦</i>
+        <span aria-hidden="true">10 years Sentinel-2</span><i aria-hidden="true">✦</i><span aria-hidden="true">25 farms shortlisted</span><i aria-hidden="true">✦</i><span aria-hidden="true">0 real field checks</span><i aria-hidden="true">✦</i><span aria-hidden="true">U-Net stress screening</span><i aria-hidden="true">✦</i><span aria-hidden="true">Mock blend laboratory</span><i aria-hidden="true">✦</i>
+      </div>
+    </div>
+
+    <section class="manifesto section-dark" id="method" aria-labelledby="manifesto-title">
+      <div class="section-shell manifesto-grid">
+        <div class="manifesto-heading reveal">
+          <p class="eyebrow light"><span></span>The problem, made visible</p>
+          <h2 id="manifesto-title">Salt is invisible.<br><em>Its damage isn’t.</em></h2>
+        </div>
+        <div class="organic-note reveal">
+          <p>Repeated irrigation with naturally saline groundwater can leave salts behind. Crops then struggle to take up water and nutrients—even when the soil looks ordinary from above.</p>
+          <strong>SabkhaGuard tells us where to investigate first.</strong>
+        </div>
+      </div>
+
+      <div class="section-shell method-rail">
+        <article class="method-card reveal">
+          <span class="method-label">Screen</span>
+          <h3>Read the land</h3>
+          <p>Sentinel-2 seasonal composites, NDVI, moisture and salinity indicators reveal persistent agricultural stress patterns.</p>
+          <div class="method-art scan-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article class="method-card reveal">
+          <span class="method-label">Connect</span>
+          <h3>Trace the water</h3>
+          <p>High U-Net risk is overlaid with historical EAD groundwater salinity bands to create a farm follow-up list.</p>
+          <div class="method-art rings-art" aria-hidden="true"><i></i><i></i><i></i></div>
+        </article>
+        <article class="method-card reveal">
+          <span class="method-label">Act</span>
+          <h3>Blend with proof</h3>
+          <p>Once field values exist, a transparent mixing equation estimates the Ma Hawa freshwater share required.</p>
+          <div class="method-art blend-art" aria-hidden="true"><i></i><i></i><b></b></div>
+        </article>
       </div>
     </section>
 
-    <div class="guide">
-      <section class="panel guide-card" aria-labelledby="labels-guide-title">
-        <h2 id="labels-guide-title">What are EAD soil labels?</h2>
-        <ul class="plain-list">
-          <li><strong>EAD</strong> stands for Environment Agency – Abu Dhabi.</li>
-          <li>EAD's historical soil survey assigns a salt level to each mapped area. We group these <strong>labels</strong> into low, moderate, and high.</li>
-          <li>One label can cover many map squares. The public map provides area categories, and current farm conditions still need soil tests.</li>
-        </ul>
-      </section>
-      <section class="panel guide-card" aria-labelledby="model-guide-title">
-        <h2 id="model-guide-title">What does U‑Net do?</h2>
-        <ul class="plain-list">
-          <li><strong>U‑Net</strong> learns which patterns in and around each satellite map square match the historical EAD labels.</li>
-          <li>It flags <strong>low or high risk</strong> for follow-up. The moderate category needs examples from more areas before it can be tested.</li>
-          <li><strong>Field soil tests</strong> are needed to learn how well the model identifies salt in the soil today.</li>
-        </ul>
-      </section>
-    </div>
-
-    <p class="notice" id="unavailable" role="status">Preparing the dashboard data…</p>
-
-    <div id="dashboard" hidden>
-      <section class="mock-notice" id="prototype-notice" aria-labelledby="prototype-title" hidden>
-        <h2 id="prototype-title">Prototype data notice</h2>
-        <ul class="plain-list">
-          <li><strong>The satellite imagery, EAD map layers and 25 plot IDs are project data.</strong></li>
-          <li><strong>The irrigation sources, well tests, soil tests, crop targets, irrigation demand and Ma Hawa water tests shown in the prototype are mock data.</strong></li>
-          <li>The mock values demonstrate how Steps 2 and 3 work. They are not measurements, farm confirmations or operational recommendations.</li>
-        </ul>
-      </section>
-      <dl class="stats" aria-label="Site overview">
-        <div><dt>Likely farmland map squares</dt><dd id="stat-pixels">—</dd></div>
-        <div><dt>Squares with one EAD label</dt><dd id="stat-coverage">—</dd></div>
-        <div><dt>Satellite images in basemap</dt><dd id="stat-scenes">—</dd></div>
-        <div><dt>Squares used for testing</dt><dd id="stat-holdout">—</dd></div>
-      </dl>
-
-      <div class="workbench" id="map">
-        <section class="panel map-panel" aria-labelledby="map-title">
-          <div class="map-header">
-            <div><h2 id="map-title">Step 1 · Screen for stress</h2><p id="map-period">Sentinel‑2</p></div>
-            <div class="layers" role="group" aria-label="Map layer">
-              <button type="button" data-layer="coverage" aria-pressed="true">EAD soil map</button>
-              <button type="button" data-layer="unet" aria-pressed="false">U‑Net</button>
-              <button type="button" data-layer="ndvi" aria-pressed="false" hidden>Greenness (NDVI)</button>
-            </div>
-          </div>
-          <div id="viewport" class="viewport" tabindex="0" aria-label="Satellite map. Drag or use arrow keys to pan after zooming.">
-            <div id="plane" class="map-plane">
-              <img src="generated/satellite.jpg" alt="Sentinel‑2 natural-color satellite imagery of the Liwa Crescent" draggable="false">
-              <img id="overlay" src="generated/coverage.png" alt="Historical EAD mapped soil salinity over candidate farmland" draggable="false">
-            </div>
-            <div class="map-controls" role="group" aria-label="Map zoom">
-              <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
-              <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
-              <button id="reset" type="button" aria-label="Reset map view" title="Reset map view">↺</button>
-            </div>
-            <div class="scale" aria-hidden="true"><span id="scale-label"></span><i id="scale-bar"></i></div>
-          </div>
-          <ul class="plain-list map-foot"><li id="map-note"></li><li id="resolution"></li></ul>
-        </section>
-
-        <aside class="panel legend-panel" aria-labelledby="legend-title">
-          <div><h2 id="legend-title">Mapped soil labels</h2><ul class="plain-list"><li id="legend-caption"></li></ul></div>
-          <ul id="legend" class="legend" aria-live="polite"></ul>
-        </aside>
+    <section class="map-story" id="map" aria-labelledby="map-heading">
+      <div class="section-shell section-intro reveal">
+        <p class="eyebrow"><span></span>Step 1 · Satellite screening</p>
+        <div>
+          <h2 id="map-heading">Read the land<br>like a living system.</h2>
+          <p>Switch between the historical EAD mapped labels, the U-Net screening output and vegetation greenness. Zoom and drag to inspect the Liwa Crescent.</p>
+        </div>
       </div>
 
-      <section class="panel models-panel" aria-labelledby="imagery-title">
-        <h2 id="imagery-title">What went into the map?</h2>
-        <ul class="plain-list">
-          <li id="imagery-summary"></li>
-          <li><strong>NDVI</strong> shows vegetation greenness. <strong>NDMI</strong> responds to vegetation moisture. <strong>SI1</strong> highlights bright surfaces, including sand and salt.</li>
-          <li>Clouds and unusable imagery are masked. Training and test patches come from separate areas.</li>
-          <li id="climate-summary" hidden></li>
-        </ul>
-      </section>
-      <section class="panel models-panel" id="verification" aria-labelledby="verification-title" hidden>
-        <h2 id="verification-title">Step 2 · Check the shortlisted plots</h2>
-        <ul class="plain-list">
-          <li id="verification-summary"></li>
-          <li>The 25 plots met two map conditions. U‑Net flagged high soil risk, and the same area falls in a high historical EAD groundwater salinity band.</li>
-          <li>The map overlap creates a follow-up list. It does not prove that a plot currently uses groundwater or has saline soil today.</li>
-          <li id="verification-status"></li>
-          <li id="verification-mock-status" hidden></li>
-          <li><strong>Mock-data method</strong> — fictional well TDS values stay inside each plot’s historical EAD groundwater band, and fictional soil ECe values are placed in the prototype’s high class.</li>
-          <li><strong>Irrigation source</strong> records the water source used by the plot and the supplying well ID when groundwater is used.</li>
-          <li><strong>Well salinity</strong> records a dated supplying-well test using total dissolved solids (TDS) and water electrical conductivity (ECw).</li>
-          <li><strong>Soil salinity</strong> records a dated laboratory sample using its GPS location, depth and saturated-paste electrical conductivity (ECe).</li>
-          <li><a href="../outputs/step2-groundwater/plot_verification.csv" download>Download the blank real-data worksheet</a> for future field records.</li>
-          <li><a href="../data/mock/plot_verification_mock.csv" download>Download the mock verification records</a> used by this prototype.</li>
-          <li><a href="../outputs/step2-groundwater/overlap_preview.png">View the historical groundwater overlay</a> to see where the two map signals overlap.</li>
-        </ul>
-      </section>
-      <section class="panel models-panel" id="blending" aria-labelledby="blending-title" hidden>
-        <h2 id="blending-title">Step 3 · Estimate the freshwater needed</h2>
-        <ul class="plain-list">
-          <li id="blending-summary"></li>
-          <li id="blending-mock-status" hidden></li>
-          <li id="blending-mock-inputs" hidden></li>
-          <li id="blending-mock-range" hidden></li>
-          <li><strong>Supplying-well ECw</strong> describes the salt level in the groundwater.</li>
-          <li><strong>Ma Hawa ECw</strong> describes the salt level in the supplementary freshwater.</li>
-          <li><strong>Target ECw</strong> is a crop-appropriate irrigation-water target supplied by an agronomist or approved source.</li>
-          <li><strong>Daily irrigation demand</strong> is the fixed amount of water the plot needs each day.</li>
-          <li>The calculator estimates the freshwater percentage, groundwater percentage, freshwater litres per day and groundwater litres per day.</li>
-          <li>The plot-by-plot status explains which input is missing or displays the calculated prototype estimate.</li>
-          <li><a href="../outputs/step3-blending/blending_results.csv" download>Download the real-data status</a>. These rows remain pending until real field records are supplied.</li>
-          <li><a href="../outputs/step3-mock/blending_results.csv" download>Download the mock prototype estimates</a>. Every row is labeled as mock data.</li>
-        </ul>
-      </section>
-      <section class="panel models-panel" id="diagnostics" aria-labelledby="diagnostics-title" hidden>
-        <h2 id="diagnostics-title">Training plots</h2>
-        <ul class="plain-list">
-          <li id="training-summary"></li>
-          <li>Training loss shows how well U‑Net learns the historical map labels. Independent field validation and test loss are pending.</li>
-        </ul>
-        <div class="plots">
-          <figure><figcaption>U‑Net training loss</figcaption><img src="generated/unet-loss.png" loading="lazy" alt="Mean training batch loss by epoch for each training window"></figure>
-          <figure><figcaption>Unique labeled locations by class</figcaption><img src="generated/label-support.png" loading="lazy" alt="Training and holdout pixel and polygon counts for the low and high classes, on a log scale"></figure>
+      <div class="section-shell map-stage reveal">
+        <div class="map-toolbar">
+          <div>
+            <span class="status-dot"></span>
+            <strong>Liwa Crescent</strong>
+            <small id="map-period">Loading imagery window…</small>
+          </div>
+          <div class="layer-switcher" role="group" aria-label="Map layer">
+            <button type="button" data-layer="coverage" aria-pressed="true">EAD labels</button>
+            <button type="button" data-layer="unet" aria-pressed="false">U-Net risk</button>
+            <button type="button" data-layer="ndvi" aria-pressed="false">NDVI</button>
+          </div>
         </div>
-      </section>
-      <footer><ul class="plain-list"><li><a id="source-ead">EAD historical soil map</a></li><li><a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED">Copernicus Sentinel‑2</a></li><li><a href="https://esa-worldcover.org/en">ESA WorldCover</a></li></ul></footer>
-    </div>
+
+        <div id="viewport" class="map-viewport" tabindex="0" aria-label="Interactive Liwa satellite map. Zoom, drag, or use arrow keys to pan.">
+          <div id="plane" class="map-plane">
+            <img src="assets/model/satellite.jpg" alt="Sentinel-2 natural-color satellite imagery of the Liwa Crescent" draggable="false">
+            <img id="overlay" src="assets/model/coverage.png" alt="Historical EAD mapped soil salinity over candidate farmland" draggable="false">
+          </div>
+          <div class="map-scanline" aria-hidden="true"></div>
+          <div class="map-controls" role="group" aria-label="Map zoom controls">
+            <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+            <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+            <button id="reset" type="button">Reset</button>
+          </div>
+          <div class="map-coordinate" aria-hidden="true">23.13° N&nbsp;&nbsp;53.76° E</div>
+          <div class="map-scale" aria-hidden="true"><span id="scale-label">20 km</span><i id="scale-bar"></i></div>
+
+          <aside class="map-legend" aria-live="polite">
+            <p id="legend-kicker">Selected layer</p>
+            <h3 id="legend-title">Historical soil levels</h3>
+            <p id="legend-caption">Counts of map squares in each category.</p>
+            <ul id="legend"></ul>
+          </aside>
+        </div>
+
+        <div class="map-meta">
+          <p><strong id="map-note">Historical soil survey over satellite imagery</strong><span id="resolution">Each map square is 60 m wide</span></p>
+          <p class="truth-note"><span>Important</span> Historical EAD labels support model training. They are not current laboratory soil measurements.</p>
+        </div>
+      </div>
+
+      <dl class="section-shell metric-strip" aria-label="Satellite dataset summary">
+        <div><dt>Sentinel-2 scenes</dt><dd id="stat-scenes">120</dd></div>
+        <div><dt>Imagery window</dt><dd id="stat-years">2017–26</dd></div>
+        <div><dt>Training locations</dt><dd id="stat-training-locations">3,094</dd></div>
+        <div><dt>Holdout accuracy</dt><dd id="stat-holdout-accuracy">98.78%</dd></div>
+        <div><dt>High-risk pixels</dt><dd id="stat-high-risk">210</dd></div>
+        <div><dt>EAD map coverage</dt><dd id="stat-coverage">100%</dd></div>
+      </dl>
+    </section>
+
+    <section class="farms-section" id="farms" aria-labelledby="farms-heading">
+      <div class="section-shell farms-layout">
+        <div class="farms-lead reveal">
+          <p class="eyebrow light"><span></span>Step 2 · Groundwater context</p>
+          <h2 id="farms-heading"><span>25</span> farms<br>to investigate.</h2>
+          <p>Each plot met two map conditions: high modeled soil risk and a high historical groundwater salinity band.</p>
+          <div class="truth-counter">
+            <strong>0 / 25</strong>
+            <span>have all three real field checks</span>
+          </div>
+          <div class="groundwater-proof" aria-label="Groundwater overlay results">
+            <div><strong id="overlap-pixels">187</strong><span>high-risk pixels in groundwater ≥4,000 mg/L</span></div>
+            <div><strong id="overlap-hectares">21.6 ha</strong><span>mapped overlap inside the 25 candidate plots</span></div>
+          </div>
+          <a class="button button-acid" href="data/field-verification-template.csv" download>Download field worksheet</a>
+        </div>
+
+        <div class="farm-list reveal" id="farm-list" aria-label="Top shortlisted plots"></div>
+      </div>
+
+      <div class="section-shell field-checks reveal">
+        <div><span>Required check</span><strong>Irrigation source</strong><p>Confirm the supplying water source and the well ID when groundwater is used.</p></div>
+        <div><span>Required check</span><strong>Current well salinity</strong><p>Record a recent TDS and ECw test at the supplying-well outlet.</p></div>
+        <div><span>Required check</span><strong>Field soil sample</strong><p>Collect a GPS-linked laboratory ECe result with date and depth.</p></div>
+      </div>
+    </section>
+
+    <section class="blend-section" id="blend" aria-labelledby="blend-heading">
+      <div class="section-shell section-intro blend-intro reveal">
+        <p class="eyebrow"><span></span>Step 3 · Freshwater blending</p>
+        <div>
+          <h2 id="blend-heading">Turn salinity into<br>a water decision.</h2>
+          <p>Move the prototype inputs to see how the freshwater share changes. Every value below is illustrative until real farm and Ma Hawa tests replace it.</p>
+        </div>
+      </div>
+
+      <div class="section-shell blend-lab reveal">
+        <div class="lab-controls">
+          <div class="lab-title"><span>Interactive prototype</span><strong>Blend lab</strong><i>Mock inputs</i></div>
+
+          <label class="range-control" for="well-ec">
+            <span>Supplying-well ECw <output id="well-ec-output">17.15 dS/m</output></span>
+            <input id="well-ec" type="range" min="3.1" max="25" step="0.05" value="17.15">
+          </label>
+          <label class="range-control" for="target-ec">
+            <span>Target irrigation ECw <output id="target-ec-output">3.00 dS/m</output></span>
+            <input id="target-ec" type="range" min="0.5" max="6" step="0.1" value="3">
+          </label>
+          <label class="range-control" for="awg-ec">
+            <span>Ma Hawa ECw <output id="awg-ec-output">0.10 dS/m</output></span>
+            <input id="awg-ec" type="range" min="0" max="2" step="0.05" value="0.1">
+          </label>
+          <label class="range-control" for="daily-demand">
+            <span>Daily irrigation demand <output id="daily-demand-output">12,500 L/day</output></span>
+            <input id="daily-demand" type="range" min="5000" max="30000" step="500" value="12500">
+          </label>
+
+          <div class="formula-card">
+            <span>Project-plan equation</span>
+            <code>freshwater share = (ECg − ECtarget) ÷ (ECg − ECa)</code>
+          </div>
+        </div>
+
+        <div class="lab-result">
+          <div class="result-topline"><span>Estimated freshwater share</span><i>Prototype only</i></div>
+          <strong class="result-value" id="freshwater-share">82.99%</strong>
+          <div class="mix-bar" aria-label="Freshwater and groundwater proportions">
+            <i id="freshwater-bar"></i><b id="groundwater-bar"></b>
+          </div>
+          <div class="mix-key"><span><i></i>Ma Hawa freshwater</span><span><i></i>Groundwater</span></div>
+          <div class="volume-grid">
+            <div><span>Freshwater</span><strong id="freshwater-volume">10,374</strong><small>L/day</small></div>
+            <div><span>Groundwater</span><strong id="groundwater-volume">2,126</strong><small>L/day</small></div>
+          </div>
+          <div class="water-system" aria-hidden="true">
+            <div class="source source-awg"><i></i><span>AWG</span></div>
+            <div class="pipe pipe-a"></div>
+            <div class="source source-well"><i></i><span>Well</span></div>
+            <div class="pipe pipe-b"></div>
+            <div class="tank"><i></i><b></b><span>Blend</span></div>
+            <div class="pipe pipe-c"></div>
+            <div class="field-lines"><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-shell prototype-warning reveal">
+        <strong>What this number does not know yet</strong>
+        <ul>
+          <li>Actual Ma Hawa output and energy demand</li>
+          <li>Crop-specific salinity target and leaching need</li>
+          <li>Confirmed irrigation source and supplying well</li>
+          <li>Current field soil ECe and operational cost</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="evidence-section" id="evidence" aria-labelledby="evidence-heading">
+      <div class="section-shell evidence-heading reveal">
+        <p class="eyebrow light"><span></span>Evidence without overclaiming</p>
+        <h2 id="evidence-heading">A model can agree<br>with a map.<br><em>That is not field truth.</em></h2>
+        <p>These diagnostics show agreement with historical EAD mapped classes. Independent validation against current, GPS-linked laboratory samples is still pending.</p>
+      </div>
+
+      <dl class="section-shell model-scoreboard reveal" aria-label="Ten-year U-Net results">
+        <div><dt>Spatial holdout accuracy</dt><dd id="evidence-accuracy">98.78%</dd><small>81 of 82 historical EAD labels matched</small></div>
+        <div><dt>Holdout macro F1</dt><dd id="evidence-f1">89.69%</dd><small>Balanced across low and high classes</small></div>
+        <div><dt>High-class recall</dt><dd id="evidence-recall">66.67%</dd><small>2 of 3 high-class holdout pixels detected</small></div>
+        <div><dt>Training observations</dt><dd id="evidence-observations">30,940</dd><small>3,094 locations across ten seasons</small></div>
+      </dl>
+
+      <div class="section-shell chart-grid">
+        <figure class="chart-card reveal"><figcaption><span>Learning curve</span>U-Net training loss</figcaption><img src="assets/model/unet-loss.png" loading="lazy" alt="U-Net mean training loss by epoch"></figure>
+        <figure class="chart-card reveal"><figcaption><span>Map agreement</span>Training and holdout accuracy</figcaption><img src="assets/model/unet-accuracy.png" loading="lazy" alt="U-Net accuracy against historical EAD map labels"></figure>
+        <figure class="chart-card reveal"><figcaption><span>Error pattern</span>Holdout confusion matrix</figcaption><img src="assets/model/unet-confusion.png" loading="lazy" alt="Confusion matrix comparing U-Net predictions with historical EAD mapped labels"></figure>
+        <figure class="chart-card reveal"><figcaption><span>Class balance</span>Label support</figcaption><img src="assets/model/label-support.png" loading="lazy" alt="Training and holdout support for low and high mapped classes"></figure>
+      </div>
+    </section>
+
+    <section class="later-section" id="later" aria-labelledby="later-heading">
+      <div class="section-shell later-head reveal">
+        <p class="eyebrow"><span></span>Designed for what comes next</p>
+        <h2 id="later-heading">The system grows<br>with the evidence.</h2>
+      </div>
+      <div class="section-shell later-grid">
+        <article class="later-card reveal">
+          <span>Later · Allocation</span>
+          <strong class="later-fact" id="later-allocation">Current input · 25 plots / 21.6 ha overlap</strong>
+          <h3>Send scarce freshwater where it matters most.</h3>
+          <p>Rank verified farms by risk, demand and feasible AWG supply. Blocked until irrigation sources and current measurements are confirmed.</p>
+        </article>
+        <article class="later-card reveal">
+          <span>Later · Forecast</span>
+          <strong class="later-fact" id="later-forecast">Current input · 10 annual composites / 120 scenes</strong>
+          <h3>Compare with-and-without intervention scenarios.</h3>
+          <p>The satellite history is ready. Intervention-response labels and credible future climate and groundwater assumptions are not.</p>
+        </article>
+        <article class="later-card reveal">
+          <span>Later · AI coordinator</span>
+          <strong class="later-fact" id="later-ai">Current input · 30,940 observations / 25 plot rows</strong>
+          <h3>Explain the evidence without inventing it.</h3>
+          <p>Qwen-assisted retrieval and calculation summaries can be added with a strict link back to every source, model result and mock value.</p>
+        </article>
+        <article class="later-card reveal">
+          <span>Later · Delivery</span>
+          <strong class="later-fact later-fact-mock" id="later-delivery">Mock scenario · 392,553 L/day freshwater</strong>
+          <h3>Prototype the route from air to root.</h3>
+          <p>The blend formula produces a scenario volume. AWG output, tank sizing, pipe losses and farm layout still need verification before CAD.</p>
+        </article>
+        <article class="later-card reveal">
+          <span>Later · Impact</span>
+          <strong class="later-fact later-fact-blocked" id="later-impact">Blocked · operating data unavailable</strong>
+          <h3>Measure groundwater and cost savings.</h3>
+          <p>Verified AWG production, energy, irrigation, crop yield and pricing data are required for a defensible impact claim.</p>
+        </article>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="section-shell footer-top">
+      <div><p>SabkhaGuard Vision</p><h2>Protect every drop.</h2></div>
+      <a class="button button-light" href="#home">Back to the top</a>
+    </div>
+    <div class="section-shell footer-bottom">
+      <p>Ma Hawa Environment Award prototype · Liwa Crescent, Abu Dhabi</p>
+      <nav aria-label="Data sources">
+        <a id="source-ead" href="#">EAD historical soil map</a>
+        <a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED">Sentinel-2</a>
+        <a href="../data/real-data-acquisition-plan.md">Data acquisition plan</a>
+      </nav>
+    </div>
+  </footer>
+
+  <dialog class="plot-dialog" id="plot-dialog" aria-labelledby="plot-dialog-title">
+    <button class="dialog-close" id="dialog-close" type="button" aria-label="Close plot detail">Close</button>
+    <p class="eyebrow"><span></span>Shortlisted farm</p>
+    <h2 id="plot-dialog-title">Plot</h2>
+    <p id="plot-dialog-location" class="dialog-location"></p>
+    <div class="dialog-status"><span>Mock field record</span>For prototype demonstration only</div>
+    <dl class="dialog-metrics">
+      <div><dt>Modeled overlap</dt><dd id="dialog-overlap"></dd></div>
+      <div><dt>Historical groundwater band</dt><dd id="dialog-band"></dd></div>
+      <div><dt>Mock well ECw</dt><dd id="dialog-ecw"></dd></div>
+      <div><dt>Mock soil ECe</dt><dd id="dialog-ece"></dd></div>
+    </dl>
+    <div class="dialog-next"><strong>Before any real recommendation</strong><p>Confirm the irrigation source, collect a current supplying-well test, and obtain a GPS-linked laboratory soil sample.</p></div>
+  </dialog>
+
+  <noscript><p class="noscript">JavaScript is required for the interactive map and blending prototype.</p></noscript>
 </body>
 </html>
