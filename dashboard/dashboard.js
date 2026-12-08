@@ -327,8 +327,9 @@ function setupNavigation() {
     toggle.textContent = "Menu";
   });
 
-  const links = [...nav.querySelectorAll("a")];
-  const sections = links.filter((link) => link.hash).map((link) => document.querySelector(link.hash)).filter(Boolean);
+  // Impact tabs update their own navigation state in experience.js.
+  const links = [...nav.querySelectorAll("a:not([data-card-link])")];
+  const sections = [...new Set(links.filter((link) => link.hash).map((link) => document.querySelector(link.hash)).filter(Boolean))];
   const spy = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css?v=20261207-3d7">
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
   <link rel="stylesheet" href="three-d.css?v=20261207-3d7">
+  <link rel="stylesheet" href="experience.css?v=20261208-agent4">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
   <script src="map3d.js?v=20261207-3d7" defer></script>
@@ -16,7 +17,8 @@
   <script src="allocation.js?v=20261207-3d7" defer></script>
   <script src="data/model-data.js?v=20261207-3d7" defer></script>
   <script src="data/evidence.js?v=20261207-3d7" defer></script>
-  <script src="dashboard.js?v=20261207-3d7" defer></script>
+  <script src="dashboard.js?v=20261208-cards1" defer></script>
+  <script src="experience.js?v=20261208-agent4" defer></script>
   <script type="module" src="water3d.js?v=20261207-3d7"></script>
   <script type="module" src="journey3d.js?v=20261207-3d7"></script>
 </head>
@@ -31,13 +33,13 @@
     <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
       <a href="how-it-works.html">How it works</a>
-      <a href="#method">Method</a>
-      <a href="#map">Risk map</a>
-      <a href="#farms">Farms</a>
-      <a href="#blend">Blend lab</a>
-      <a href="#evidence">Evidence</a>
+      <a href="#blend">3D water lab</a>
+      <a href="#tab-environment" data-card-link="environment">Environment</a>
+      <a href="#tab-mahawa" data-card-link="mahawa">Ma Hawa</a>
+      <a href="#tab-community" data-card-link="community">Community</a>
+      <a href="#tab-technical" data-card-link="technical">Technical</a>
     </nav>
-    <a class="header-cta" href="#map">Open the map</a>
+    <a class="header-cta" href="#agent-guide">Ask AI guide</a>
   </header>
 
   <main>
@@ -51,8 +53,8 @@
           <h1 id="hero-title">What the desert<br>can’t tell you.</h1>
           <p class="hero-intro">Satellite screening for the salt stress hiding beneath Liwa’s farms—connected to groundwater context and a transparent freshwater-blending prototype.</p>
           <div class="hero-actions">
-            <a class="button button-light" href="#map">Explore the live map</a>
-            <a class="text-link light-link" href="how-it-works.html">See how it works</a>
+            <a class="button button-light" href="how-it-works.html">How it works</a>
+            <a class="text-link light-link" href="#blend">Explore the 3D water lab</a>
           </div>
         </div>
 
@@ -64,7 +66,7 @@
           <small>Follow-up required · not a field diagnosis</small>
         </aside>
       </div>
-      <a class="hero-scroll" href="#method"><span>Scroll to investigate</span><i aria-hidden="true"></i></a>
+      <a class="hero-scroll" href="#experience"><span>Scroll to investigate</span><i aria-hidden="true"></i></a>
     </section>
 
     <div class="ticker" aria-label="Project facts">
@@ -74,6 +76,169 @@
       </div>
     </div>
 
+    <section class="card-experience" id="experience" aria-labelledby="experience-title">
+      <div class="experience-shell">
+        <header class="experience-heading">
+          <div>
+            <p class="eyebrow"><span></span>Four focused impact views</p>
+            <h2 id="experience-title">Choose what<br>matters to you.</h2>
+          </div>
+          <p>Explore the environmental problem, the Ma Hawa business case, the benefits for Liwa farmers, and the evidence behind the model.</p>
+        </header>
+
+        <nav class="card-switcher" role="tablist" aria-label="SabkhaGuard story cards">
+          <button id="tab-environment" type="button" role="tab" aria-selected="true" aria-controls="card-environment" data-card-target="environment">Environment</button>
+          <button id="tab-mahawa" type="button" role="tab" aria-selected="false" aria-controls="card-mahawa" data-card-target="mahawa" tabindex="-1">Ma Hawa</button>
+          <button id="tab-community" type="button" role="tab" aria-selected="false" aria-controls="card-community" data-card-target="community" tabindex="-1">Farmers & community</button>
+          <button id="tab-technical" type="button" role="tab" aria-selected="false" aria-controls="card-technical" data-card-target="technical" tabindex="-1">Technical</button>
+        </nav>
+
+        <div class="experience-grid">
+          <div class="experience-panels">
+
+            <article class="experience-card environment-card" id="card-environment" role="tabpanel" aria-labelledby="tab-environment" data-card="environment">
+              <div class="card-titleline">
+                <div><span>Protecting Liwa & Al Dhafra</span><h3>Salt pressure travels from water to soil to ecosystems.</h3></div>
+                <strong class="source-badge">Environmental case</strong>
+              </div>
+              <div class="impact-stat"><strong>~60%</strong><p>of surface-soil samples in Al Dhafra were classified in the “very high salinity” category in the EAD finding cited by the project brief.</p></div>
+              <div class="problem-loop" aria-label="Salinity problem loop">
+                <div><span>1</span><strong>Pump</strong><p>Farms rely on naturally saline groundwater.</p></div>
+                <div><span>2</span><strong>Evaporate</strong><p>Desert heat removes water and leaves salts behind.</p></div>
+                <div><span>3</span><strong>Accumulate</strong><p>Roots struggle to absorb water and nutrients.</p></div>
+                <div><span>4</span><strong>Degrade</strong><p>Yield, soil structure, vegetation, and habitat weaken.</p></div>
+              </div>
+              <div class="protection-comparison">
+                <section><span>Without targeting</span><h4>Clean water follows guesswork.</h4><ul><li>Late response to crop stress</li><li>Scarce water spread too thinly</li><li>No evidence trail for farm selection</li></ul></section>
+                <section><span>With SabkhaGuard</span><h4>Evidence directs every field visit.</h4><ul><li>Satellite screening before visible decline</li><li>Groundwater context narrows the shortlist</li><li>AWG allocation retains calculations and provenance</li></ul></section>
+              </div>
+              <a class="inline-cta" href="#map">Explore the Liwa risk map</a>
+            </article>
+
+            <article class="experience-card mahawa-card" id="card-mahawa" role="tabpanel" aria-labelledby="tab-mahawa" data-card="mahawa" hidden>
+              <div class="card-titleline">
+                <div><span>Ma Hawa business case</span><h3>Turn atmospheric water into a measurable farm service.</h3></div>
+                <strong class="mock-badge">Prototype assumptions</strong>
+              </div>
+              <div class="benefit-strip" aria-label="Potential Ma Hawa business benefits">
+                <div><strong>Find pilot sites</strong><p>Use the shortlist to prioritize farm visits and confirm which growers need lower-salinity water.</p></div>
+                <div><strong>Size installations</strong><p>Use confirmed water demand and on-site machine output to estimate how many units a farm needs.</p></div>
+                <div><strong>Earn service revenue</strong><p>Offer maintenance, output monitoring, and water-quality reporting to farms that install units.</p></div>
+              </div>
+              <div class="finance-controls">
+                <label><span>Units installed by year 4 <output id="finance-units-output">10</output></span><input id="finance-units" type="range" min="1" max="50" value="10"></label>
+                <label><span>Sale price per unit <output id="finance-price-output">AED 150k</output></span><input id="finance-price" type="range" min="50000" max="300000" step="10000" value="150000"></label>
+                <label><span>Annual service fee per unit <output id="finance-service-output">AED 12k</output></span><input id="finance-service" type="range" min="0" max="50000" step="1000" value="12000"></label>
+              </div>
+              <div class="finance-kpis">
+                <div><small>Year 1 revenue</small><strong id="finance-total">AED 486k</strong></div>
+                <div><small>Year 4 daily output scenario</small><strong id="finance-water">48,000 L/day</strong></div>
+                <div><small>Year 4 service revenue</small><strong id="finance-recurring">AED 120k/year</strong></div>
+                <div><small>Total four-year revenue</small><strong id="finance-four-year">AED 1.81M</strong></div>
+              </div>
+              <div class="benefit-charts">
+                <figure class="benefit-chart"><figcaption><strong>Installed units grow as the pilot expands</strong></figcaption><div id="finance-growth-chart" class="bar-chart"></div></figure>
+                <figure class="benefit-chart"><figcaption><strong>Service revenue builds as more units go live</strong></figcaption><div class="chart-key"><span class="hardware">New unit sales</span><span class="service">Annual service</span></div><div id="finance-value-chart" class="bar-chart"></div></figure>
+              </div>
+              <p class="assumption-note">Mock farm-channel revenue before costs. The scenario installs roughly a quarter of the units each year, assumes every installed unit pays a full year of service, and uses 4,800 L/day per unit as an illustrative output.</p>
+            </article>
+
+            <article class="experience-card community-card" id="card-community" role="tabpanel" aria-labelledby="tab-community" data-card="community" hidden>
+              <div class="card-titleline">
+                <div><span>People & place</span><h3>Protect the farm, then keep its story earning all year.</h3></div>
+                <strong class="source-badge">Community pathway</strong>
+              </div>
+              <p class="community-brief">The Al Dhafra challenge context says hundreds of thousands of people visit the region each year. This prototype asks how farms can turn that seasonal attention into lasting, locally retained value.</p>
+              <div class="community-story">
+                <section><span>Farmer relief</span><h4>More stable harvests begin with better water decisions.</h4><p>Salinity screening helps farm teams investigate stress earlier, reduce avoidable irrigation waste, and protect date and vegetable production.</p></section>
+                <section><span>Visitor connection</span><h4>Festival attention becomes a direct relationship.</h4><p>Farm visits and QR-coded packaging connect visitors to family stories, Liwa heritage, and direct reordering after they leave Al Dhafra.</p></section>
+              </div>
+              <div class="visitor-loop" aria-label="Post-festival farm-to-visitor loop">
+                <div><i>1</i><strong>Festival stall</strong><span>Meet the farmer</span></div>
+                <div><i>2</i><strong>Farm visit</strong><span>See local production</span></div>
+                <div><i>3</i><strong>QR story</strong><span>Take the heritage home</span></div>
+                <div><i>4</i><strong>Reorder</strong><span>Buy directly all year</span></div>
+              </div>
+              <div class="youth-roles"><span>Al Dhafra youth pathways</span><div><strong>Farm tour guides</strong><strong>Digital storytellers</strong><strong>Marketplace coordinators</strong><strong>Content creators</strong></div></div>
+              <figure class="benefit-chart farmer-blend">
+                <figcaption><strong>Freshwater could replace part of a farm’s pumping</strong></figcaption>
+                <div class="chart-key"><span class="groundwater">Well water</span><span class="service">Ma Hawa freshwater</span></div>
+                <div id="farmer-water-chart" class="bar-chart"></div>
+                <p>Mock Blend Lab scenario at fixed irrigation demand. Field checks have been completed for 0 of the 25 shortlisted plots.</p>
+                <div class="technical-actions"><a class="inline-cta secondary" href="#blend">Adjust the 3D Blend Lab</a><a class="inline-cta secondary" href="#farms">See the shortlisted plots</a></div>
+              </figure>
+              <div class="community-scenario">
+                <div class="scenario-heading"><div><span>Prototype opportunity calculator</span><h4>Explore—not predict—possible local benefit.</h4></div><strong class="mock-badge">Mock assumptions</strong></div>
+                <div class="community-controls">
+                  <label><span>Participating farms <output id="community-farms-output">10</output></span><input id="community-farms" type="range" min="1" max="25" value="10"></label>
+                  <label><span>Festival or QR contacts per farm <output id="community-contacts-output">300</output></span><input id="community-contacts" type="range" min="50" max="1000" step="50" value="300"></label>
+                  <label><span>Contacts who buy again <output id="community-conversion-output">20%</output></span><input id="community-conversion" type="range" min="0" max="50" step="1" value="20"></label>
+                  <label><span>Annual spend per repeat buyer <output id="community-spend-output">AED 100</output></span><input id="community-spend" type="range" min="25" max="500" step="25" value="100"></label>
+                </div>
+                <div class="community-opportunity">
+                  <figure class="benefit-chart"><figcaption><strong>Some festival contacts become repeat customers</strong></figcaption><div id="community-benefit-chart" class="bar-chart"></div></figure>
+                  <div class="community-outcomes"><div><small>Annual repeat sales to all farms</small><strong id="community-sales-total">AED 60k</strong></div><div><small>Average repeat sales per farm</small><strong id="community-sales-per-farm">AED 6k</strong></div></div>
+                </div>
+                <p class="assumption-note">Mock sales before packaging, delivery, and other costs. A pilot can track repeat orders, farm visits, and paid youth hours to see which activities generate value locally.</p>
+              </div>
+            </article>
+
+            <article class="experience-card technical-card" id="card-technical" role="tabpanel" aria-labelledby="tab-technical" data-card="technical" hidden>
+              <div class="card-titleline">
+                <div><span>Engineering evidence</span><h3>Every claim has a metric, formula, or limitation.</h3></div>
+                <strong class="source-badge">Historical map agreement</strong>
+              </div>
+              <div class="tech-metrics">
+                <div><small>Holdout accuracy</small><strong>98.78%</strong><span>81 of 82 EAD mapped labels</span></div>
+                <div><small>Macro F1</small><strong>89.69%</strong><span>low + high classes</span></div>
+                <div><small>Macro IoU</small><strong>82.71%</strong><span>historical map agreement</span></div>
+                <div><small>High-risk recall</small><strong>66.67%</strong><span>2 of 3 high holdout pixels</span></div>
+              </div>
+              <div class="technical-columns">
+                <section><span>U-Net inputs</span><h4>9 channels, 10 seasons</h4><p>B2, B3, B4, B8, B11, B12, NDVI, NDMI, and SI1. SRTM elevation is not currently used.</p></section>
+                <section><span>Blend equation</span><h4>Freshwater share</h4><code>(ECg − ECtarget) ÷ (ECg − ECa)</code><p>Applied to a fixed daily irrigation demand.</p></section>
+                <section><span>Allocation rule</span><h4>Deterministic authority</h4><p>65% risk coverage + 35% freshwater-share urgency, followed by weighted proportional water-filling.</p></section>
+              </div>
+              <div class="tech-diagnostics">
+                <figure><figcaption><span>Plain-English takeaway</span><strong>Accuracy stayed high on the geographic holdout.</strong></figcaption><img src="assets/model/unet-accuracy.png" loading="lazy" alt="U-Net training and geographic holdout accuracy against historical EAD mapped labels"></figure>
+                <figure><figcaption><span>Plain-English takeaway</span><strong>One of three high-class holdout pixels was missed.</strong></figcaption><img src="assets/model/unet-confusion.png" loading="lazy" alt="Holdout confusion matrix with 79 low-class pixels correct, two high-class pixels correct and one high-class pixel missed"></figure>
+              </div>
+              <div class="architecture-flow" aria-label="System architecture">
+                <span>Satellite + field inputs</span><i></i><span>U-Net screening</span><i></i><span>Blend calculator</span><i></i><span>AWG allocator</span><i></i><span>Dashboard + AI explanation</span>
+              </div>
+              <div class="technical-actions">
+                <a class="inline-cta" href="#evidence">See all model diagnostics</a>
+                <a class="inline-cta secondary" href="#journey">Open the 3D water journey</a>
+              </div>
+              <p class="assumption-note">Model metrics measure agreement with historical EAD mapped classes—not independent validation against current GPS-linked laboratory samples.</p>
+            </article>
+          </div>
+
+          <aside class="agent-guide" id="agent-guide" aria-labelledby="agent-title">
+            <div class="agent-head">
+              <div class="agent-orb" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div><span>Local AI explainer</span><h3 id="agent-title">Sabkha Guide</h3></div>
+              <div class="agent-connection" id="agent-connection"><i></i><span>Checking local agent…</span></div>
+            </div>
+            <div class="agent-context"><span id="agent-context-label">Environment · Why salinity matters</span><strong id="agent-context-title">Salty irrigation water can create a repeating soil-pressure loop.</strong></div>
+            <div class="agent-answer" id="agent-answer" aria-live="polite"></div>
+            <div class="prompt-chips" aria-label="Suggested questions">
+              <button type="button" data-agent-prompt="Explain what I am looking at as if I am completely new to this project.">Explain this like I’m new</button>
+              <button type="button" data-agent-prompt="Why use AWG water here instead of replacing all groundwater?">Why use AWG water here?</button>
+              <button type="button" data-agent-prompt="How does this allocation save groundwater under fixed irrigation demand?">How does this save groundwater?</button>
+            </div>
+            <form class="agent-form" id="agent-form">
+              <label for="agent-question">Ask about the current card</label>
+              <div><input id="agent-question" name="question" maxlength="500" placeholder="Ask Sabkha Guide…" autocomplete="off"><button type="submit">Ask</button></div>
+            </form>
+            <p class="agent-footnote">Live answers come from local Qwen through the read-only allocation API. If it is offline, verified page explanations remain available.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <details class="project-detail" id="field-evidence">
+      <summary>Explore the Liwa map and 25 shortlisted plots</summary>
     <section class="manifesto section-dark" id="method" aria-labelledby="manifesto-title">
       <div class="section-shell manifesto-grid">
         <div class="manifesto-heading reveal">
@@ -198,6 +363,8 @@
       </div>
     </section>
 
+    </details>
+
     <section class="blend-section" id="blend" aria-labelledby="blend-heading">
       <div class="section-shell section-intro blend-intro reveal">
         <p class="eyebrow"><span></span>Step 3 · Freshwater blending</p>
@@ -300,6 +467,8 @@
       </div>
     </section>
 
+    <details class="project-detail" id="project-evidence">
+      <summary>See full model diagnostics and the project roadmap</summary>
     <section class="evidence-section" id="evidence" aria-labelledby="evidence-heading">
       <div class="section-shell evidence-heading reveal">
         <p class="eyebrow light"><span></span>Evidence without overclaiming</p>
@@ -360,6 +529,7 @@
         </article>
       </div>
     </section>
+    </details>
   </main>
 
   <footer class="site-footer">

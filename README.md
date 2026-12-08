@@ -97,6 +97,10 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000/dashboard/`, then:
 
+- Use **How it works** to choose a bundled Sentinel-2 sample and run the eight-phase U-Net walkthrough in the browser.
+- Use **3D water lab** to adjust the blend and see it in the original interactive Three.js scenes. The water journey follows the blend from the air-to-water unit and well to the farm's irrigation zones.
+- Use **Ma Hawa** and **Community** to explore mock hardware and service revenue, well-water replacement, and repeat sales from festival and QR contacts.
+- The guide can answer questions about the saved allocation plan when the local agent API from the `ai` branch is running on port 8080. The browser walkthrough runs its own sample simulation and has built-in explanations.
 - Switch among historical EAD mapped labels, U-Net screening risk and NDVI; zoom, drag or use the keyboard to inspect the map.
 - Open the highest-ranked farm cards to see why each plot was shortlisted and which prototype field values are mock.
 - Move the Step 3 sliders to recalculate the Ma Hawa freshwater share and daily volumes with the project-plan formula.
