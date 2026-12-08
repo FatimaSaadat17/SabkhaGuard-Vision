@@ -6,10 +6,19 @@
   <meta name="description" content="SabkhaGuard Vision turns satellite imagery, historical EAD map labels and water-quality scenarios into a transparent salinity-screening workflow for Liwa farms.">
   <meta name="theme-color" content="#082b22">
   <title>SabkhaGuard Vision · Liwa salinity intelligence</title>
-  <link rel="stylesheet" href="styles.css?v=20261206-2">
-  <script src="data/model-data.js?v=20261206-2" defer></script>
-  <script src="data/evidence.js?v=20261206-2" defer></script>
-  <script src="dashboard.js?v=20261206-2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261207-3d7">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="three-d.css?v=20261207-3d7">
+  <script src="vendor/maplibre-gl.js" defer></script>
+  <script src="data/geo.js?v=20261207-3d7" defer></script>
+  <script src="map3d.js?v=20261207-3d7" defer></script>
+  <script src="data/farm-zones.js?v=20261207-3d7" defer></script>
+  <script src="allocation.js?v=20261207-3d7" defer></script>
+  <script src="data/model-data.js?v=20261207-3d7" defer></script>
+  <script src="data/evidence.js?v=20261207-3d7" defer></script>
+  <script src="dashboard.js?v=20261207-3d7" defer></script>
+  <script type="module" src="water3d.js?v=20261207-3d7"></script>
+  <script type="module" src="journey3d.js?v=20261207-3d7"></script>
 </head>
 <body>
   <div class="reading-progress" aria-hidden="true"><i id="reading-progress"></i></div>
@@ -21,6 +30,7 @@
     </a>
     <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+      <a href="how-it-works.html">How it works</a>
       <a href="#method">Method</a>
       <a href="#map">Risk map</a>
       <a href="#farms">Farms</a>
@@ -33,6 +43,7 @@
   <main>
     <section class="hero" id="home" aria-labelledby="hero-title">
       <div class="hero-image" aria-hidden="true"></div>
+      <div class="hero-map" id="hero-map" aria-hidden="true"></div>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-grid">
         <div class="hero-copy reveal">
@@ -41,7 +52,7 @@
           <p class="hero-intro">Satellite screening for the salt stress hiding beneath Liwa’s farms—connected to groundwater context and a transparent freshwater-blending prototype.</p>
           <div class="hero-actions">
             <a class="button button-light" href="#map">Explore the live map</a>
-            <a class="text-link light-link" href="#method">See how it works</a>
+            <a class="text-link light-link" href="how-it-works.html">See how it works</a>
           </div>
         </div>
 
@@ -102,7 +113,7 @@
         <p class="eyebrow"><span></span>Step 1 · Satellite screening</p>
         <div>
           <h2 id="map-heading">Read the land<br>like a living system.</h2>
-          <p>Switch between the historical EAD mapped labels, the U-Net screening output and vegetation greenness. Zoom and drag to inspect the Liwa Crescent.</p>
+          <p>Switch between the historical EAD mapped labels, the U-Net screening output and vegetation greenness. Drag to move, right-drag (or two fingers) to tilt and rotate, or take the guided flight over the top five farms.</p>
         </div>
       </div>
 
@@ -120,20 +131,22 @@
           </div>
         </div>
 
-        <div id="viewport" class="map-viewport" tabindex="0" aria-label="Interactive Liwa satellite map. Zoom, drag, or use arrow keys to pan.">
-          <div id="plane" class="map-plane">
-            <img src="assets/model/satellite.jpg" alt="Sentinel-2 natural-color satellite imagery of the Liwa Crescent" draggable="false">
-            <img id="overlay" src="assets/model/coverage.png" alt="Historical EAD mapped soil salinity over candidate farmland" draggable="false">
+        <div class="map-viewport">
+          <div id="map3d" class="map3d" aria-label="Interactive 3D map of the Liwa Crescent"></div>
+          <div class="map-hud">
+            <button id="tour" type="button" aria-pressed="false">▶ Fly the top 5</button>
+            <button id="top-down" type="button">2D / 3D</button>
+            <button id="reset" type="button">Reset view</button>
+            <label>Overlay<input id="opacity" type="range" min="0" max="1" step="0.05" value="0.85"></label>
+            <label>Relief<input id="relief" type="range" min="1" max="5" step="0.2" value="2.2"></label>
           </div>
-          <div class="map-scanline" aria-hidden="true"></div>
-          <div class="map-controls" role="group" aria-label="Map zoom controls">
-            <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
-            <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
-            <button id="reset" type="button">Reset</button>
+          <div class="plot-card" id="plot-card" hidden>
+            <span>Shortlisted farm · rank <b id="card-rank"></b></span>
+            <strong id="card-name"></strong>
+            <small id="card-place"></small>
+            <dl><div><dt>Modeled overlap</dt><dd id="card-overlap"></dd></div><div><dt>Groundwater band</dt><dd id="card-band"></dd></div></dl>
           </div>
-          <div class="map-coordinate" aria-hidden="true">23.13° N&nbsp;&nbsp;53.76° E</div>
-          <div class="map-scale" aria-hidden="true"><span id="scale-label">20 km</span><i id="scale-bar"></i></div>
-
+          <div class="map-coordinate" id="map-coordinate" aria-hidden="true">23.13° N&nbsp;&nbsp;53.76° E</div>
           <aside class="map-legend" aria-live="polite">
             <p id="legend-kicker">Selected layer</p>
             <h3 id="legend-title">Historical soil levels</h3>
@@ -144,7 +157,7 @@
 
         <div class="map-meta">
           <p><strong id="map-note">Historical soil survey over satellite imagery</strong><span id="resolution">Each map square is 60 m wide</span></p>
-          <p class="truth-note"><span>Important</span> Historical EAD labels support model training. They are not current laboratory soil measurements.</p>
+          <p class="truth-note"><span>Important</span> Red outlined zones are modeled high-risk cells; lime pillar height follows each farm’s overlap pixel count. Relief is exaggerated. Historical EAD labels support model training. They are not current laboratory soil measurements.</p>
         </div>
       </div>
 
@@ -232,15 +245,47 @@
             <div><span>Freshwater</span><strong id="freshwater-volume">10,374</strong><small>L/day</small></div>
             <div><span>Groundwater</span><strong id="groundwater-volume">2,126</strong><small>L/day</small></div>
           </div>
-          <div class="water-system" aria-hidden="true">
-            <div class="source source-awg"><i></i><span>AWG</span></div>
-            <div class="pipe pipe-a"></div>
-            <div class="source source-well"><i></i><span>Well</span></div>
-            <div class="pipe pipe-b"></div>
-            <div class="tank"><i></i><b></b><span>Blend</span></div>
-            <div class="pipe pipe-c"></div>
-            <div class="field-lines"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+
+      <div class="section-shell water-stage reveal">
+        <div class="water-copy"><span>Air to root</span><strong>Watch the blend move</strong><small>Droplet flow follows the sliders. Drag to rotate. Illustrative, not to scale.</small></div>
+        <div id="water-scene" class="water-scene" role="img" aria-label="Animated 3D diagram: an air-to-water unit and a well feed a blend tank that irrigates date palms"></div>
+        <dl class="reality">
+          <div><dt>GEN-L units needed</dt><dd id="units-needed">2</dd><small>at the 6,000 L/day maximum rating</small></div>
+          <div><dt>Energy for that water</dt><dd id="energy-needed">3,631</dd><small>kWh per day at 350 Wh/L</small></div>
+          <div><dt>One GEN-L covers</dt><dd id="unit-covers">58%</dd><small>of this farm’s freshwater need, at best</small></div>
+        </dl>
+        <p class="reality-source">Ratings from the <a href="https://mahawa.ae/docs/GEN_L/GEN_L.pdf">Ma Hawa GEN-L datasheet</a>. Real output in desert humidity may be lower.</p>
+      </div>
+
+      <div class="section-shell journey" id="journey">
+        <div class="journey-head">
+          <div><span>Follow the water</span><strong>From desert air to palm roots</strong></div>
+          <p>Farm FRM5, split into its six satellite cells. NDVI and SI1 are real 2026 imagery values. Well salinity and demand are mock. Pipe layout, pressures and flows are typical assumptions.</p>
+        </div>
+        <div class="journey-body">
+          <div class="journey-scene" id="journey-scene" role="img" aria-label="Animated 3D walkthrough of water travelling through an irrigation system to six farm zones"></div>
+          <div class="journey-panel">
+            <small id="journey-step"></small>
+            <h3 id="journey-title"></h3>
+            <ul id="journey-points"></ul>
+            <dl id="journey-data"></dl>
+            <div class="journey-controls">
+              <button type="button" id="journey-back">‹ Back</button>
+              <button type="button" id="journey-play">▶ Play</button>
+              <button type="button" id="journey-next">Next ›</button>
+            </div>
           </div>
+        </div>
+        <nav class="journey-stages" id="journey-stages" aria-label="Walkthrough steps"></nav>
+        <div class="journey-table">
+          <table>
+            <caption>Daily plan by zone. Select a row to follow its water.</caption>
+            <thead><tr><th>Zone</th><th>NDVI</th><th>SI1</th><th>Litres</th><th>Fresh share</th><th>Mix dS/m</th><th>Valve min</th><th>Dripper bar</th></tr></thead>
+            <tbody id="journey-rows"></tbody>
+          </table>
+          <p>Rule: litres follow each zone’s share of total NDVI. The mix target moves up to 25% stricter or looser with SI1, a brightness-based salt proxy that bare soil also raises. This is a demonstration rule, not an agronomic standard, so zone totals can differ slightly from the single-farm estimate above.</p>
         </div>
       </div>
 
@@ -344,6 +389,7 @@
       <div><dt>Mock well ECw</dt><dd id="dialog-ecw"></dd></div>
       <div><dt>Mock soil ECe</dt><dd id="dialog-ece"></dd></div>
     </dl>
+    <button class="button button-acid" id="dialog-map" type="button">Fly to this farm in 3D</button>
     <div class="dialog-next"><strong>Before any real recommendation</strong><p>Confirm the irrigation source, collect a current supplying-well test, and obtain a GPS-linked laboratory soil sample.</p></div>
   </dialog>
 

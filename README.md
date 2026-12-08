@@ -7,12 +7,16 @@ SabkhaGuard Vision is a Ma Hawa Environment Award prototype for screening agricu
 - **Step 3 · Freshwater blending.** The calculator is implemented. Plot estimates depend on real field measurements, crop targets and irrigation requirements.
 - **Real-data route.** See the [25-plot acquisition plan](data/real-data-acquisition-plan.md), [EAD catalogue export findings](data/ead-catalogue-export-findings.md), and [prepared EAD follow-up](data/ead-follow-up-request.md) for the exact records needed to replace the mock prototype rows.
 
+## How it works walkthrough
+
+`dashboard/how-it-works.html` ("How it works" in the site's top bar) runs the ten-year U-Net in the browser on a sample or uploaded 6-band Sentinel-2 GeoTIFF (60 m, EPSG:32639) plus a farm CSV, and shows the eight phases from input to water plan. The side guide is scripted text filled with the run's numbers, not a language model. Sample water values are mock, and `DEMO` rows are made-up comparison points. The main 3D site is `dashboard/index.html`. Rebuild weights and samples with `python3 tools/build_pipeline_assets.py`.
+
 ## Download the dataset
 
 - [Prepared training features, about 900 KB](https://github.com/FatimaSaadat17/Lettuce-Build-/releases/download/liwa-data-v1/training_features.npz) for working with the 30,940 seasonal observations and the fixed spatial holdout.
 - [Full project data release, about 452 MB](https://github.com/FatimaSaadat17/Lettuce-Build-/releases/tag/liwa-data-v1) for the ten annual composites, the February basemap, the EAD polygons, trained models and dashboard assets.
 
-Clone this repository, then run `python -m sabkhaguard.download_data` from the repository root with Python 3.11 or newer. It fetches and verifies the release pieces and installs the data in the expected folders. Open [dashboard/index.html](dashboard/index.html) to view the results, or follow the [dataset guide](data/README.md) to start training.
+Clone this repository, then run `python -m sabkhaguard.download_data` from the repository root with Python 3.11 or newer. It fetches and verifies the release pieces and installs the data in the expected folders. To view the results, run `python3 -m http.server 8000` inside `dashboard/` and open http://localhost:8000 (the 3D map needs a server), or follow the [dataset guide](data/README.md) to start training.
 
 ## First Liwa run
 
