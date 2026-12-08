@@ -8,9 +8,9 @@ const formatInteger = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const layerNames = {
-  coverage: "Historical EAD soil levels",
-  unet: "U-Net agricultural stress risk",
-  ndvi: "Vegetation greenness",
+  coverage: "Salt levels from the older soil map",
+  unet: "Areas to check for stress",
+  ndvi: "How green the plants look",
 };
 
 const labelMeta = {
@@ -101,17 +101,17 @@ function setLayer(layer) {
   const years = data?.imagery_years ?? [];
   const period = years.length > 1 ? `${years[0]}–${years.at(-1)} seasonal composites` : "Sentinel-2 composite";
   const periodByLayer = {
-    coverage: `Historical EAD labels · ${data?.start?.slice(0, 4) ?? "2026"} imagery`,
-    unet: `U-Net trained on ${period}`,
-    ndvi: `NDVI · January–March ${data?.ndvi_year ?? "2026"}`,
+    coverage: `Older soil map over ${data?.start?.slice(0, 4) ?? "2026"} imagery`,
+    unet: `Model learned from ${period}`,
+    ndvi: `Plant greenness · January–March ${data?.ndvi_year ?? "2026"}`,
   };
   $("map-period").textContent = periodByLayer[layer];
   $("legend-title").textContent = layerNames[layer];
-  $("legend-caption").textContent = layer === "ndvi" ? "Relative vegetation greenness across likely farmland." : "Map-square count in each visible class.";
+  $("legend-caption").textContent = layer === "ndvi" ? "Darker green marks areas where plants look greener." : "Number of map squares in each group.";
   $("map-note").textContent = {
-    coverage: "Historical soil survey over Sentinel-2 imagery",
-    unet: "Low and high agricultural stress risk predicted by U-Net",
-    ndvi: "Vegetation greenness over likely agricultural land",
+    coverage: "The older soil survey grouped areas by salt level.",
+    unet: "The model flags areas where crops or soil may be under stress.",
+    ndvi: "This satellite measure shows how green the plants look.",
   }[layer];
   renderLegend(layer);
 }
@@ -160,7 +160,7 @@ function renderFarms() {
     button.innerHTML = `
       <span class="farm-rank">${String(plot.rank).padStart(2, "0")}</span>
       <span class="farm-main"><strong>${plot.number} · ${plot.id}</strong><small>${plot.community} · ${plot.district}</small></span>
-      <span class="farm-risk"><strong>${format(plot.overlap)}% overlap</strong><small>Investigate first</small></span>`;
+      <span class="farm-risk"><strong>${format(plot.overlap)}% flagged</strong><small>Share of mapped plot</small></span>`;
     list.append(button);
   });
   const more = document.createElement("button");
@@ -234,7 +234,7 @@ function setupPlotDialog() {
     $("dialog-map").dataset.plotId = plot.id;
     $("plot-dialog-title").textContent = `${plot.number} · ${plot.id}`;
     $("plot-dialog-location").textContent = `${plot.community} · ${plot.district}`;
-    $("dialog-overlap").textContent = `${format(plot.overlap)}% of modeled plot`;
+    $("dialog-overlap").textContent = `${format(plot.overlap)}%`;
     $("dialog-band").textContent = plot.band;
     $("dialog-ecw").textContent = `${format(plot.ecw)} dS/m`;
     $("dialog-ece").textContent = `${format(plot.ece)} dS/m`;
@@ -277,12 +277,19 @@ function setupBlendLab() {
     const groundwaterShare = 1 - share;
     const freshwaterVolume = demandValue * share;
     const groundwaterVolume = demandValue - freshwaterVolume;
+    const mixedSalt = share * awgValue + groundwaterShare * wellValue;
+    const mixReading = `${mixedSalt.toFixed(2)} dS/m`;
 
     $("well-ec-output").textContent = `${wellValue.toFixed(2)} dS/m`;
     $("target-ec-output").textContent = `${targetValue.toFixed(2)} dS/m`;
     $("awg-ec-output").textContent = `${awgValue.toFixed(2)} dS/m`;
     $("daily-demand-output").textContent = `${formatInteger(demandValue)} L/day`;
     $("freshwater-share").textContent = `${(share * 100).toFixed(2)}%`;
+    $("blend-explanation").textContent = rawShare > 1
+      ? `Even using only Ma Hawa water gives ${mixReading}, above your goal.`
+      : share === 0
+        ? `The well water is already at or below your goal. This example needs no fresh water.`
+        : `This mix brings the salt reading down to ${mixReading} while keeping the daily litres the same.`;
     $("freshwater-volume").textContent = formatInteger(freshwaterVolume);
     $("groundwater-volume").textContent = formatInteger(groundwaterVolume);
     $("freshwater-bar").style.width = `${share * 100}%`;
@@ -291,7 +298,7 @@ function setupBlendLab() {
     // Ma Hawa GEN-L datasheet: up to 6,000 L/day, 350 Wh per litre.
     $("units-needed").textContent = formatInteger(Math.ceil(freshwaterVolume / 6000));
     $("energy-needed").textContent = formatInteger(freshwaterVolume * 0.35);
-    $("unit-covers").textContent = freshwaterVolume > 0 ? `${Math.min(100, Math.round(600000 / freshwaterVolume))}%` : "100%";
+    $("unit-covers").textContent = freshwaterVolume > 0 ? `${Math.min(100, Math.round(600000 / freshwaterVolume))}%` : "0 needed";
     window.sabkhaShare = share;
     window.sabkhaInputs = { share, well: wellValue, target: targetValue, awg: awgValue, demand: demandValue };
     window.dispatchEvent(new CustomEvent("sabkha:blend", { detail: window.sabkhaInputs }));

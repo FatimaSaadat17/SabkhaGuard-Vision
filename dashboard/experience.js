@@ -18,42 +18,42 @@
 
   const guideContent = {
     environment: {
-      label: "Environment · Why salinity matters",
-      title: "Salty irrigation water can create a repeating soil-pressure loop.",
+      label: "Environment",
+      title: "Why does the soil get salty?",
       fallback: [
-        "In hot, dry conditions, irrigation water evaporates while dissolved salts can remain in the root zone.",
-        "Salt can make water and nutrient uptake harder, weaken soil structure, increase erosion, and reduce habitat quality.",
-        "Targeting does not solve salinity by itself. It helps scarce freshwater and field sampling reach the strongest candidates first."
+        "Salty well water leaves salt in the soil as it dries.",
+        "Too much salt makes it harder for roots to take in water. Crops may grow less.",
+        "Our maps point to 25 plots where a visit could tell us more. A visit checks the water source, the well water and the soil."
       ],
       context: "Explain the environmental value of allocating limited AWG freshwater under fixed irrigation demand. Do not claim the prototype has measured ecosystem improvement."
     },
     mahawa: {
-      label: "Ma Hawa · Prototype business case",
-      title: "Unit sales and servicing create two potential revenue streams.",
+      label: "Ma Hawa",
+      title: "What could a farm buy?",
       fallback: [
-        "New installations generate unit sales. The installed fleet can generate maintenance and monitoring fees each year.",
-        "The two charts use your mock assumptions to show how the fleet and annual revenue grow over four years.",
-        "Real commercial conclusions still need verified equipment output, energy use, installation cost, operating cost, price, and customer demand."
+        "A farm could buy a machine that turns moisture in the air into fresh water.",
+        "Ma Hawa could also charge to maintain the machine each year.",
+        "Try the sliders to see how changing the price or number of machines changes sales. The numbers are examples before costs."
       ],
       context: "Explain what the allocation optimizer can and cannot contribute to a Ma Hawa agricultural business case. Treat every financial figure on the card as a prototype assumption."
     },
     community: {
-      label: "Community · Farmers and youth",
-      title: "The idea links farm resilience with year-round local opportunity.",
+      label: "Farmers and community",
+      title: "Better water decisions and more ways to sell",
       fallback: [
-        "Farmers gain an evidence-based shortlist for field checks and water planning instead of relying only on visible crop decline.",
-        "Visitors can meet producers during festival season, then reconnect through farm visits, QR stories, and direct reordering.",
-        "Youth roles and outcome metrics are proposed pathways, not achieved impact. They must be piloted and measured."
+        "The farm list helps growers choose where to test soil and water first.",
+        "The water chart shows how fresh water could replace some well water without changing the daily litres.",
+        "At the festival, visitors could meet growers and scan a pack to order again. Local youth could run visits, tell farm stories, and help with orders."
       ],
       context: "Explain how SabkhaGuard could support farmers and Al Dhafra youth while clearly separating proposed community pathways from measured results."
     },
     technical: {
-      label: "Technical · Evidence and safeguards",
-      title: "The model flags risk, the optimizer calculates allocations, and Qwen explains the saved plan.",
+      label: "Technical",
+      title: "How much can we learn from an older map?",
       fallback: [
-        "The U-Net metrics measure agreement with held-out historical EAD mapped classes. They are not independent current field validation.",
-        "The blend equation calculates freshwater share from measured ECw values, a chosen target, and fixed irrigation demand.",
-        "The deterministic allocator ranks and distributes available water. The local Qwen agent has read-only tools and cannot change calculated quantities."
+        "The model matched 81 of 82 squares on an older soil map. It spotted two of the three high-risk squares.",
+        "Current soil and water tests would show how well those results apply today.",
+        "The water calculator works out a mix. The saved plan uses a fixed rule to share water, and the AI explains that plan."
       ],
       context: "Explain the deterministic decision authority, the U-Net validation limitation, and why the local Qwen layer is read-only. Use the allocation tools for any quantities."
     }
@@ -73,7 +73,7 @@
     });
   }
 
-  function renderAnswer(content, kicker = "Verified page guide") {
+  function renderAnswer(content, kicker = "In plain English") {
     answer.replaceChildren();
     const tag = document.createElement("p");
     tag.className = "agent-kicker";
@@ -236,7 +236,7 @@
     byId("community-sales-total").textContent = compactAed(sales);
     byId("community-sales-per-farm").textContent = compactAed(Math.round(sales / farms));
     renderBars(byId("community-benefit-chart"), [
-      { label: "Festival or QR contacts", segments: [{ value: contacts, color: "hardware" }] },
+      { label: "People reached", segments: [{ value: contacts, color: "hardware" }] },
       { label: "Repeat customers", segments: [{ value: buyers, color: "service" }] }
     ], contacts, (value) => integer.format(value));
   }
@@ -244,7 +244,7 @@
   function updateFarmerWater({ demand, share }) {
     const freshwater = Math.round(demand * share);
     renderBars(byId("farmer-water-chart"), [
-      { label: "All-well baseline", segments: [{ value: demand, color: "groundwater" }] },
+      { label: "Using only well water", segments: [{ value: demand, color: "groundwater" }] },
       {
         label: "With a Ma Hawa blend",
         segments: [
@@ -300,14 +300,14 @@
     }
 
     answer.classList.add("loading");
-    renderAnswer(["Qwen is consulting the read-only allocation tools. The optimizer’s quantities cannot be changed."], "Working locally");
+      renderAnswer(["The guide is looking up the saved water plan."], "Checking the plan");
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 75_000);
     try {
       const response = await fetch(`${API_BASE}/agent/query`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: `${context}\n\nVisitor question: ${cleanQuestion}`, provider: "ollama" }),
+        body: JSON.stringify({ question: `Reply in plain English for a first-time visitor, in up to three short bullets. Explain any essential units. ${context}\n\nVisitor question: ${cleanQuestion}`, provider: "ollama" }),
         signal: controller.signal
       });
       if (!response.ok) {

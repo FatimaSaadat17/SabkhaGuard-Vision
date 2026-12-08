@@ -305,9 +305,9 @@
 
   const PHASES = [
     {
-      short: "Give it data", title: "Start with a satellite image and farm records",
-      plain: "We want to know which Liwa farms may be suffering from salty ground, and how much clean Ma Hawa water would help. Pick a sample, or add your own files.",
-      flow: ["Sentinel-2 image (6 colour bands) and a farm CSV", "Check the files are the right kind", "Data ready for the model"],
+      short: "Pick an example", title: "Pick a sample from Liwa",
+      plain: "Pick one of the three places below, then press “Run the analysis.” The demo uses real satellite images and example well readings. It will show which farms to check and how a mix of fresh and well water could work.",
+      flow: ["A satellite image and a list of farms", "Check that the files match the model", "A sample ready to run"],
       draw(root) {
         const cards = el("div", { class: "samples" });
         SAMPLES.forEach((sample) => {
@@ -317,8 +317,8 @@
             holder, el("strong", { textContent: sample.name }), el("small", { textContent: sample.note })));
         });
         const input = el("input", { type: "file", accept: ".tif,.tiff,.csv", multiple: true, onchange: (e) => takeFiles([...e.target.files]) });
-        const drop = el("label", { class: "drop" }, el("strong", { textContent: "Or drop your own .tif and .csv here" }),
-          el("small", { textContent: "6-band Sentinel-2 GeoTIFF, 60 m, UTM 39N. Click to browse." }), input);
+        const drop = el("label", { class: "drop" }, el("strong", { textContent: "Have your own files? Drop them here or click to browse." }),
+          el("small", { textContent: "Use a six-band Sentinel-2 GeoTIFF (60 m, UTM 39N) and a farm CSV." }), input);
         drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
         drop.addEventListener("dragleave", () => drop.classList.remove("over"));
         drop.addEventListener("drop", (e) => { e.preventDefault(); takeFiles([...e.dataTransfer.files]); });
@@ -328,13 +328,16 @@
         if (state.error) root.append(el("p", { class: "error", role: "alert", textContent: state.error }));
         if (state.image) root.append(el("p", { textContent: `Image ready: ${state.image.name}, ${state.image.width} x ${state.image.height} pixels (${(state.image.width * 0.06).toFixed(0)} km wide)${state.image.hasLandcover ? "" : ". No land-cover band, so every pixel is treated as farmland"}.` }));
         if (state.farms) root.append(el("p", { textContent: `Farm data ready: ${state.farms.length} farms${state.farms.some((f) => f.mock) ? " (water values are mock)" : ""}.` }));
-        if (state.running) root.append(el("div", { class: "bar" }, el("i", { style: `width:${pct(state.progress)}` })));
+        if (state.running) root.append(
+          el("p", { textContent: "The model is scanning your sample. The next step opens as soon as it finishes." }),
+          el("div", { class: "bar" }, el("i", { style: `width:${pct(state.progress)}` }))
+        );
         root.append(el("button", { type: "button", class: "run", disabled: !state.image || !state.farms || state.running, textContent: state.running ? "Model running…" : "Run the analysis ▶", onclick: startRun }));
       },
       guide: () => ({
-        say: "Hi. I’ll walk you through the whole idea, one phase at a time. It goes: satellite image, AI stress map, salty-water farms, water recipe, then sharing the clean water.",
-        found: state.image && state.farms ? `Your files are loaded: ${state.farms.length} farms to check. Press “Run the analysis”.` : "Choose one of the three samples to begin.",
-        careful: "Satellites see the surface only. This finds places to investigate, not proof of salty soil.",
+        say: "You’ll see how we go from a satellite picture to a list of farms to visit. The last steps show an example of mixing and sharing water.",
+        found: state.image && state.farms ? `Your files are loaded: ${state.farms.length} farms to check. Press “Run the analysis”.` : "Start by choosing a sample. Then press “Run the analysis.” It may take a minute or longer.",
+        careful: "The images give us clues about the surface. A soil sample is needed to confirm how much salt is there.",
       }),
       questions: [
         ["What is the problem?", () => "Liwa farms water crops with salty groundwater. The desert evaporates the water and leaves salt behind, which makes it harder for plants to drink."],
@@ -343,9 +346,9 @@
       ],
     },
     {
-      short: "Clean it", title: "Keep only usable farmland",
-      plain: "Most of the picture is sand dunes. We drop cloudy or missing pixels and anything that is not farmland, so the model only judges places where crops can grow.",
-      flow: ["Raw satellite pixels", "Remove missing pixels, then apply the land-cover farm mask", "Farmland pixels only"],
+      short: "Keep farmland", title: "Keep the parts of the image we can use",
+      plain: "We leave out gaps in the image and use a land map to focus on places where crops or trees are likely to grow. Compare the original image with what the model sees.",
+      flow: ["The whole satellite image", "Set aside gaps and land outside farms", "Map squares to examine"],
       draw(root) {
         const { image } = state;
         const { prepared, observed, farmland } = state.run;
@@ -367,9 +370,9 @@
       ],
     },
     {
-      short: "Measure it", title: "Turn colours into plant and salt clues",
-      plain: "By comparing how much of each kind of light bounces back, we can tell how green, how moist and how bright the ground is.",
-      flow: ["6 light bands per pixel", "Calculate NDVI, NDMI and SI1", "9 numbers per pixel for the model"],
+      short: "Look for clues", title: "Look for clues in plants and soil",
+      plain: "The satellite picks up different types of reflected light. We use it to compare plant greenness, moisture and how bright the ground looks.",
+      flow: ["Six types of light", "Work out three extra clues", "Nine readings for each map square"],
       draw(root) {
         const { image } = state;
         const { features, valid } = state.run.prepared;
@@ -397,9 +400,9 @@
       ],
     },
     {
-      short: "AI maps it", title: "The U-Net marks stressed areas",
-      plain: "Our model looks at each pixel together with its neighbours and marks it low or high risk. It learned this from Environment Agency soil maps. It is running in your browser right now.",
-      flow: ["9 clues per pixel, in 128 × 128 patches", "U-Net trained on 10 years of imagery", "Low / high stress risk map"],
+      short: "Flag areas", title: "See where the model flags stress",
+      plain: "The model (U-Net) compares each map square with the area around it. Red means “worth checking first.” The model learned from older maps made by the Environment Agency – Abu Dhabi.",
+      flow: ["Nine readings for each map square", "Look for patterns learned from older maps", "A map showing where to check first"],
       draw(root) {
         const { image } = state;
         const { tiles, risk, seconds, high, farmland } = state.run;
@@ -426,7 +429,7 @@
         root.append(el("div", { class: "split" }, el("figure", {}, canvas, riskLegend(), el("figcaption", { textContent: "Red blocks are drawn slightly larger than one pixel so they are visible." })),
           el("div", {}, stats([[n0(high), "high-risk pixels"], [`${n0(high * 0.36)} ha`, "high-risk area"], [pct(high / (farmland || 1)), "of farmland"], [`${seconds.toFixed(1)} s`, `to process ${tiles.length} patches`]]),
             table(["Model", "Macro F1, unseen areas"], [tr(["U-Net (used here)", "0.897"]), tr(["Random Forest", "0.491"])]),
-            el("p", { class: "note", textContent: "Scores measure agreement with a historical soil map on 82 test pixels, only 3 of them high-risk. Field accuracy is unknown." }))));
+            el("p", { class: "note", textContent: "In areas held back for testing, the model matched 81 of 82 squares on the older soil map. It caught 2 of the 3 high-risk squares. Current soil samples are still needed." }))));
       },
       guide: () => ({
         say: "This is the AI step. A U-Net is good at pictures because it looks at shape and surroundings, not just one dot.",
@@ -440,9 +443,9 @@
       ],
     },
     {
-      short: "Find farms", title: "Which farms need help first?",
-      plain: "We lay the farm locations over the risk map. Farms sitting on high-risk pixels, with salty well water, go to the top of the list.",
-      flow: ["Risk map and farm CSV", "Count high-risk pixels within 100 m of each farm, then rank", "A priority list"],
+      short: "Find farms", title: "Pick farms to visit first",
+      plain: "Compare the farm locations with the red squares. The demo puts farms with more red squares nearby first. If they tie, the saltier example well comes first.",
+      flow: ["The red squares and farm locations", "Count red squares within 100 metres of each farm", "Farms to check first"],
       draw(root) {
         const { selected, skipped } = state.run.farms;
         if (!selected.length) { root.append(el("p", { class: "note", textContent: "No farm in this CSV sits near a high-risk pixel in this image, so there is nothing to prioritise." })); return; }
@@ -464,7 +467,7 @@
         holder.classList.add("wide");
         root.append(holder, stats([[state.farms.length, "farms in the CSV"], [selected.length, "near high-risk pixels"], [skipped, "set aside"]]),
           table(["#", "Farm", "Risk pixels", "Well dS/m", "Groundwater mg/L"], rows));
-        if (state.farms.some((farm) => farm.id.startsWith("DEMO"))) root.append(el("p", { class: "note", textContent: "The real sample plots were already shortlisted from this model’s regional map, so they all qualify. This is not independent proof. The DEMO points are made-up locations on low-risk farmland, added to show farms being set aside." }));
+        if (state.farms.some((farm) => farm.id.startsWith("DEMO"))) root.append(el("p", { class: "note", textContent: "The sample includes real plots previously flagged by this model. The rows marked DEMO are made-up locations that show what happens when a farm has no red squares nearby." }));
       },
       guide: () => {
         const { selected } = state.run.farms;
@@ -481,9 +484,9 @@
       ],
     },
     {
-      short: "Mix water", title: "Work out each farm’s water recipe",
-      plain: "We blend very clean Ma Hawa water with the salty well water until the mix is gentle enough for crops. The saltier the well, the more clean water is needed.",
-      flow: ["Well salinity, target salinity, daily irrigation", "Mixing equation", "Litres of clean and well water per farm"],
+      short: "Mix water", title: "See how fresh water could dilute a salty well",
+      plain: "Pick a farm to see how many litres could come from fresh water and how many from the well. The daily total stays the same. A higher reading in dS/m means saltier water.",
+      flow: ["Salt readings, a salt goal and daily water use", "Calculate the share from each source", "Litres of fresh water and well water"],
       draw(root) {
         const { selected } = state.run.farms;
         if (!selected.length) { root.append(el("p", { class: "note", textContent: "No farms to calculate." })); return; }
@@ -494,16 +497,17 @@
           el("div", { class: "equation" },
             el("div", { textContent: "clean share = (well − target) ÷ (well − clean)" }),
             el("div", {}, document.createTextNode(`            = (${n2(f.well)} − ${n2(f.target)}) ÷ (${n2(f.well)} − ${n2(f.awg)}) = `), el("em", { textContent: pct(f.share) }))),
-          el("div", { class: "mix" }, el("i", { style: `width:${f.share * 100}%`, textContent: `Ma Hawa ${n0(f.need)} L` }), el("i", { style: `width:${(1 - f.share) * 100}%`, textContent: `Well ${n0(f.demand - f.need)} L` })),
-          table(["Farm", "", "Daily water L", "Clean share", "Ma Hawa L", "Well L"], selected.map((x, i) => tr([x.label, "", n0(x.demand), pct(x.share), n0(x.need), n0(x.demand - x.need)], { "aria-selected": String(i === state.farm) }))),
+          el("div", { class: "mix", "aria-hidden": "true" }, el("i", { style: `width:${f.share * 100}%` }), el("i", { style: `width:${(1 - f.share) * 100}%` })),
+          legend([["#38bfe0", `Fresh water: ${n0(f.need)} L/day`], ["#d89b2b", `Well water: ${n0(f.demand - f.need)} L/day`]]),
+          table(["Farm", "Daily water (L)", "Fresh water share", "Ma Hawa (L)", "Well (L)"], selected.map((x, i) => tr([x.label, n0(x.demand), pct(x.share), n0(x.need), n0(x.demand - x.need)], { "aria-selected": String(i === state.farm) }))),
           el("p", { class: "note", textContent: "The 3 dS/m target in the samples is a prototype screening value. A real target depends on the crop, soil and drainage." }));
       },
       guide: () => {
         const f = state.run.farms.selected[state.farm];
         return {
-          say: "This part is plain arithmetic, not AI. Mixing two waters gives a salinity in between, weighted by how much of each you pour.",
+          say: "The more fresh water you add, the less salty the mix gets. The calculator uses the salt level and amount of each water.",
           found: f ? `For ${f.label}, ${pct(f.share)} of its water would need to come from Ma Hawa: ${n0(f.need)} L a day.` : "No farms to calculate.",
-          careful: "Daily irrigation of 12,500 L in the samples is mock and likely far below what date palms really use.",
+          careful: "These daily water amounts and well tests are examples. A real farm needs its own readings and a goal suited to its crops.",
         };
       },
       questions: [
@@ -512,9 +516,9 @@
       ],
     },
     {
-      short: "Share it", title: "Share limited clean water by priority",
-      plain: "Machines can only make so much each day. We fill the highest-priority farm first, then the next, until the water runs out. Move the slider.",
-      flow: ["Priority list, each farm’s need, number of machines", "Fill farms in priority order", "Who gets what today"],
+      short: "Share water", title: "See what happens when fresh water runs out",
+      plain: "Move the slider to try more or fewer machines. This browser demo gives water to the first farm on the list, then the next. Farms may get only part of what they need.",
+      flow: ["Farms, their water needs and number of machines", "Share the fresh water in list order", "Who receives water in this example"],
       draw(root) {
         const { selected } = state.run.farms;
         if (!selected.length) { root.append(el("p", { class: "note", textContent: "No farms to share water between." })); return; }
@@ -535,26 +539,26 @@
       guide: () => {
         const plan = allocate(state.run.farms.selected, state.units);
         return {
-          say: "This is the allocation step. It follows a fixed rule, so you can always check why a farm got its water.",
+          say: "The table shows what each farm asked for, how much it received, and whether the mix reached the example salt goal.",
           found: state.run.farms.selected.length ? `With ${state.units} machine(s), ${plan.met} of ${plan.rows.length} farms reach the target. Meeting every farm would take about ${state.maxUnits}.` : "No farms to share water between.",
-          careful: "Energy is the big limit. Making water from air uses far more electricity than treating or pumping groundwater.",
+          careful: "A real setup needs tests of how much water the machines make in Liwa and how much electricity they use.",
         };
       },
       questions: [
-        ["Why not split it equally?", () => "A little clean water everywhere might leave every farm above its target. Filling farms in order means some farms are properly fixed."],
+        ["Why not split it equally?", () => "A small amount for every farm could leave all of their mixes above the salt goal. This demo lets you see how serving farms in order changes that result."],
         ["Is this scalable?", () => "Not for whole fields at today’s energy use. It makes more sense for small, high-value uses such as nurseries and young palms."],
       ],
     },
     {
-      short: "Deliver", title: "From the sky to a field plan",
-      plain: "Here is the whole chain for this run. Next step in real life: test the wells and soil on the farms at the top of the list.",
-      flow: ["Today’s allocation", "Blend, then drip irrigate", "A plan to verify in the field"],
+      short: "Review results", title: "Review the example and plan the field checks",
+      plain: "Review which plots were flagged and how much water the demo could provide. Before changing how a farm waters its crops, confirm the water source and test the well and soil.",
+      flow: ["The results from your sample", "Read who gets water and how much", "An example to check against field tests"],
       draw(root) {
         const { selected } = state.run.farms;
         const plan = allocate(selected, state.units);
         root.append(el("div", { class: "chain" },
           ...[[n0(state.run.farmland), "farm pixels screened"], [n0(state.run.high), "marked high risk"], [selected.length, "farms shortlisted"], [plan.met, "farms fully supplied"], [n0(plan.given), "L of groundwater replaced per day"]].map(([v, t]) => el("div", {}, el("b", { textContent: v }), document.createTextNode(t)))));
-        root.append(el("p", { class: "note", textContent: "Groundwater replaced assumes each farm’s total irrigation stays the same. It is a scenario from mock water values, not a measured saving." }));
+        root.append(el("p", { class: "note", textContent: "The demo assumes the farm uses the same total litres each day. Every litre from Ma Hawa replaces a litre from the well in this example." }));
         const download = () => {
           const quote = (v) => `"${String(v).replace(/^([=+\-@])/, "'$1").replaceAll('"', '""')}"`;
           const lines = [["priority", "plot_id", "farm", "risk_pixels", "ma_hawa_l_per_day", "mix_ecw_ds_m", "status"],
@@ -691,11 +695,11 @@
     clearInterval(timer);
     state.phase = index;
     const phase = PHASES[index];
-    $("phase-count").textContent = `Phase ${index + 1} of ${PHASES.length}`;
+    $("phase-count").textContent = `Step ${index + 1} of ${PHASES.length}`;
     $("phase-title").textContent = phase.title;
     $("phase-plain").textContent = phase.plain;
     const [input, process, output] = phase.flow;
-    $("flow").replaceChildren(...[["Goes in", input, ""], ["What happens", process, "process"], ["Comes out", output, ""]].flatMap(([title, text, kind], i) => [
+    $("flow").replaceChildren(...[["What we start with", input, ""], ["What we do", process, "process"], ["What we get", output, ""]].flatMap(([title, text, kind], i) => [
       i ? el("span", { textContent: "→", "aria-hidden": "true" }) : null,
       el("div", { class: kind }, el("strong", { textContent: title }), document.createTextNode(text)),
     ]).filter(Boolean));
@@ -717,7 +721,7 @@
   function stopAuto() {
     clearInterval(autoTimer);
     autoTimer = null;
-    $("auto").textContent = "▶ Auto-play";
+    $("auto").textContent = "Auto-play";
     $("auto").setAttribute("aria-pressed", "false");
   }
 
@@ -727,7 +731,7 @@
   $("auto").addEventListener("click", () => {
     if (autoTimer) { stopAuto(); return; }
     if (state.phase === PHASES.length - 1) show(1);
-    $("auto").textContent = "❚❚ Pause";
+    $("auto").textContent = "Pause";
     $("auto").setAttribute("aria-pressed", "true");
     autoTimer = setInterval(() => { if (state.phase < PHASES.length - 1) show(state.phase + 1); else stopAuto(); }, 12000);
   });
