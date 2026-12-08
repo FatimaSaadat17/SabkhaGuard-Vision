@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SabkhaGuard Vision · How it works</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="pipeline.css?v=2">
+  <script src="vendor/geotiff.js" defer></script>
+  <script src="pipeline.js?v=2" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html">SabkhaGuard <small>VISION</small></a>
+    <p>From a satellite image to a freshwater plan for Liwa farms</p>
+    <a class="pill" href="index.html">← Back to main site</a>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Phases"></nav>
+
+  <div class="layout">
+    <main class="stage">
+      <div class="stage-head">
+        <small id="phase-count"></small>
+        <h1 id="phase-title"></h1>
+        <p id="phase-plain"></p>
+      </div>
+      <div class="flow" id="flow"></div>
+      <div id="content" aria-live="polite"></div>
+      <div class="controls">
+        <button type="button" id="back">‹ Back</button>
+        <button type="button" id="auto" aria-pressed="false">▶ Auto-play</button>
+        <button type="button" id="next" class="primary">Next phase ›</button>
+      </div>
+    </main>
+
+    <aside class="guide" aria-label="Guide">
+      <div class="guide-head"><i></i><div><strong>Sabkha Guide</strong><small>Built-in explainer, filled with this run’s numbers</small></div></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+    </aside>
+  </div>
+
+  <noscript><p>JavaScript is required.</p></noscript>
+</body>
+</html>

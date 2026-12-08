@@ -21,9 +21,11 @@ SOURCE_FIELDS = ("water_source", "source_confirmed_on", "source_record_reference
 WELL_FIELDS = ("well_id", "sampled_on", "tds_mg_l", "well_ecw_ds_m", "well_sampling_point", "well_test_reference")
 SOIL_FIELDS = ("soil_sample_id", "soil_sampled_on", "soil_longitude", "soil_latitude", "soil_depth_top_cm",
                "soil_depth_bottom_cm", "soil_ece_ds_m", "soil_test_reference")
-RESULT_FIELDS = ("data_status", "plot_id", "status", "groundwater_ecw_ds_m", "target_ecw_ds_m", "awg_ecw_ds_m",
+RESULT_FIELDS = ("data_status", "plot_id", "status", "groundwater_tds_mg_l", "groundwater_ecw_ds_m",
+                 "irrigation_salinity_hazard", "target_ecw_ds_m", "target_reference", "awg_ecw_ds_m",
                  "irrigation_l_per_day", "freshwater_share_pct", "freshwater_to_groundwater_ratio",
-                 "freshwater_l_per_day", "groundwater_l_per_day")
+                 "freshwater_l_per_day", "groundwater_l_per_day", "groundwater_replaced_l_per_day",
+                 "achieved_mix_ecw_ds_m", "ecw_reduction_pct")
 
 
 def read_by_plot(path, columns):
@@ -93,6 +95,16 @@ def freshwater_share(groundwater, freshwater, target):
     return (groundwater - target) / (groundwater - freshwater)
 
 
+def salinity_hazard(ecw):
+    if ecw < 0.75:
+        return "none"
+    if ecw <= 1.5:
+        return "slight"
+    if ecw <= 3:
+        return "moderate"
+    return "severe"
+
+
 def estimate(plot_id, field, params, parcel, since, data_status):
     status = evidence_status(field, parcel, since)
     result = {"data_status": data_status, "plot_id": plot_id, "status": status}
@@ -105,19 +117,28 @@ def estimate(plot_id, field, params, parcel, since, data_status):
     if demand == 0:
         raise ValueError("Daily irrigation demand must be positive.")
     groundwater = number(field["well_ecw_ds_m"])
+    groundwater_tds = number(field["tds_mg_l"])
     freshwater = number(params["awg_ecw_ds_m"])
     target = number(params["target_ecw_ds_m"])
-    result.update(groundwater_ecw_ds_m=groundwater, target_ecw_ds_m=target, awg_ecw_ds_m=freshwater,
+    result.update(groundwater_tds_mg_l=groundwater_tds, groundwater_ecw_ds_m=groundwater,
+                  irrigation_salinity_hazard=salinity_hazard(groundwater), target_ecw_ds_m=target,
+                  target_reference=params["target_reference"], awg_ecw_ds_m=freshwater,
                   irrigation_l_per_day=demand)
     share = freshwater_share(groundwater, freshwater, target)
     if share is None:
         result["status"] = "target_unreachable"
     else:
         percent = round(100 * share, 2)
+        freshwater_volume = round(demand * share, 2)
+        groundwater_volume = round(demand * (1 - share), 2)
+        achieved = ((groundwater_volume * groundwater) + (freshwater_volume * freshwater)) / demand
         result.update(status="estimate_available", freshwater_share_pct=percent,
                       freshwater_to_groundwater_ratio=f"{percent:g}:{100 - percent:g}",
-                      freshwater_l_per_day=round(demand * share, 2),
-                      groundwater_l_per_day=round(demand * (1 - share), 2))
+                      freshwater_l_per_day=freshwater_volume,
+                      groundwater_l_per_day=groundwater_volume,
+                      groundwater_replaced_l_per_day=freshwater_volume,
+                      achieved_mix_ecw_ds_m=round(achieved, 3),
+                      ecw_reduction_pct=round(100 * (groundwater - achieved) / groundwater, 2))
     return result
 
 
@@ -140,7 +161,7 @@ def assess(args):
             raise ValueError(f"Plot {plot_id}: {error}") from error
     args.output.mkdir(parents=True, exist_ok=True)
     with (args.output / "blending_results.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=RESULT_FIELDS)
+        writer = csv.DictWriter(handle, fieldnames=RESULT_FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(results)
     counts = Counter(row["status"] for row in results)

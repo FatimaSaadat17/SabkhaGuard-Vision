@@ -5,13 +5,18 @@ SabkhaGuard Vision is a Ma Hawa Environment Award prototype for screening agricu
 - **Step 1 · Agricultural stress.** Sentinel-2 and the historical soil map support an exploratory low/high U-Net screen. Independent soil measurements and geographically distinct moderate examples are still needed for a validated three-class map.
 - **Step 2 · Groundwater.** A map overlay shortlisted 25 plots. Current irrigation sources, supplying-well salinity and soil samples are pending.
 - **Step 3 · Freshwater blending.** The calculator is implemented. Plot estimates depend on real field measurements, crop targets and irrigation requirements.
+- **Real-data route.** See the [25-plot acquisition plan](data/real-data-acquisition-plan.md), [EAD catalogue export findings](data/ead-catalogue-export-findings.md), and [prepared EAD follow-up](data/ead-follow-up-request.md) for the exact records needed to replace the mock prototype rows.
+
+## How it works walkthrough
+
+`dashboard/how-it-works.html` ("How it works" in the site's top bar) runs the ten-year U-Net in the browser on a sample or uploaded 6-band Sentinel-2 GeoTIFF (60 m, EPSG:32639) plus a farm CSV, and shows the eight phases from input to water plan. The side guide is scripted text filled with the run's numbers, not a language model. Sample water values are mock, and `DEMO` rows are made-up comparison points. The main 3D site is `dashboard/index.html`. Rebuild weights and samples with `python3 tools/build_pipeline_assets.py`.
 
 ## Download the dataset
 
 - [Prepared training features, about 900 KB](https://github.com/FatimaSaadat17/Lettuce-Build-/releases/download/liwa-data-v1/training_features.npz) for working with the 30,940 seasonal observations and the fixed spatial holdout.
 - [Full project data release, about 452 MB](https://github.com/FatimaSaadat17/Lettuce-Build-/releases/tag/liwa-data-v1) for the ten annual composites, the February basemap, the EAD polygons, trained models and dashboard assets.
 
-Clone this repository, then run `python -m sabkhaguard.download_data` from the repository root with Python 3.11 or newer. It fetches and verifies the release pieces and installs the data in the expected folders. Open [dashboard/index.html](dashboard/index.html) to view the results, or follow the [dataset guide](data/README.md) to start training.
+Clone this repository, then run `python -m sabkhaguard.download_data` from the repository root with Python 3.11 or newer. It fetches and verifies the release pieces and installs the data in the expected folders. To view the results, run `python3 -m http.server 8000` inside `dashboard/` and open http://localhost:8000 (the 3D map needs a server), or follow the [dataset guide](data/README.md) to start training.
 
 ## First Liwa run
 
@@ -74,19 +79,29 @@ python -m sabkhaguard.multiyear --imagery data/raw/liwa-stac-{2017..2026}.tif \
 
 The default retraining command fits U-Net. Add `--model compare` to reproduce the historical Random Forest comparison. The output folder contains `training_features.npz` with the prepared seasonal arrays, labels, and pixel indices, plus the three runs' models, prediction GeoTIFFs, and `multiyear_comparison.json`.
 
-## Local dashboard preview
+## Local frontend prototype
 
-After installing `requirements.txt` and producing the February coverage audit and 2026 model comparison, prepare the dashboard and open [dashboard/index.html](dashboard/index.html) in a browser.
+The `frontend` branch includes an editorial, responsive prototype with the interactive Liwa map, detail states for all 25 shortlisted farms, a live freshwater-blending laboratory, model diagnostics and clearly separated real-versus-mock evidence. A lightweight, repository-tracked copy of the current model maps, charts, summary metrics and 25-plot tables is included under `dashboard/assets/model/` and `dashboard/data/`, so a teammate can view the populated frontend immediately after cloning.
+
+To refresh those frontend artifacts after a new training run, install `requirements.txt` and rebuild the full generated dashboard data:
 
 ```bash
 python -m sabkhaguard.dashboard
 ```
 
-- Start with the short guides to the historical EAD soil labels and the two satellite models.
-- Switch between the historical EAD soil map, U-Net screening predictions and satellite greenness (NDVI).
-- Open Training plots for U-Net training loss and counts of historical labels. Independent validation and test loss need separate field data.
-- Run the groundwater screen, freshwater calculator and climate download to show Steps 2 and 3 and the temperature and humidity context. Prepare the dashboard again after updating those results.
-- The preview uses the ten-year U-Net run when available and falls back to the earlier outputs. The repository retains the original Random Forest experiments for reproducibility.
+Serve the repository root so the dashboard and its download links use normal HTTP paths:
+
+```bash
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/dashboard/`, then:
+
+- Switch among historical EAD mapped labels, U-Net screening risk and NDVI; zoom, drag or use the keyboard to inspect the map.
+- Open the highest-ranked farm cards to see why each plot was shortlisted and which prototype field values are mock.
+- Move the Step 3 sliders to recalculate the Ma Hawa freshwater share and daily volumes with the project-plan formula.
+- Review training loss, label support, holdout accuracy and the confusion matrix. These metrics measure agreement with historical EAD labels—not validation against current field samples.
+- The interface uses the ten-year U-Net output when available. Historical Random Forest experiments remain in the repository only for reproducibility.
 
 ### Liwa weather context
 
@@ -258,13 +273,20 @@ python -m sabkhaguard.groundwater screen
 - Run `python -m sabkhaguard.blending` after the groundwater screen to produce `outputs/step3-blending/blending_results.csv` and its summary. The current list has 25 pending plots and zero plot estimates.
 - Give the calculator a completed field worksheet with `--verification PATH` and a completed [blending inputs CSV](data/blending-input-template.csv) with `--inputs PATH`. Enter the crop-appropriate irrigation target, daily irrigation demand, and measured conductivity of the actual Ma Hawa water. Use dS/m for water conductivity and liters per day for the demand. The reference fields identify the records behind those values.
 - The calculator checks the reported source, supplying-well test, and a dated soil sample within the parcel. Pass `--sampled-since YYYY-MM-DD` to specify the oldest field evidence accepted for the assessment.
-- For a reachable target, it approximates the freshwater share as `(well ECw − target ECw) / (well ECw − Ma Hawa ECw)` and applies that share to a fixed daily irrigation demand. Output includes the freshwater-to-groundwater ratio and liters per day for each source. Field records and the crop-specific target still need review before applying an estimate.
+- The implementation uses the project plan's linear mixing equation: `ECmix = (Vg × ECg + Va × ECa) / (Vg + Va)`, where `Vg` and `Va` are groundwater and Ma Hawa volumes, and `ECg` and `ECa` are their water conductivities.
+- Rearranging that equation for a target conductivity gives the freshwater share: `(well ECw − target ECw) / (well ECw − Ma Hawa ECw)`. The calculator multiplies this fraction by fixed daily irrigation demand. The remaining fraction is groundwater.
+- U-Net risk, the historical groundwater band and soil ECe determine screening or evidence status; they are not terms in the blend equation.
+- If well ECw is already at or below the target, the calculated freshwater share is zero. If Ma Hawa ECw is above the target, the target is marked unreachable with that source.
+- Output includes the freshwater-to-groundwater ratio and liters per day for each source. It reports freshwater required, not AWG capacity available. Field records, crop target, Ma Hawa production, energy, cost and leaching still need review before applying an estimate.
 
 ### Mock prototype walkthrough
 
 - The dashboard includes a separate mock scenario so Steps 2 and 3 can be demonstrated before field records arrive.
 - The 25 plot IDs, plot coordinates and historical EAD groundwater bands come from the screening output.
 - The irrigation sources, supplying-well IDs, well TDS, well ECw, soil ECe, sample dates, sample references, target ECw, irrigation demand and Ma Hawa ECw are synthetic.
+- Mock well TDS is placed inside each plot's historical EAD groundwater band, and mock ECw is calculated as `TDS / 640`. The prototype then uses a target ECw of `3.0 dS/m`, Ma Hawa ECw of `0.1 dS/m`, and daily demands from `12,500` to `24,500 L/day`.
+- The `3.0 dS/m` value is a prototype screening target because FAO classifies irrigation water above that boundary as a severe salinity hazard. It is not a universal crop target. See the [target method](data/irrigation-salinity-target-method.md).
+- For mock plot `341792`, the calculation is `(17.15 − 3.0) / (17.15 − 0.1) = 82.99%` freshwater. At `12,500 L/day`, this gives approximately `10,374 L/day` Ma Hawa water and `2,126 L/day` groundwater.
 - Every mock reference is labeled `MOCK-PROTOTYPE-ONLY`. Every mock blending result has `data_status=mock`.
 - These values demonstrate data flow and calculations. They cannot support farm decisions, model validation, field claims or Ma Hawa equipment sizing.
 

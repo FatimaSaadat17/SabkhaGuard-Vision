@@ -1,236 +1,371 @@
 "use strict";
 
 const data = window.liwaDashboard;
-const element = (id) => document.getElementById(id);
-const number = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
-const formatNumber = (value) => number.format(value);
-const layerNames = { coverage: "EAD soil map", unet: "U‑Net", ndvi: "Satellite greenness" };
-const labels = {
-  1: ["Low", "#30d7a1"], 2: ["Moderate", "#ffc348"], 3: ["High", "#fe5b60"],
-  4: ["No mapped label", "#cad4cd"], 5: ["Overlapping labels", "#ac74e6"],
+const evidence = window.sabkhaModelEvidence;
+const $ = (id) => document.getElementById(id);
+const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format;
+const formatInteger = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+const layerNames = {
+  coverage: "Historical EAD soil levels",
+  unet: "U-Net agricultural stress risk",
+  ndvi: "Vegetation greenness",
+};
+
+const labelMeta = {
+  1: ["Low", "#5dd18d"],
+  2: ["Moderate", "#ffd46b"],
+  3: ["High", "#f15a45"],
+  4: ["No mapped label", "#cad4cd"],
+  5: ["Overlapping labels", "#ac74e6"],
   6: ["No usable imagery", "#5eadfb"],
 };
 
-function fillStatistics() {
-  element("stat-pixels").textContent = formatNumber(data.coverage.agricultural_pixels);
-  element("stat-coverage").textContent = `${formatNumber(data.coverage.label_coverage_pct_of_agricultural_pixels)}%`;
-  element("stat-scenes").textContent = data.source_scenes ?? "—";
-  element("stat-holdout").textContent = formatNumber(data.holdout_pixels);
-  element("resolution").textContent = `Each square is ${formatNumber(data.resolution)} m wide`;
-  element("source-ead").href = data.soil_source;
+const shortlistedPlots = [
+  { rank: 1, id: "341792", lon: 53.68648, lat: 23.135093, pixels: 6, number: "FRM5", community: "Mahdar Latir", district: "Western Mahadir", overlap: 100, band: "10,000–<25,000 mg/L", ecw: 17.15, ece: 17.75 },
+  { rank: 2, id: "352041", lon: 53.760758, lat: 23.13056, pixels: 6, number: "FRM31", community: "Mahdar Shamkhat Mzeer'ah", district: "Mzeer'ah", overlap: 100, band: "10,000–<25,000 mg/L", ecw: 17.42, ece: 19.5 },
+  { rank: 3, id: "38032", lon: 53.765474, lat: 23.132102, pixels: 6, number: "FRM26", community: "Mahdar Shamkhat Mzeer'ah", district: "Mzeer'ah", overlap: 85.71, band: "10,000–<25,000 mg/L", ecw: 17.7, ece: 21.25 },
+  { rank: 4, id: "38290", lon: 53.762006, lat: 23.134329, pixels: 5, number: "FRM1001", community: "Mahdar Shamkhat Mzeer'ah", district: "Mzeer'ah", overlap: 100, band: "10,000–<25,000 mg/L", ecw: 17.97, ece: 23 },
+  { rank: 5, id: "348970", lon: 53.793288, lat: 23.146233, pixels: 5, number: "FRM1", community: "Mahdar Mzeer'ah", district: "Mzeer'ah", overlap: 83.33, band: "4,000–<7,000 mg/L", ecw: 8.87, ece: 24.75 },
+];
+let farmRecords = shortlistedPlots;
+let showAllFarms = false;
+
+function setProjectFacts() {
+  if (!data) return;
+  $("hero-plot-count").textContent = data.verification?.plots ?? 25;
+  $("stat-scenes").textContent = formatInteger(data.training?.scenes ?? data.source_scenes ?? 0);
+  $("stat-coverage").textContent = `${format(data.coverage.label_coverage_pct_of_agricultural_pixels)}%`;
+  const years = data.imagery_years ?? [];
+  $("stat-years").textContent = years.length > 1 ? `${years[0]}–${years.at(-1).slice(-2)}` : years[0] ?? "—";
+  $("stat-training-locations").textContent = formatInteger(evidence?.trainingLocations ?? data.training?.locations ?? 0);
+  $("stat-holdout-accuracy").textContent = `${format(evidence?.holdoutAccuracyPct ?? 0)}%`;
+  $("stat-high-risk").textContent = formatInteger(evidence?.predictedHighRiskPixels ?? data.layers?.unet?.[3] ?? 0);
+  $("resolution").textContent = `Each map square is ${format(data.resolution)} m wide`;
+  $("source-ead").href = data.soil_source;
+  if (evidence) {
+    $("overlap-pixels").textContent = formatInteger(evidence.highRiskWithGroundwaterAtLeast4000Pixels);
+    $("overlap-hectares").textContent = `${format(evidence.shortlistedOverlapAreaHa)} ha`;
+    $("evidence-accuracy").textContent = `${format(evidence.holdoutAccuracyPct)}%`;
+    $("evidence-f1").textContent = `${format(evidence.holdoutMacroF1Pct)}%`;
+    $("evidence-recall").textContent = `${format(evidence.highClassRecallPct)}%`;
+    $("evidence-observations").textContent = formatInteger(evidence.trainingObservations);
+    $("later-allocation").textContent = `Current input · ${formatInteger(evidence.shortlistedPlots)} plots / ${format(evidence.shortlistedOverlapAreaHa)} ha overlap`;
+    $("later-forecast").textContent = `Current input · ${formatInteger(data.training?.seasons ?? 10)} annual composites / ${formatInteger(evidence.sentinelScenes)} scenes`;
+    $("later-ai").textContent = `Current input · ${formatInteger(evidence.trainingObservations)} observations / ${formatInteger(evidence.shortlistedPlots)} plot rows`;
+  }
+  if (data.mock) {
+    $("later-delivery").textContent = `Mock scenario · ${formatInteger(data.mock.freshwater_l_per_day_total)} L/day freshwater`;
+  }
+}
+
+function renderLegend(layer) {
+  const legend = $("legend");
+  legend.replaceChildren();
+
+  if (layer === "ndvi") {
+    const row = document.createElement("li");
+    row.className = "ndvi-ramp";
+    row.innerHTML = "<span>Lower greenness</span><span>Higher greenness</span>";
+    legend.append(row);
+    return;
+  }
+
+  const counts = data?.layers?.[layer] ?? {};
+  Object.entries(counts).forEach(([code, count]) => {
+    if (!count && Number(code) > 3) return;
+    if (layer === "unet" && Number(code) === 2 && !count) return;
+    const [name, color] = labelMeta[code];
+    const row = document.createElement("li");
+    const label = document.createElement("span");
+    label.className = "legend-label";
+    const swatch = document.createElement("i");
+    swatch.className = "swatch";
+    swatch.style.background = color;
+    label.append(swatch, document.createTextNode(name));
+    const value = document.createElement("strong");
+    value.textContent = formatInteger(count);
+    row.append(label, value);
+    legend.append(row);
+  });
 }
 
 function setLayer(layer) {
-  const isCoverage = layer === "coverage";
-  const isNdvi = layer === "ndvi";
-  const displayName = layerNames[layer];
-  const month = new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" })
-    .format(new Date(data.start));
-  for (const button of document.querySelectorAll("[data-layer]")) {
+  document.querySelectorAll("[data-layer]").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.layer === layer));
-  }
-  const overlay = element("overlay");
-  overlay.src = `generated/${layer}.png`;
-  overlay.alt = `${displayName} over likely farmland in Liwa`;
-  const modelPeriod = data.training ? `Trained on ${data.training.first_year}–${data.training.last_year} composites`
-    : `January–March ${data.start.slice(0, 4)} model run`;
-  element("map-period").textContent = isNdvi ? `January–March ${data.ndvi_year}` : isCoverage ? `${month} Sentinel‑2 composite` : modelPeriod;
-  const notes = {
-    coverage: "Historical soil survey over satellite imagery",
-    unet: "Low and high risk predicted by U‑Net",
-    ndvi: "Greenness in areas mapped as likely farmland",
+  });
+
+  window.sabkhaMaps?.setLayer(layer);
+
+  const years = data?.imagery_years ?? [];
+  const period = years.length > 1 ? `${years[0]}–${years.at(-1)} seasonal composites` : "Sentinel-2 composite";
+  const periodByLayer = {
+    coverage: `Historical EAD labels · ${data?.start?.slice(0, 4) ?? "2026"} imagery`,
+    unet: `U-Net trained on ${period}`,
+    ndvi: `NDVI · January–March ${data?.ndvi_year ?? "2026"}`,
   };
-  element("map-note").textContent = notes[layer];
-  element("legend-title").textContent = isCoverage ? "Historical soil levels" : isNdvi ? "Vegetation greenness" : "U‑Net risk levels";
-  element("legend-caption").textContent = isNdvi ? "Lower to higher greenness on the NDVI scale." : "Counts of map squares in each category.";
-
-  const legend = element("legend");
-  legend.replaceChildren();
-  if (isNdvi) {
-    const ramp = document.createElement("li");
-    ramp.className = "ndvi-legend";
-    for (const value of ["−1", "+1"]) {
-      const endpoint = document.createElement("span");
-      endpoint.textContent = value;
-      ramp.append(endpoint);
-    }
-    legend.append(ramp);
-    return;
-  }
-  for (const [code, count] of Object.entries(data.layers[layer])) {
-    if (!count && Number(code) > 3) continue;
-    if (!isCoverage && Number(code) === 2 && !count) continue;
-    const [name, color] = labels[code];
-    const row = document.createElement("li");
-    const key = document.createElement("div");
-    key.className = "legend-key";
-    const swatch = document.createElement("span");
-    swatch.className = "swatch";
-    swatch.style.background = color;
-    swatch.setAttribute("aria-hidden", "true");
-    key.append(swatch, document.createTextNode(name));
-    const support = isCoverage && data.support[name.toLowerCase()];
-    if (support) {
-      const detail = document.createElement("small");
-      detail.textContent = `${support.polygons} EAD map area${support.polygons === 1 ? "" : "s"}`;
-      key.append(detail);
-    }
-    const value = document.createElement("span");
-    value.className = "legend-value";
-    value.textContent = formatNumber(count);
-    row.append(key, value);
-    legend.append(row);
-  }
-}
-
-function fillImagery() {
-  const years = data.imagery_years ?? [data.start.slice(0, 4)];
-  const range = years.length > 1 ? `${years[0]}–${years.at(-1)}` : years[0];
-  const source = data.imagery_source ?? "Earth Search";
-  element("imagery-summary").textContent = `Sentinel‑2 imagery for January to March, ${range}, came through ${source}.`;
-  if (data.ndvi_year) document.querySelector('[data-layer="ndvi"]').hidden = false;
-  if (data.climate) {
-    const { first_year, last_year, min_temperature, max_temperature, min_humidity, max_humidity } = data.climate;
-    const item = element("climate-summary");
-    item.textContent = `At three Liwa locations, January–March ERA5‑Land monthly averages for ${first_year}–${last_year} ranged from ${formatNumber(min_temperature)}–${formatNumber(max_temperature)} °C and ${formatNumber(min_humidity)}–${formatNumber(max_humidity)}% relative humidity.`;
-    item.hidden = false;
-  }
-}
-
-function fillVerification() {
-  if (!data.verification) return;
-  const { plots, source_records, well_readings } = data.verification;
-  element("verification-summary").textContent = `${plots} plots had both high modeled soil risk and a high salt band on the historical EAD groundwater map.`;
-  const realCompleted = data.blending?.field_records_complete ?? 0;
-  element("verification-status").textContent = `Real-data status: ${realCompleted} of ${plots} plots have all three field checks. The screen currently has ${source_records} confirmed irrigation sources and ${wellReadingsText(well_readings)}.`;
-  if (data.mock) {
-    const mock = element("verification-mock-status");
-    mock.textContent = `Mock prototype status: ${data.mock.field_records_complete} of ${plots} plots have synthetic irrigation, well and soil records.`;
-    mock.hidden = false;
-  }
-  element("verification").hidden = false;
-  element("verification-link").hidden = false;
-}
-
-function wellReadingsText(count) {
-  return `${count} linked well reading${count === 1 ? "" : "s"}`;
-}
-
-function fillBlending() {
-  if (!data.blending && !data.mock) return;
-  const real = data.blending ?? { plots: data.mock.plots, estimates: 0 };
-  element("blending-summary").textContent = `Real-data status: freshwater estimates are available for ${real.estimates} of ${real.plots} plots.`;
-  if (data.mock) {
-    const status = element("blending-mock-status");
-    status.textContent = `Mock prototype status: freshwater estimates are available for ${data.mock.estimates} of ${data.mock.plots} plots.`;
-    status.hidden = false;
-    const inputs = element("blending-mock-inputs");
-    inputs.textContent = `Mock assumptions: supplying-well ECw ranges from ${formatNumber(data.mock.groundwater_ecw_min_ds_m)} to ${formatNumber(data.mock.groundwater_ecw_max_ds_m)} dS/m, target ECw is ${formatNumber(data.mock.target_ecw_min_ds_m)} dS/m, Ma Hawa ECw is ${formatNumber(data.mock.awg_ecw_min_ds_m)} dS/m, and daily demand ranges from ${formatNumber(data.mock.irrigation_l_per_day_min)} to ${formatNumber(data.mock.irrigation_l_per_day_max)} litres.`;
-    inputs.hidden = false;
-    const range = element("blending-mock-range");
-    range.textContent = `Across the mock estimates, the freshwater share ranges from ${formatNumber(data.mock.freshwater_share_min_pct)}% to ${formatNumber(data.mock.freshwater_share_max_pct)}%. The combined mock requirement is ${formatNumber(data.mock.freshwater_l_per_day_total)} litres per day.`;
-    range.hidden = false;
-  }
-  element("blending").hidden = false;
-  element("blending-link").hidden = false;
-}
-
-function fillPrototypeNotice() {
-  if (!data.mock) return;
-  element("prototype-notice").hidden = false;
-}
-
-function fillDiagnostics() {
-  if (!data.training) return;
-  const { locations, observations, seasons, scenes, last_year: evaluationYear } = data.training;
-  const imagery = scenes ? `${seasons} composites from ${scenes} source scenes` : `${seasons} composites`;
-  element("training-summary").textContent = `Training used ${formatNumber(observations)} observations at ${formatNumber(locations)} locations across ${imagery}. Each run used the same test locations in ${evaluationYear}.`;
-  element("diagnostics").hidden = false;
-  element("diagnostics-link").hidden = false;
+  $("map-period").textContent = periodByLayer[layer];
+  $("legend-title").textContent = layerNames[layer];
+  $("legend-caption").textContent = layer === "ndvi" ? "Relative vegetation greenness across likely farmland." : "Map-square count in each visible class.";
+  $("map-note").textContent = {
+    coverage: "Historical soil survey over Sentinel-2 imagery",
+    unet: "Low and high agricultural stress risk predicted by U-Net",
+    ndvi: "Vegetation greenness over likely agricultural land",
+  }[layer];
+  renderLegend(layer);
 }
 
 function setupMap() {
-  const viewport = element("viewport");
-  const plane = element("plane");
-  const zoomIn = element("zoom-in");
-  const zoomOut = element("zoom-out");
-  let zoom = 1;
-  let x = 0;
-  let y = 0;
-  let drag;
-
-  function draw() {
-    const fittedWidth = Math.min(viewport.clientWidth, viewport.clientHeight * data.map.aspect);
-    const scaleWidth = fittedWidth * zoom;
-    const scaleHeight = scaleWidth / data.map.aspect;
-    const maxX = Math.max(0, (scaleWidth - viewport.clientWidth) / 2);
-    const maxY = Math.max(0, (scaleHeight - viewport.clientHeight) / 2);
-    x = Math.max(-maxX, Math.min(maxX, x));
-    y = Math.max(-maxY, Math.min(maxY, y));
-    plane.style.width = `${fittedWidth}px`;
-    plane.style.aspectRatio = data.map.aspect;
-    plane.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${zoom})`;
-    viewport.classList.toggle("zoomed", zoom > 1);
-    zoomOut.disabled = zoom === 1;
-    zoomIn.disabled = zoom === 6;
-    const kmPerPixel = data.map.width_km / scaleWidth;
-    const distance = [20, 10, 5, 2, 1, 0.5].find((km) => km / kmPerPixel <= 85) ?? 0.5;
-    element("scale-label").textContent = distance < 1 ? `${distance * 1000} m` : `${distance} km`;
-    element("scale-bar").style.width = `${distance / kmPerPixel}px`;
+  const maps = window.sabkhaMaps;
+  try {
+    maps.setPlots(farmRecords);
+    maps.explorer($("map3d"));
+  } catch (error) {
+    console.warn("3D map unavailable:", error);
+    $("map3d").textContent = "The 3D map needs WebGL.";
+    return;
   }
+  try { maps.hero($("hero-map")); } catch (error) { console.warn("Hero map unavailable:", error); }
 
-  function changeZoom(next) {
-    next = Math.max(1, Math.min(6, next));
-    x *= next / zoom;
-    y *= next / zoom;
-    zoom = next;
-    draw();
-  }
-
-  zoomIn.addEventListener("click", () => changeZoom(zoom * 1.5));
-  zoomOut.addEventListener("click", () => changeZoom(zoom / 1.5));
-  element("reset").addEventListener("click", () => { x = 0; y = 0; changeZoom(1); });
-  viewport.addEventListener("keydown", (event) => {
-    if (event.target !== viewport) return;
-    const offsets = { ArrowLeft: [48, 0], ArrowRight: [-48, 0], ArrowUp: [0, 48], ArrowDown: [0, -48] };
-    if (offsets[event.key] && zoom > 1) {
-      event.preventDefault();
-      x += offsets[event.key][0];
-      y += offsets[event.key][1];
-      draw();
-    }
+  maps.on("select", (plot) => {
+    $("plot-card").hidden = !plot;
+    if (!plot) return;
+    $("card-rank").textContent = plot.rank;
+    $("card-name").textContent = `${plot.number} · ${plot.id}`;
+    $("card-place").textContent = `${plot.community} · ${plot.district}`;
+    $("card-overlap").textContent = `${format(plot.overlap)}%`;
+    $("card-band").textContent = plot.band;
   });
-  viewport.addEventListener("pointerdown", (event) => {
-    if (zoom === 1 || !event.isPrimary || event.button !== 0 || event.target.closest("button")) return;
-    drag = { id: event.pointerId, left: event.clientX - x, top: event.clientY - y };
-    viewport.setPointerCapture(event.pointerId);
-    viewport.classList.add("dragging");
+  maps.on("tour", (running) => {
+    $("tour").textContent = running ? "■ Stop flight" : "▶ Fly the top 5";
+    $("tour").setAttribute("aria-pressed", String(running));
   });
-  viewport.addEventListener("pointermove", (event) => {
-    if (drag?.id !== event.pointerId) return;
-    x = event.clientX - drag.left;
-    y = event.clientY - drag.top;
-    draw();
-  });
-  viewport.addEventListener("lostpointercapture", () => { drag = undefined; viewport.classList.remove("dragging"); });
-  new ResizeObserver(draw).observe(viewport);
-  draw();
+  $("tour").addEventListener("click", () => maps.toggleTour());
+  $("top-down").addEventListener("click", () => maps.topDown());
+  $("reset").addEventListener("click", () => maps.home());
+  $("opacity").addEventListener("input", (event) => maps.setOpacity(Number(event.target.value)));
+  $("relief").addEventListener("input", (event) => maps.setExaggeration(Number(event.target.value)));
 }
 
-if (data) {
-  fillStatistics();
-  setLayer("coverage");
-  fillImagery();
-  fillPrototypeNotice();
-  fillVerification();
-  fillBlending();
-  fillDiagnostics();
-  element("unavailable").hidden = true;
-  element("dashboard").hidden = false;
-  setupMap();
-  for (const button of document.querySelectorAll("[data-layer]")) {
-    button.addEventListener("click", () => setLayer(button.dataset.layer));
-  }
-} else {
-  element("unavailable").textContent = "Dashboard data is missing. Run python -m sabkhaguard.dashboard from the repository to prepare it.";
+function renderFarms() {
+  const list = $("farm-list");
+  list.replaceChildren();
+  const visiblePlots = showAllFarms ? farmRecords : farmRecords.slice(0, 5);
+  visiblePlots.forEach((plot) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "farm-card";
+    button.dataset.plotId = plot.id;
+    button.innerHTML = `
+      <span class="farm-rank">${String(plot.rank).padStart(2, "0")}</span>
+      <span class="farm-main"><strong>${plot.number} · ${plot.id}</strong><small>${plot.community} · ${plot.district}</small></span>
+      <span class="farm-risk"><strong>${format(plot.overlap)}% overlap</strong><small>Investigate first</small></span>`;
+    list.append(button);
+  });
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "list-more";
+  more.innerHTML = showAllFarms
+    ? `<span>Showing all ${farmRecords.length} shortlisted plots</span><strong>Show top five</strong>`
+    : `<span>Showing the five highest-ranked plots</span><strong>Show all ${farmRecords.length}</strong>`;
+  more.addEventListener("click", () => { showAllFarms = !showAllFarms; renderFarms(); });
+  list.append(more);
 }
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let value = "";
+  let quoted = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (char === '"') {
+      if (quoted && text[index + 1] === '"') { value += '"'; index += 1; }
+      else quoted = !quoted;
+    } else if (char === "," && !quoted) {
+      row.push(value); value = "";
+    } else if ((char === "\n" || char === "\r") && !quoted) {
+      if (char === "\r" && text[index + 1] === "\n") index += 1;
+      row.push(value); value = "";
+      if (row.some(Boolean)) rows.push(row);
+      row = [];
+    } else value += char;
+  }
+  if (value || row.length) { row.push(value); rows.push(row); }
+  const [headers, ...records] = rows;
+  return records.map((cells) => Object.fromEntries(headers.map((header, index) => [header.replace(/^\uFEFF/, ""), cells[index] ?? ""])));
+}
+
+async function loadAllFarms() {
+  try {
+    const [candidateResponse, mockResponse] = await Promise.all([
+      fetch("data/candidate-plots.csv"),
+      fetch("data/plot-verification-mock.csv"),
+    ]);
+    if (!candidateResponse.ok || !mockResponse.ok) return;
+    const candidates = parseCsv(await candidateResponse.text());
+    const mockRows = parseCsv(await mockResponse.text());
+    const mockById = new Map(mockRows.map((row) => [row.plot_id, row]));
+    farmRecords = candidates.map((row) => {
+      const mock = mockById.get(row.plot_id) ?? {};
+      return {
+        rank: Number(row.rank), id: row.plot_id, number: row.plot_number,
+        community: row.community.replaceAll("`", "'"), district: row.district.replaceAll("`", "'"),
+        overlap: Number(row.overlap_pct_of_modeled_plot), band: `${row.overlap_groundwater_bands_mg_l} mg/L`,
+        lon: Number(row.longitude), lat: Number(row.latitude), pixels: Number(row.overlap_pixels),
+        ecw: Number(mock.well_ecw_ds_m), ece: Number(mock.soil_ece_ds_m),
+      };
+    });
+    renderFarms();
+    window.sabkhaMaps?.setPlots(farmRecords);
+  } catch {
+    // Direct file previews cannot fetch adjacent CSV files; the embedded top-five fallback remains usable.
+  }
+}
+
+function setupPlotDialog() {
+  const dialog = $("plot-dialog");
+  $("farm-list").addEventListener("click", (event) => {
+    const card = event.target.closest("[data-plot-id]");
+    if (!card) return;
+    const plot = farmRecords.find((item) => item.id === card.dataset.plotId);
+    if (!plot) return;
+    $("dialog-map").dataset.plotId = plot.id;
+    $("plot-dialog-title").textContent = `${plot.number} · ${plot.id}`;
+    $("plot-dialog-location").textContent = `${plot.community} · ${plot.district}`;
+    $("dialog-overlap").textContent = `${format(plot.overlap)}% of modeled plot`;
+    $("dialog-band").textContent = plot.band;
+    $("dialog-ecw").textContent = `${format(plot.ecw)} dS/m`;
+    $("dialog-ece").textContent = `${format(plot.ece)} dS/m`;
+    dialog.showModal();
+  });
+  $("dialog-map").addEventListener("click", () => {
+    dialog.close();
+    $("map3d").scrollIntoView({ block: "center" });
+    window.sabkhaMaps?.select($("dialog-map").dataset.plotId);
+  });
+  $("dialog-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => {
+    const box = dialog.getBoundingClientRect();
+    const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+    if (!inside) dialog.close();
+  });
+}
+
+function setRangeFill(input) {
+  const value = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
+  input.style.setProperty("--range", `${value * 100}%`);
+}
+
+function setupBlendLab() {
+  const well = $("well-ec");
+  const target = $("target-ec");
+  const awg = $("awg-ec");
+  const demand = $("daily-demand");
+  const inputs = [well, target, awg, demand];
+
+  function calculate() {
+    inputs.forEach(setRangeFill);
+    const wellValue = Number(well.value);
+    const targetValue = Number(target.value);
+    const awgValue = Number(awg.value);
+    const demandValue = Number(demand.value);
+    const denominator = wellValue - awgValue;
+    const rawShare = denominator > 0 ? (wellValue - targetValue) / denominator : 0;
+    const share = Math.max(0, Math.min(1, rawShare));
+    const groundwaterShare = 1 - share;
+    const freshwaterVolume = demandValue * share;
+    const groundwaterVolume = demandValue - freshwaterVolume;
+
+    $("well-ec-output").textContent = `${wellValue.toFixed(2)} dS/m`;
+    $("target-ec-output").textContent = `${targetValue.toFixed(2)} dS/m`;
+    $("awg-ec-output").textContent = `${awgValue.toFixed(2)} dS/m`;
+    $("daily-demand-output").textContent = `${formatInteger(demandValue)} L/day`;
+    $("freshwater-share").textContent = `${(share * 100).toFixed(2)}%`;
+    $("freshwater-volume").textContent = formatInteger(freshwaterVolume);
+    $("groundwater-volume").textContent = formatInteger(groundwaterVolume);
+    $("freshwater-bar").style.width = `${share * 100}%`;
+    $("groundwater-bar").style.width = `${groundwaterShare * 100}%`;
+
+    // Ma Hawa GEN-L datasheet: up to 6,000 L/day, 350 Wh per litre.
+    $("units-needed").textContent = formatInteger(Math.ceil(freshwaterVolume / 6000));
+    $("energy-needed").textContent = formatInteger(freshwaterVolume * 0.35);
+    $("unit-covers").textContent = freshwaterVolume > 0 ? `${Math.min(100, Math.round(600000 / freshwaterVolume))}%` : "100%";
+    window.sabkhaShare = share;
+    window.sabkhaInputs = { share, well: wellValue, target: targetValue, awg: awgValue, demand: demandValue };
+    window.dispatchEvent(new CustomEvent("sabkha:blend", { detail: window.sabkhaInputs }));
+  }
+
+  inputs.forEach((input) => input.addEventListener("input", calculate));
+  calculate();
+}
+
+function setupNavigation() {
+  const header = $("site-header");
+  const toggle = $("menu-toggle");
+  const nav = $("site-nav");
+  const progress = $("reading-progress");
+
+  function onScroll() {
+    header.classList.toggle("scrolled", scrollY > 40);
+    const scrollable = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${scrollable > 0 ? scrollY / scrollable : 0})`;
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  toggle.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Close" : "Menu";
+  });
+  nav.addEventListener("click", (event) => {
+    if (!event.target.closest("a")) return;
+    nav.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.textContent = "Menu";
+  });
+
+  const links = [...nav.querySelectorAll("a")];
+  const sections = links.filter((link) => link.hash).map((link) => document.querySelector(link.hash)).filter(Boolean);
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      links.forEach((link) => link.classList.toggle("active", link.hash === `#${entry.target.id}`));
+    });
+  }, { rootMargin: "-30% 0px -60%", threshold: 0 });
+  sections.forEach((section) => spy.observe(section));
+}
+
+function setupReveal() {
+  const nodes = [...document.querySelectorAll(".reveal")];
+  if (reducedMotion.matches || typeof IntersectionObserver === "undefined") return;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.remove("is-waiting");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: .12, rootMargin: "0px 0px -5%" });
+
+  nodes.forEach((node, index) => {
+    node.style.transitionDelay = `${Math.min(index % 3, 2) * 70}ms`;
+    const bounds = node.getBoundingClientRect();
+    if (bounds.top < innerHeight * .96 && bounds.bottom > 0) return;
+    node.classList.add("is-waiting");
+    observer.observe(node);
+  });
+}
+
+setProjectFacts();
+renderFarms();
+loadAllFarms();
+setupPlotDialog();
+setupBlendLab();
+setupNavigation();
+setupReveal();
+setLayer("coverage");
+setupMap();
+document.querySelectorAll("[data-layer]").forEach((button) => button.addEventListener("click", () => setLayer(button.dataset.layer)));
