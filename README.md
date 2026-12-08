@@ -1,22 +1,48 @@
 # SabkhaGuard Vision
 
-SabkhaGuard Vision is a Ma Hawa Environment Award prototype for screening agricultural stress in the Liwa Crescent, Al Dhafra, UAE. The current dashboard uses U-Net for the soil stress screen, shows the groundwater shortlist, and reports the status of freshwater blending estimates.
+SabkhaGuard Vision is a Ma Hawa Environment Award prototype for farms in the Liwa Crescent, Al Dhafra, UAE. When salty well water evaporates, it leaves salt in the soil. Over time, the buildup can make it harder for crops to take up water and grow.
 
-- **Step 1 · Agricultural stress.** Sentinel-2 and the historical soil map support an exploratory low/high U-Net screen. Independent soil measurements and geographically distinct moderate examples are still needed for a validated three-class map.
-- **Step 2 · Groundwater.** A map overlay shortlisted 25 plots. Current irrigation sources, supplying-well salinity and soil samples are pending.
-- **Step 3 · Freshwater blending.** The calculator is implemented. Plot estimates depend on real field measurements, crop targets and irrigation requirements.
-- **Real-data route.** See the [25-plot acquisition plan](data/real-data-acquisition-plan.md), [EAD catalogue export findings](data/ead-catalogue-export-findings.md), and [prepared EAD follow-up](data/ead-follow-up-request.md) for the exact records needed to replace the mock prototype rows.
+The dashboard uses satellite images to flag possible crop or soil stress, then compares those areas with an older groundwater map. The comparison identified **25 plots to visit**. The water lab shows how fresh water made from air by Ma Hawa could be mixed with salty well water while keeping the farm’s daily water use the same.
 
-## How it works walkthrough
+**What we know so far.** The model learned from historical maps from the Environment Agency – Abu Dhabi (EAD). Its results point to places to check. All 25 plots still need complete field verification, including confirmation of the irrigation source, a current well-water test, and a laboratory soil test. The water mix and business charts use example values.
 
-`dashboard/how-it-works.html` ("How it works" in the site's top bar) runs the ten-year U-Net in the browser on a sample or uploaded 6-band Sentinel-2 GeoTIFF (60 m, EPSG:32639) plus a farm CSV, and shows the eight phases from input to water plan. The side guide is scripted text filled with the run's numbers, not a language model. Sample water values are mock, and `DEMO` rows are made-up comparison points. The main 3D site is `dashboard/index.html`. Rebuild weights and samples with `python3 tools/build_pipeline_assets.py`.
+## Start the dashboard
+
+You only need Python 3 and a browser. The repository includes the sample maps, model and charts.
+
+1. Open a terminal in the project folder (the one that contains `dashboard/`). If you haven't downloaded the repository yet, run:
+
+   ```bash
+   git clone --branch frontend https://github.com/FatimaSaadat17/Lettuce-Build-.git
+   cd Lettuce-Build-
+   ```
+
+2. Start the local server.
+
+   ```bash
+   python3 -m http.server 8000 --bind 127.0.0.1
+   ```
+
+   If `python3` fails on macOS, try `/usr/bin/python3 -m http.server 8000 --bind 127.0.0.1`. On Windows, use `py -m http.server 8000 --bind 127.0.0.1`.
+
+3. Keep the terminal open and visit [the local dashboard](http://127.0.0.1:8000/dashboard/). Press **Ctrl+C** in the terminal when you're done.
+
+If port 8000 is already in use, replace `8000` with `3000` in both the command and the browser address.
+
+## What to try
+
+- **How it works** runs the U-Net model in your browser. Pick a sample and click **Run the analysis**, then follow the steps from the satellite image to an example water plan.
+- **3D water lab** lets you change the amount and salt level of the water, see the mix update, and follow the water from the machine and well to the farm.
+- **Environment**, **Ma Hawa**, **Community**, and **Technical** show why salt matters, who could benefit, and how the model performed against the older soil map.
+
+Sabkha Guide has built-in explanations. Live AI answers use the optional local allocation API on port 8080, available separately on the `ai` branch. The dashboard starts without it.
 
 ## Download the dataset
 
 - [Prepared training features, about 900 KB](https://github.com/FatimaSaadat17/Lettuce-Build-/releases/download/liwa-data-v1/training_features.npz) for working with the 30,940 seasonal observations and the fixed spatial holdout.
 - [Full project data release, about 452 MB](https://github.com/FatimaSaadat17/Lettuce-Build-/releases/tag/liwa-data-v1) for the ten annual composites, the February basemap, the EAD polygons, trained models and dashboard assets.
 
-Clone this repository, then run `python -m sabkhaguard.download_data` from the repository root with Python 3.11 or newer. It fetches and verifies the release pieces and installs the data in the expected folders. To view the results, run `python3 -m http.server 8000` inside `dashboard/` and open http://localhost:8000 (the 3D map needs a server), or follow the [dataset guide](data/README.md) to start training.
+For model training or data work, run `python -m sabkhaguard.download_data` from the project folder with Python 3.11 or newer. The downloader verifies the release files and puts them in the expected folders. See the [dataset guide](data/README.md) for training and the [25-plot field verification plan](data/real-data-acquisition-plan.md) for the measurements still needed.
 
 ## First Liwa run
 
@@ -79,33 +105,15 @@ python -m sabkhaguard.multiyear --imagery data/raw/liwa-stac-{2017..2026}.tif \
 
 The default retraining command fits U-Net. Add `--model compare` to reproduce the historical Random Forest comparison. The output folder contains `training_features.npz` with the prepared seasonal arrays, labels, and pixel indices, plus the three runs' models, prediction GeoTIFFs, and `multiyear_comparison.json`.
 
-## Local frontend prototype
+## Refresh the dashboard data
 
-The `frontend` branch includes an editorial, responsive prototype with the interactive Liwa map, detail states for all 25 shortlisted farms, a live freshwater-blending laboratory, model diagnostics and clearly separated real-versus-mock evidence. A lightweight, repository-tracked copy of the current model maps, charts, summary metrics and 25-plot tables is included under `dashboard/assets/model/` and `dashboard/data/`, so a teammate can view the populated frontend immediately after cloning.
-
-To refresh those frontend artifacts after a new training run, install `requirements.txt` and rebuild the full generated dashboard data:
+After a new training run, install `requirements.txt` and rebuild the generated dashboard data:
 
 ```bash
 python -m sabkhaguard.dashboard
 ```
 
-Serve the repository root so the dashboard and its download links use normal HTTP paths:
-
-```bash
-python3 -m http.server 8000
-```
-
-Open `http://localhost:8000/dashboard/`, then:
-
-- Use **How it works** to choose a bundled Sentinel-2 sample and run the eight-phase U-Net walkthrough in the browser.
-- Use **3D water lab** to adjust the blend and see it in the original interactive Three.js scenes. The water journey follows the blend from the air-to-water unit and well to the farm's irrigation zones.
-- Use **Ma Hawa** and **Community** to explore mock hardware and service revenue, well-water replacement, and repeat sales from festival and QR contacts.
-- The guide can answer questions about the saved allocation plan when the local agent API from the `ai` branch is running on port 8080. The browser walkthrough runs its own sample simulation and has built-in explanations.
-- Switch among historical EAD mapped labels, U-Net screening risk and NDVI; zoom, drag or use the keyboard to inspect the map.
-- Open the highest-ranked farm cards to see why each plot was shortlisted and which prototype field values are mock.
-- Move the Step 3 sliders to recalculate the Ma Hawa freshwater share and daily volumes with the project-plan formula.
-- Review training loss, label support, holdout accuracy and the confusion matrix. These metrics measure agreement with historical EAD labels—not validation against current field samples.
-- The interface uses the ten-year U-Net output when available. Historical Random Forest experiments remain in the repository only for reproducibility.
+Run `python tools/build_pipeline_assets.py` to rebuild the browser walkthrough’s weights and samples. The walkthrough also accepts a six-band Sentinel-2 GeoTIFF (60 m, EPSG:32639) with a farm CSV.
 
 ### Liwa weather context
 
