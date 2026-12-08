@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SabkhaGuard Vision turns satellite imagery, historical EAD map labels and water-quality scenarios into a transparent salinity-screening workflow for Liwa farms.">
+  <meta name="description" content="See which farms in Liwa to check for salty soil and try a demo that mixes fresh water from the air with salty well water.">
   <meta name="theme-color" content="#082b22">
-  <title>SabkhaGuard Vision · Liwa salinity intelligence</title>
-  <link rel="stylesheet" href="styles.css?v=20261207-3d7">
+  <title>SabkhaGuard Vision · Salty soil and farm water in Liwa</title>
+  <link rel="stylesheet" href="styles.css?v=20261208-copy1">
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="three-d.css?v=20261207-3d7">
-  <link rel="stylesheet" href="experience.css?v=20261208-agent4">
+  <link rel="stylesheet" href="three-d.css?v=20261208-copy1">
+  <link rel="stylesheet" href="experience.css?v=20261208-copy1">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
   <script src="map3d.js?v=20261207-3d7" defer></script>
@@ -17,10 +17,10 @@
   <script src="allocation.js?v=20261207-3d7" defer></script>
   <script src="data/model-data.js?v=20261207-3d7" defer></script>
   <script src="data/evidence.js?v=20261207-3d7" defer></script>
-  <script src="dashboard.js?v=20261208-cards1" defer></script>
-  <script src="experience.js?v=20261208-agent4" defer></script>
+  <script src="dashboard.js?v=20261208-copy1" defer></script>
+  <script src="experience.js?v=20261208-copy1" defer></script>
   <script type="module" src="water3d.js?v=20261207-3d7"></script>
-  <script type="module" src="journey3d.js?v=20261207-3d7"></script>
+  <script type="module" src="journey3d.js?v=20261208-copy1"></script>
 </head>
 <body>
   <div class="reading-progress" aria-hidden="true"><i id="reading-progress"></i></div>
@@ -50,29 +50,29 @@
       <div class="hero-grid">
         <div class="hero-copy reveal">
           <p class="eyebrow light"><span></span>Liwa Crescent · Abu Dhabi</p>
-          <h1 id="hero-title">What the desert<br>can’t tell you.</h1>
-          <p class="hero-intro">Satellite screening for the salt stress hiding beneath Liwa’s farms—connected to groundwater context and a transparent freshwater-blending prototype.</p>
+          <h1 id="hero-title">Which Liwa farms should we test for salt?</h1>
+          <p class="hero-intro">Salty well water can leave salt in the soil and make it harder for crops to grow. We use satellite images and an older groundwater map to pick farms to test. Then we show how water made from air could dilute salty well water.</p>
           <div class="hero-actions">
-            <a class="button button-light" href="how-it-works.html">How it works</a>
+            <a class="button button-light" href="how-it-works.html">Try a sample farm</a>
             <a class="text-link light-link" href="#blend">Explore the 3D water lab</a>
           </div>
         </div>
 
         <aside class="hero-signal reveal" aria-label="Current screening status">
-          <div class="signal-topline"><span>Screening signal</span><i>Live prototype</i></div>
+          <div class="signal-topline"><span>What the maps found</span></div>
           <strong><span id="hero-plot-count">25</span> plots</strong>
-          <p>High modeled soil risk overlaps a high historical groundwater salinity band.</p>
+          <p>These plots are near signs of crop or soil stress and lie in areas where an older map shows salty groundwater.</p>
           <div class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <small>Follow-up required · not a field diagnosis</small>
+          <small>0 of 25 have all three field checks.</small>
         </aside>
       </div>
-      <a class="hero-scroll" href="#experience"><span>Scroll to investigate</span><i aria-hidden="true"></i></a>
+      <a class="hero-scroll" href="#experience"><span>Explore the project</span><i aria-hidden="true"></i></a>
     </section>
 
     <div class="ticker" aria-label="Project facts">
       <div class="ticker-track">
-        <span>10 years Sentinel-2</span><i>✦</i><span>25 farms shortlisted</span><i>✦</i><span>0 real field checks</span><i>✦</i><span>U-Net stress screening</span><i>✦</i><span>Mock blend laboratory</span><i>✦</i>
-        <span aria-hidden="true">10 years Sentinel-2</span><i aria-hidden="true">✦</i><span aria-hidden="true">25 farms shortlisted</span><i aria-hidden="true">✦</i><span aria-hidden="true">0 real field checks</span><i aria-hidden="true">✦</i><span aria-hidden="true">U-Net stress screening</span><i aria-hidden="true">✦</i><span aria-hidden="true">Mock blend laboratory</span><i aria-hidden="true">✦</i>
+        <span>10 years of satellite images</span><i>✦</i><span>25 plots to check</span><i>✦</i><span>Field tests still needed</span><i>✦</i><span>Water mixing demo</span><i>✦</i><span>Follow the water in 3D</span><i>✦</i>
+        <span aria-hidden="true">10 years of satellite images</span><i aria-hidden="true">✦</i><span aria-hidden="true">25 plots to check</span><i aria-hidden="true">✦</i><span aria-hidden="true">Field tests still needed</span><i aria-hidden="true">✦</i><span aria-hidden="true">Water mixing demo</span><i aria-hidden="true">✦</i><span aria-hidden="true">Follow the water in 3D</span><i aria-hidden="true">✦</i>
       </div>
     </div>
 
@@ -80,10 +80,9 @@
       <div class="experience-shell">
         <header class="experience-heading">
           <div>
-            <p class="eyebrow"><span></span>Four focused impact views</p>
-            <h2 id="experience-title">Choose what<br>matters to you.</h2>
+            <h2 id="experience-title">Why it matters</h2>
           </div>
-          <p>Explore the environmental problem, the Ma Hawa business case, the benefits for Liwa farmers, and the evidence behind the model.</p>
+          <p>Start with what salt does to farms. Then see who could benefit and what we’ve tested so far.</p>
         </header>
 
         <nav class="card-switcher" role="tablist" aria-label="SabkhaGuard story cards">
@@ -98,119 +97,114 @@
 
             <article class="experience-card environment-card" id="card-environment" role="tabpanel" aria-labelledby="tab-environment" data-card="environment">
               <div class="card-titleline">
-                <div><span>Protecting Liwa & Al Dhafra</span><h3>Salt pressure travels from water to soil to ecosystems.</h3></div>
-                <strong class="source-badge">Environmental case</strong>
+                <div><h3>Why does salt build up on farms?</h3></div>
               </div>
-              <div class="impact-stat"><strong>~60%</strong><p>of surface-soil samples in Al Dhafra were classified in the “very high salinity” category in the EAD finding cited by the project brief.</p></div>
+              <div class="impact-stat"><strong>~60%</strong><p>of topsoil samples in the Al Dhafra survey cited in our project brief had very high salt levels. The survey came from the Environment Agency – Abu Dhabi (EAD).</p></div>
               <div class="problem-loop" aria-label="Salinity problem loop">
-                <div><span>1</span><strong>Pump</strong><p>Farms rely on naturally saline groundwater.</p></div>
-                <div><span>2</span><strong>Evaporate</strong><p>Desert heat removes water and leaves salts behind.</p></div>
-                <div><span>3</span><strong>Accumulate</strong><p>Roots struggle to absorb water and nutrients.</p></div>
-                <div><span>4</span><strong>Degrade</strong><p>Yield, soil structure, vegetation, and habitat weaken.</p></div>
+                <div><span>1</span><strong>Water the crops</strong><p>Many farms use wells. Some of that water is naturally salty.</p></div>
+                <div><span>2</span><strong>Water dries up</strong><p>In the desert heat, water evaporates and leaves salt behind.</p></div>
+                <div><span>3</span><strong>Roots struggle</strong><p>Salt builds up. Roots have a harder time taking in water.</p></div>
+                <div><span>4</span><strong>Fewer plants thrive</strong><p>Crops can produce less, and wildlife can lose food and shelter.</p></div>
               </div>
               <div class="protection-comparison">
-                <section><span>Without targeting</span><h4>Clean water follows guesswork.</h4><ul><li>Late response to crop stress</li><li>Scarce water spread too thinly</li><li>No evidence trail for farm selection</li></ul></section>
-                <section><span>With SabkhaGuard</span><h4>Evidence directs every field visit.</h4><ul><li>Satellite screening before visible decline</li><li>Groundwater context narrows the shortlist</li><li>AWG allocation retains calculations and provenance</li></ul></section>
+                <section><h4>What the project does</h4><ul><li>Scans satellite images for signs of stress.</li><li>Checks the same areas against an older map of water below ground.</li><li>Gives field teams a list of plots to visit first.</li></ul></section>
+                <section><h4>What a farm visit confirms</h4><ul><li>Where the farm gets its water.</li><li>How salty that water is today.</li><li>How much salt a lab finds in a soil sample.</li></ul></section>
               </div>
               <a class="inline-cta" href="#map">Explore the Liwa risk map</a>
             </article>
 
             <article class="experience-card mahawa-card" id="card-mahawa" role="tabpanel" aria-labelledby="tab-mahawa" data-card="mahawa" hidden>
               <div class="card-titleline">
-                <div><span>Ma Hawa business case</span><h3>Turn atmospheric water into a measurable farm service.</h3></div>
-                <strong class="mock-badge">Prototype assumptions</strong>
+                <div><h3>How could Ma Hawa work with farms?</h3><p>Ma Hawa makes machines that collect water from the air. A farm could buy a machine and pay each year for upkeep.</p></div>
+                <strong class="mock-badge">Example only</strong>
               </div>
               <div class="benefit-strip" aria-label="Potential Ma Hawa business benefits">
-                <div><strong>Find pilot sites</strong><p>Use the shortlist to prioritize farm visits and confirm which growers need lower-salinity water.</p></div>
-                <div><strong>Size installations</strong><p>Use confirmed water demand and on-site machine output to estimate how many units a farm needs.</p></div>
-                <div><strong>Earn service revenue</strong><p>Offer maintenance, output monitoring, and water-quality reporting to farms that install units.</p></div>
+                <div><strong>Find farms to test</strong><p>Visit the farms on the list and check whether their well water is too salty for their crops.</p></div>
+                <div><strong>Work out how many machines</strong><p>Compare how much fresh water a farm needs with how much a machine can make on site.</p></div>
+                <div><strong>Offer upkeep</strong><p>Ma Hawa could charge to maintain machines and test the water they make.</p></div>
               </div>
               <div class="finance-controls">
-                <label><span>Units installed by year 4 <output id="finance-units-output">10</output></span><input id="finance-units" type="range" min="1" max="50" value="10"></label>
-                <label><span>Sale price per unit <output id="finance-price-output">AED 150k</output></span><input id="finance-price" type="range" min="50000" max="300000" step="10000" value="150000"></label>
-                <label><span>Annual service fee per unit <output id="finance-service-output">AED 12k</output></span><input id="finance-service" type="range" min="0" max="50000" step="1000" value="12000"></label>
+                <label><span>Machines in use by year 4 <output id="finance-units-output">10</output></span><input id="finance-units" type="range" min="1" max="50" value="10"></label>
+                <label><span>Sale price per machine <output id="finance-price-output">AED 150k</output></span><input id="finance-price" type="range" min="50000" max="300000" step="10000" value="150000"></label>
+                <label><span>Yearly upkeep fee per machine <output id="finance-service-output">AED 12k</output></span><input id="finance-service" type="range" min="0" max="50000" step="1000" value="12000"></label>
               </div>
               <div class="finance-kpis">
-                <div><small>Year 1 revenue</small><strong id="finance-total">AED 486k</strong></div>
-                <div><small>Year 4 daily output scenario</small><strong id="finance-water">48,000 L/day</strong></div>
-                <div><small>Year 4 service revenue</small><strong id="finance-recurring">AED 120k/year</strong></div>
-                <div><small>Total four-year revenue</small><strong id="finance-four-year">AED 1.81M</strong></div>
+                <div><small>Money received in year 1</small><strong id="finance-total">AED 486k</strong></div>
+                <div><small>Daily water in year 4</small><strong id="finance-water">48,000 L/day</strong></div>
+                <div><small>Upkeep fees in year 4</small><strong id="finance-recurring">AED 120k/year</strong></div>
+                <div><small>Money received over 4 years</small><strong id="finance-four-year">AED 1.81M</strong></div>
               </div>
               <div class="benefit-charts">
-                <figure class="benefit-chart"><figcaption><strong>Installed units grow as the pilot expands</strong></figcaption><div id="finance-growth-chart" class="bar-chart"></div></figure>
-                <figure class="benefit-chart"><figcaption><strong>Service revenue builds as more units go live</strong></figcaption><div class="chart-key"><span class="hardware">New unit sales</span><span class="service">Annual service</span></div><div id="finance-value-chart" class="bar-chart"></div></figure>
+                <figure class="benefit-chart"><figcaption><strong>How many machines are in use each year?</strong></figcaption><div id="finance-growth-chart" class="bar-chart"></div></figure>
+                <figure class="benefit-chart"><figcaption><strong>Where does the money come from?</strong></figcaption><div class="chart-key"><span class="hardware">Machine sales</span><span class="service">Upkeep fees</span></div><div id="finance-value-chart" class="bar-chart"></div></figure>
               </div>
-              <p class="assumption-note">Mock farm-channel revenue before costs. The scenario installs roughly a quarter of the units each year, assumes every installed unit pays a full year of service, and uses 4,800 L/day per unit as an illustrative output.</p>
+              <p class="assumption-note">Try the sliders. The example installs about a quarter of the machines each year and assumes 4,800 litres per machine per day. The money shown is sales and fees before costs. Prices, output and demand still need to be measured.</p>
             </article>
 
             <article class="experience-card community-card" id="card-community" role="tabpanel" aria-labelledby="tab-community" data-card="community" hidden>
               <div class="card-titleline">
-                <div><span>People & place</span><h3>Protect the farm, then keep its story earning all year.</h3></div>
-                <strong class="source-badge">Community pathway</strong>
+                <div><h3>How could Liwa farmers benefit?</h3><p>The farm tool helps growers investigate salty soil. A separate festival idea helps those growers stay in touch with customers.</p></div>
               </div>
-              <p class="community-brief">The Al Dhafra challenge context says hundreds of thousands of people visit the region each year. This prototype asks how farms can turn that seasonal attention into lasting, locally retained value.</p>
               <div class="community-story">
-                <section><span>Farmer relief</span><h4>More stable harvests begin with better water decisions.</h4><p>Salinity screening helps farm teams investigate stress earlier, reduce avoidable irrigation waste, and protect date and vegetable production.</p></section>
-                <section><span>Visitor connection</span><h4>Festival attention becomes a direct relationship.</h4><p>Farm visits and QR-coded packaging connect visitors to family stories, Liwa heritage, and direct reordering after they leave Al Dhafra.</p></section>
+                <section><h4>Know where to test</h4><p>Checking the farms on the map first can help growers find out what's stressing their crops. Where tests confirm salty water, they can explore mixing in fresh water.</p></section>
+                <section><h4>Sell beyond the festival</h4><p>Visitors could buy dates at the Liwa Festival, scan a code to meet the family behind them, and order straight from the grower when they get home.</p></section>
               </div>
               <div class="visitor-loop" aria-label="Post-festival farm-to-visitor loop">
                 <div><i>1</i><strong>Festival stall</strong><span>Meet the farmer</span></div>
-                <div><i>2</i><strong>Farm visit</strong><span>See local production</span></div>
-                <div><i>3</i><strong>QR story</strong><span>Take the heritage home</span></div>
+                <div><i>2</i><strong>Farm visit</strong><span>See how dates are grown</span></div>
+                <div><i>3</i><strong>Scan the pack</strong><span>Read the family's story</span></div>
                 <div><i>4</i><strong>Reorder</strong><span>Buy directly all year</span></div>
               </div>
-              <div class="youth-roles"><span>Al Dhafra youth pathways</span><div><strong>Farm tour guides</strong><strong>Digital storytellers</strong><strong>Marketplace coordinators</strong><strong>Content creators</strong></div></div>
+              <div class="youth-roles"><span>Possible roles for local youth</span><div><strong>Lead farm tours</strong><strong>Film family stories</strong><strong>Help manage online orders</strong></div></div>
               <figure class="benefit-chart farmer-blend">
-                <figcaption><strong>Freshwater could replace part of a farm’s pumping</strong></figcaption>
+                <figcaption><strong>How much well water could a farm replace?</strong></figcaption>
                 <div class="chart-key"><span class="groundwater">Well water</span><span class="service">Ma Hawa freshwater</span></div>
                 <div id="farmer-water-chart" class="bar-chart"></div>
-                <p>Mock Blend Lab scenario at fixed irrigation demand. Field checks have been completed for 0 of the 25 shortlisted plots.</p>
+                <p>Both bars give the crops the same amount of water. The second bar uses fresh water for part of that amount. Change the example in the water lab.</p>
                 <div class="technical-actions"><a class="inline-cta secondary" href="#blend">Adjust the 3D Blend Lab</a><a class="inline-cta secondary" href="#farms">See the shortlisted plots</a></div>
               </figure>
               <div class="community-scenario">
-                <div class="scenario-heading"><div><span>Prototype opportunity calculator</span><h4>Explore—not predict—possible local benefit.</h4></div><strong class="mock-badge">Mock assumptions</strong></div>
+                <div class="scenario-heading"><h4>How much could repeat customers spend?</h4><strong class="mock-badge">Example only</strong></div>
                 <div class="community-controls">
                   <label><span>Participating farms <output id="community-farms-output">10</output></span><input id="community-farms" type="range" min="1" max="25" value="10"></label>
-                  <label><span>Festival or QR contacts per farm <output id="community-contacts-output">300</output></span><input id="community-contacts" type="range" min="50" max="1000" step="50" value="300"></label>
-                  <label><span>Contacts who buy again <output id="community-conversion-output">20%</output></span><input id="community-conversion" type="range" min="0" max="50" step="1" value="20"></label>
+                  <label><span>People each farm reaches <output id="community-contacts-output">300</output></span><input id="community-contacts" type="range" min="50" max="1000" step="50" value="300"></label>
+                  <label><span>Share who buy again <output id="community-conversion-output">20%</output></span><input id="community-conversion" type="range" min="0" max="50" step="1" value="20"></label>
                   <label><span>Annual spend per repeat buyer <output id="community-spend-output">AED 100</output></span><input id="community-spend" type="range" min="25" max="500" step="25" value="100"></label>
                 </div>
                 <div class="community-opportunity">
-                  <figure class="benefit-chart"><figcaption><strong>Some festival contacts become repeat customers</strong></figcaption><div id="community-benefit-chart" class="bar-chart"></div></figure>
+                  <figure class="benefit-chart"><figcaption><strong>How many people come back to buy?</strong></figcaption><div id="community-benefit-chart" class="bar-chart"></div></figure>
                   <div class="community-outcomes"><div><small>Annual repeat sales to all farms</small><strong id="community-sales-total">AED 60k</strong></div><div><small>Average repeat sales per farm</small><strong id="community-sales-per-farm">AED 6k</strong></div></div>
                 </div>
-                <p class="assumption-note">Mock sales before packaging, delivery, and other costs. A pilot can track repeat orders, farm visits, and paid youth hours to see which activities generate value locally.</p>
+                <p class="assumption-note">The calculator multiplies the number of people who buy again by what they spend. This example shows sales before costs. A real trial would track orders, visits and paid hours for local youth.</p>
               </div>
             </article>
 
             <article class="experience-card technical-card" id="card-technical" role="tabpanel" aria-labelledby="tab-technical" data-card="technical" hidden>
               <div class="card-titleline">
-                <div><span>Engineering evidence</span><h3>Every claim has a metric, formula, or limitation.</h3></div>
-                <strong class="source-badge">Historical map agreement</strong>
+                <div><h3>How well did the model work?</h3><p>We tested the model in areas it hadn’t trained on. It matched the older soil map in 81 of 82 squares, and found 2 of the 3 high-risk squares. Recent soil tests are still needed.</p></div>
               </div>
               <div class="tech-metrics">
-                <div><small>Holdout accuracy</small><strong>98.78%</strong><span>81 of 82 EAD mapped labels</span></div>
-                <div><small>Macro F1</small><strong>89.69%</strong><span>low + high classes</span></div>
-                <div><small>Macro IoU</small><strong>82.71%</strong><span>historical map agreement</span></div>
-                <div><small>High-risk recall</small><strong>66.67%</strong><span>2 of 3 high holdout pixels</span></div>
+                <div><small>Overall map match</small><strong>98.78%</strong><span>81 of 82 test squares</span></div>
+                <div><small>Balanced score</small><strong>89.69%</strong><span>Macro F1 weighs both classes equally</span></div>
+                <div><small>Map overlap</small><strong>82.71%</strong><span>Macro IoU averages overlap for both classes</span></div>
+                <div><small>High-risk squares found</small><strong>66.67%</strong><span>2 of 3 in the test</span></div>
               </div>
               <div class="technical-columns">
-                <section><span>U-Net inputs</span><h4>9 channels, 10 seasons</h4><p>B2, B3, B4, B8, B11, B12, NDVI, NDMI, and SI1. SRTM elevation is not currently used.</p></section>
-                <section><span>Blend equation</span><h4>Freshwater share</h4><code>(ECg − ECtarget) ÷ (ECg − ECa)</code><p>Applied to a fixed daily irrigation demand.</p></section>
-                <section><span>Allocation rule</span><h4>Deterministic authority</h4><p>65% risk coverage + 35% freshwater-share urgency, followed by weighted proportional water-filling.</p></section>
+                <section><h4>How it spots risk</h4><p>The model (U-Net) uses six types of light captured by the satellite and three clues about greenness, moisture and brightness.</p></section>
+                <section><h4>How it works out the mix</h4><p>Compare how salty the well water is with the goal and the salt level of the fresh water.</p><code>(well − goal) ÷ (well − fresh)</code></section>
+                <section><h4>How it shares water</h4><p>In the saved plan, a farm’s rank is based on how much of its land is flagged (65%) and how much of its daily water needs to be fresh (35%).</p></section>
               </div>
               <div class="tech-diagnostics">
-                <figure><figcaption><span>Plain-English takeaway</span><strong>Accuracy stayed high on the geographic holdout.</strong></figcaption><img src="assets/model/unet-accuracy.png" loading="lazy" alt="U-Net training and geographic holdout accuracy against historical EAD mapped labels"></figure>
-                <figure><figcaption><span>Plain-English takeaway</span><strong>One of three high-class holdout pixels was missed.</strong></figcaption><img src="assets/model/unet-confusion.png" loading="lazy" alt="Holdout confusion matrix with 79 low-class pixels correct, two high-class pixels correct and one high-class pixel missed"></figure>
+                <figure><figcaption><strong>How the map match changed during training</strong></figcaption><img src="assets/model/unet-accuracy.png" loading="lazy" alt="U-Net training and geographic holdout accuracy against historical EAD mapped labels"></figure>
+                <figure><figcaption><strong>Which map squares did the model get right?</strong></figcaption><img src="assets/model/unet-confusion.png" loading="lazy" alt="79 of 79 low-risk squares and 2 of 3 high-risk squares were identified correctly."></figure>
               </div>
               <div class="architecture-flow" aria-label="System architecture">
-                <span>Satellite + field inputs</span><i></i><span>U-Net screening</span><i></i><span>Blend calculator</span><i></i><span>AWG allocator</span><i></i><span>Dashboard + AI explanation</span>
+                <span>Satellite images</span><i></i><span>Flag areas to test</span><i></i><span>Work out the mix</span><i></i><span>Share the water</span><i></i><span>Explain the plan</span>
               </div>
               <div class="technical-actions">
                 <a class="inline-cta" href="#evidence">See all model diagnostics</a>
                 <a class="inline-cta secondary" href="#journey">Open the 3D water journey</a>
               </div>
-              <p class="assumption-note">Model metrics measure agreement with historical EAD mapped classes—not independent validation against current GPS-linked laboratory samples.</p>
             </article>
           </div>
 
@@ -220,54 +214,52 @@
               <div><span>Local AI explainer</span><h3 id="agent-title">Sabkha Guide</h3></div>
               <div class="agent-connection" id="agent-connection"><i></i><span>Checking local agent…</span></div>
             </div>
-            <div class="agent-context"><span id="agent-context-label">Environment · Why salinity matters</span><strong id="agent-context-title">Salty irrigation water can create a repeating soil-pressure loop.</strong></div>
+            <div class="agent-context"><span id="agent-context-label">Environment</span><strong id="agent-context-title">What happens when we water crops with salty water?</strong></div>
             <div class="agent-answer" id="agent-answer" aria-live="polite"></div>
             <div class="prompt-chips" aria-label="Suggested questions">
               <button type="button" data-agent-prompt="Explain what I am looking at as if I am completely new to this project.">Explain this like I’m new</button>
-              <button type="button" data-agent-prompt="Why use AWG water here instead of replacing all groundwater?">Why use AWG water here?</button>
+              <button type="button" data-agent-prompt="Why mix water made from the air with well water?">Why mix the two waters?</button>
               <button type="button" data-agent-prompt="How does this allocation save groundwater under fixed irrigation demand?">How does this save groundwater?</button>
             </div>
             <form class="agent-form" id="agent-form">
               <label for="agent-question">Ask about the current card</label>
               <div><input id="agent-question" name="question" maxlength="500" placeholder="Ask Sabkha Guide…" autocomplete="off"><button type="submit">Ask</button></div>
             </form>
-            <p class="agent-footnote">Live answers come from local Qwen through the read-only allocation API. If it is offline, verified page explanations remain available.</p>
+            <p class="agent-footnote">The guide gives a short explanation for each card. When the local AI is running, you can ask it about the saved example plan.</p>
           </aside>
         </div>
       </div>
     </section>
 
     <details class="project-detail" id="field-evidence">
-      <summary>Explore the Liwa map and 25 shortlisted plots</summary>
+      <summary>See the Liwa map and the 25 plots to check</summary>
     <section class="manifesto section-dark" id="method" aria-labelledby="manifesto-title">
       <div class="section-shell manifesto-grid">
         <div class="manifesto-heading reveal">
-          <p class="eyebrow light"><span></span>The problem, made visible</p>
-          <h2 id="manifesto-title">Salt is invisible.<br><em>Its damage isn’t.</em></h2>
+          <h2 id="manifesto-title">From maps<br><em>to farm visits</em></h2>
         </div>
         <div class="organic-note reveal">
-          <p>Repeated irrigation with naturally saline groundwater can leave salts behind. Crops then struggle to take up water and nutrients—even when the soil looks ordinary from above.</p>
-          <strong>SabkhaGuard tells us where to investigate first.</strong>
+          <p>When plants look stressed in satellite images, salt may be one reason. Comparing those images with older groundwater records helps us decide which farms to visit first.</p>
         </div>
       </div>
 
       <div class="section-shell method-rail">
         <article class="method-card reveal">
-          <span class="method-label">Screen</span>
-          <h3>Read the land</h3>
-          <p>Sentinel-2 seasonal composites, NDVI, moisture and salinity indicators reveal persistent agricultural stress patterns.</p>
+          <span class="method-label">Step 1</span>
+          <h3>Look for stress</h3>
+          <p>Use satellite images to look for unusually dry, pale or less green areas on farmland.</p>
           <div class="method-art scan-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </article>
         <article class="method-card reveal">
-          <span class="method-label">Connect</span>
-          <h3>Trace the water</h3>
-          <p>High U-Net risk is overlaid with historical EAD groundwater salinity bands to create a farm follow-up list.</p>
+          <span class="method-label">Step 2</span>
+          <h3>Pick plots to test</h3>
+          <p>Flag plots where stress overlaps areas known for salty groundwater. A farm visit checks the actual water source and takes new samples.</p>
           <div class="method-art rings-art" aria-hidden="true"><i></i><i></i><i></i></div>
         </article>
         <article class="method-card reveal">
-          <span class="method-label">Act</span>
-          <h3>Blend with proof</h3>
-          <p>Once field values exist, a transparent mixing equation estimates the Ma Hawa freshwater share required.</p>
+          <span class="method-label">Step 3</span>
+          <h3>Try a water mix</h3>
+          <p>Use the water lab to see how much fresh water could bring salty well water closer to a goal for the crop.</p>
           <div class="method-art blend-art" aria-hidden="true"><i></i><i></i><b></b></div>
         </article>
       </div>
@@ -277,8 +269,8 @@
       <div class="section-shell section-intro reveal">
         <p class="eyebrow"><span></span>Step 1 · Satellite screening</p>
         <div>
-          <h2 id="map-heading">Read the land<br>like a living system.</h2>
-          <p>Switch between the historical EAD mapped labels, the U-Net screening output and vegetation greenness. Drag to move, right-drag (or two fingers) to tilt and rotate, or take the guided flight over the top five farms.</p>
+          <h2 id="map-heading">What do the maps show?</h2>
+          <p><strong>Older soil map</strong> shows the salt categories EAD mapped in the past. <strong>Predicted risk</strong> shows where the model suggests testing. <strong>Plant greenness</strong> shows where plants look greener in satellite images.</p>
         </div>
       </div>
 
@@ -290,9 +282,9 @@
             <small id="map-period">Loading imagery window…</small>
           </div>
           <div class="layer-switcher" role="group" aria-label="Map layer">
-            <button type="button" data-layer="coverage" aria-pressed="true">EAD labels</button>
-            <button type="button" data-layer="unet" aria-pressed="false">U-Net risk</button>
-            <button type="button" data-layer="ndvi" aria-pressed="false">NDVI</button>
+            <button type="button" data-layer="coverage" aria-pressed="true">Older soil map</button>
+            <button type="button" data-layer="unet" aria-pressed="false">Predicted risk</button>
+            <button type="button" data-layer="ndvi" aria-pressed="false">Plant greenness</button>
           </div>
         </div>
 
@@ -309,7 +301,7 @@
             <span>Shortlisted farm · rank <b id="card-rank"></b></span>
             <strong id="card-name"></strong>
             <small id="card-place"></small>
-            <dl><div><dt>Modeled overlap</dt><dd id="card-overlap"></dd></div><div><dt>Groundwater band</dt><dd id="card-band"></dd></div></dl>
+            <dl><div><dt>Share of mapped plot flagged</dt><dd id="card-overlap"></dd></div><div><dt>Older groundwater reading range</dt><dd id="card-band"></dd></div></dl>
           </div>
           <div class="map-coordinate" id="map-coordinate" aria-hidden="true">23.13° N&nbsp;&nbsp;53.76° E</div>
           <aside class="map-legend" aria-live="polite">
@@ -322,7 +314,7 @@
 
         <div class="map-meta">
           <p><strong id="map-note">Historical soil survey over satellite imagery</strong><span id="resolution">Each map square is 60 m wide</span></p>
-          <p class="truth-note"><span>Important</span> Red outlined zones are modeled high-risk cells; lime pillar height follows each farm’s overlap pixel count. Relief is exaggerated. Historical EAD labels support model training. They are not current laboratory soil measurements.</p>
+          <p class="truth-note"><span>How to read it</span> Red outlines mark areas to check. Green pillars mark plots on the list. Taller pillars mean more flagged map squares. Current soil and well tests are still pending.</p>
         </div>
       </div>
 
@@ -339,16 +331,16 @@
     <section class="farms-section" id="farms" aria-labelledby="farms-heading">
       <div class="section-shell farms-layout">
         <div class="farms-lead reveal">
-          <p class="eyebrow light"><span></span>Step 2 · Groundwater context</p>
-          <h2 id="farms-heading"><span>25</span> farms<br>to investigate.</h2>
-          <p>Each plot met two map conditions: high modeled soil risk and a high historical groundwater salinity band.</p>
+          <p class="eyebrow light"><span></span>Step 2 · Farm visits</p>
+          <h2 id="farms-heading"><span>25</span> plots to check</h2>
+          <p>Both maps flagged these plots. The satellite model found signs of stress, and the older groundwater map showed salty water nearby. A visit is needed to find out whether each farm uses that water.</p>
           <div class="truth-counter">
             <strong>0 / 25</strong>
             <span>have all three real field checks</span>
           </div>
           <div class="groundwater-proof" aria-label="Groundwater overlay results">
-            <div><strong id="overlap-pixels">187</strong><span>high-risk pixels in groundwater ≥4,000 mg/L</span></div>
-            <div><strong id="overlap-hectares">21.6 ha</strong><span>mapped overlap inside the 25 candidate plots</span></div>
+            <div><strong id="overlap-pixels">187</strong><span>high-risk map squares in areas historically mapped at 4,000 mg/L of dissolved salts or more</span></div>
+            <div><strong id="overlap-hectares">21.6 ha</strong><span>total area flagged by both maps inside the 25 plots</span></div>
           </div>
           <a class="button button-acid" href="data/field-verification-template.csv" download>Download field worksheet</a>
         </div>
@@ -357,9 +349,9 @@
       </div>
 
       <div class="section-shell field-checks reveal">
-        <div><span>Required check</span><strong>Irrigation source</strong><p>Confirm the supplying water source and the well ID when groundwater is used.</p></div>
-        <div><span>Required check</span><strong>Current well salinity</strong><p>Record a recent TDS and ECw test at the supplying-well outlet.</p></div>
-        <div><span>Required check</span><strong>Field soil sample</strong><p>Collect a GPS-linked laboratory ECe result with date and depth.</p></div>
+        <div><span>Required check</span><strong>Find the water source</strong><p>Ask what the farm waters its crops with. If it uses a well, record which one.</p></div>
+        <div><span>Required check</span><strong>Test the well water</strong><p>Ask for a recent salt test at the well. Record total dissolved solids (TDS) and water conductivity (ECw).</p></div>
+        <div><span>Required check</span><strong>Test the soil</strong><p>Send soil to a lab for a salt test (ECe). Record the GPS location, date and depth of the sample.</p></div>
       </div>
     </section>
 
@@ -369,59 +361,57 @@
       <div class="section-shell section-intro blend-intro reveal">
         <p class="eyebrow"><span></span>Step 3 · Freshwater blending</p>
         <div>
-          <h2 id="blend-heading">Turn salinity into<br>a water decision.</h2>
-          <p>Move the prototype inputs to see how the freshwater share changes. Every value below is illustrative until real farm and Ma Hawa tests replace it.</p>
+          <h2 id="blend-heading">How much fresh water would a farm need?</h2>
+          <p>Try mixing fresh water made from air with salty well water. Move a slider to see how many litres come from each source. The farm and water values here are examples. A higher dS/m reading means saltier water.</p>
         </div>
       </div>
 
       <div class="section-shell blend-lab reveal">
         <div class="lab-controls">
-          <div class="lab-title"><span>Interactive prototype</span><strong>Blend lab</strong><i>Mock inputs</i></div>
+          <div class="lab-title"><strong>Water mix</strong><i>Example values</i></div>
 
           <label class="range-control" for="well-ec">
-            <span>Supplying-well ECw <output id="well-ec-output">17.15 dS/m</output></span>
+            <span>How salty the well water is <output id="well-ec-output">17.15 dS/m</output></span>
             <input id="well-ec" type="range" min="3.1" max="25" step="0.05" value="17.15">
           </label>
           <label class="range-control" for="target-ec">
-            <span>Target irrigation ECw <output id="target-ec-output">3.00 dS/m</output></span>
+            <span>Salt level you want to reach <output id="target-ec-output">3.00 dS/m</output></span>
             <input id="target-ec" type="range" min="0.5" max="6" step="0.1" value="3">
           </label>
           <label class="range-control" for="awg-ec">
-            <span>Ma Hawa ECw <output id="awg-ec-output">0.10 dS/m</output></span>
+            <span>Salt level in Ma Hawa water <output id="awg-ec-output">0.10 dS/m</output></span>
             <input id="awg-ec" type="range" min="0" max="2" step="0.05" value="0.1">
           </label>
           <label class="range-control" for="daily-demand">
-            <span>Daily irrigation demand <output id="daily-demand-output">12,500 L/day</output></span>
+            <span>Water crops need each day <output id="daily-demand-output">12,500 L/day</output></span>
             <input id="daily-demand" type="range" min="5000" max="30000" step="500" value="12500">
           </label>
 
-          <div class="formula-card">
-            <span>Project-plan equation</span>
-            <code>freshwater share = (ECg − ECtarget) ÷ (ECg − ECa)</code>
-          </div>
+          <details class="formula-card"><summary>How the calculator works</summary><code>Freshwater share = (well − goal) ÷ (well − fresh)</code></details>
         </div>
 
         <div class="lab-result">
-          <div class="result-topline"><span>Estimated freshwater share</span><i>Prototype only</i></div>
+          <div class="result-topline"><span>Share from fresh water</span></div>
           <strong class="result-value" id="freshwater-share">82.99%</strong>
+          <p class="blend-explanation" id="blend-explanation">With this mix, the farm gets the same amount of water at a lower salt level.</p>
           <div class="mix-bar" aria-label="Freshwater and groundwater proportions">
             <i id="freshwater-bar"></i><b id="groundwater-bar"></b>
           </div>
-          <div class="mix-key"><span><i></i>Ma Hawa freshwater</span><span><i></i>Groundwater</span></div>
+          <div class="mix-key"><span><i></i>Fresh water from air</span><span><i></i>Well water</span></div>
           <div class="volume-grid">
-            <div><span>Freshwater</span><strong id="freshwater-volume">10,374</strong><small>L/day</small></div>
-            <div><span>Groundwater</span><strong id="groundwater-volume">2,126</strong><small>L/day</small></div>
+            <div><span>Fresh water from air</span><strong id="freshwater-volume">10,374</strong><small>L/day</small></div>
+            <div><span>Well water</span><strong id="groundwater-volume">2,126</strong><small>L/day</small></div>
           </div>
         </div>
       </div>
 
       <div class="section-shell water-stage reveal">
-        <div class="water-copy"><span>Air to root</span><strong>Watch the blend move</strong><small>Droplet flow follows the sliders. Drag to rotate. Illustrative, not to scale.</small></div>
+        <div class="water-copy"><strong>Watch the two waters mix</strong><small>Fresh water from the air and salty water from the well meet in a tank. Move the sliders to change the mix. Drag to turn the model.</small></div>
         <div id="water-scene" class="water-scene" role="img" aria-label="Animated 3D diagram: an air-to-water unit and a well feed a blend tank that irrigates date palms"></div>
         <dl class="reality">
-          <div><dt>GEN-L units needed</dt><dd id="units-needed">2</dd><small>at the 6,000 L/day maximum rating</small></div>
+          <div><dt>Ma Hawa machines needed</dt><dd id="units-needed">2</dd><small>if each makes up to 6,000 litres per day</small></div>
           <div><dt>Energy for that water</dt><dd id="energy-needed">3,631</dd><small>kWh per day at 350 Wh/L</small></div>
-          <div><dt>One GEN-L covers</dt><dd id="unit-covers">58%</dd><small>of this farm’s freshwater need, at best</small></div>
+          <div><dt>What one machine covers</dt><dd id="unit-covers">58%</dd><small>of the fresh water needed, at most</small></div>
         </dl>
         <p class="reality-source">Ratings from the <a href="https://mahawa.ae/docs/GEN_L/GEN_L.pdf">Ma Hawa GEN-L datasheet</a>. Real output in desert humidity may be lower.</p>
       </div>
@@ -429,7 +419,7 @@
       <div class="section-shell journey" id="journey">
         <div class="journey-head">
           <div><span>Follow the water</span><strong>From desert air to palm roots</strong></div>
-          <p>Farm FRM5, split into its six satellite cells. NDVI and SI1 are real 2026 imagery values. Well salinity and demand are mock. Pipe layout, pressures and flows are typical assumptions.</p>
+          <p>Walk through six areas of one Liwa farm, from the water tank to the palms. The satellite readings are real. The water tests, pipes and operating settings are examples.</p>
         </div>
         <div class="journey-body">
           <div class="journey-scene" id="journey-scene" role="img" aria-label="Animated 3D walkthrough of water travelling through an irrigation system to six farm zones"></div>
@@ -449,20 +439,20 @@
         <div class="journey-table">
           <table>
             <caption>Daily plan by zone. Select a row to follow its water.</caption>
-            <thead><tr><th>Zone</th><th>NDVI</th><th>SI1</th><th>Litres</th><th>Fresh share</th><th>Mix dS/m</th><th>Valve min</th><th>Dripper bar</th></tr></thead>
+            <thead><tr><th>Farm area</th><th>Plant greenness (NDVI)</th><th>Soil brightness (SI1)</th><th>Litres</th><th>Fresh water share</th><th>Salt reading (dS/m)</th><th>Valve open (min)</th><th>Water pressure (bar)</th></tr></thead>
             <tbody id="journey-rows"></tbody>
           </table>
-          <p>Rule: litres follow each zone’s share of total NDVI. The mix target moves up to 25% stricter or looser with SI1, a brightness-based salt proxy that bare soil also raises. This is a demonstration rule, not an agronomic standard, so zone totals can differ slightly from the single-farm estimate above.</p>
+          <p>In this demo, greener areas get more water. Brighter soil gets a less salty mix. Bare sand can look bright too, so a grower would use field tests to choose how much water and what mix to deliver.</p>
         </div>
       </div>
 
       <div class="section-shell prototype-warning reveal">
-        <strong>What this number does not know yet</strong>
+        <strong>What to check before trying this on a farm</strong>
         <ul>
-          <li>Actual Ma Hawa output and energy demand</li>
-          <li>Crop-specific salinity target and leaching need</li>
-          <li>Confirmed irrigation source and supplying well</li>
-          <li>Current field soil ECe and operational cost</li>
+          <li>How much water the machine makes on site and how much power it uses</li>
+          <li>How much salt the crop can handle and whether the soil drains well</li>
+          <li>Where the farm gets its water and how salty that water is today</li>
+          <li>How salty the soil is and what the system would cost to run</li>
         </ul>
       </div>
     </section>
@@ -472,8 +462,8 @@
     <section class="evidence-section" id="evidence" aria-labelledby="evidence-heading">
       <div class="section-shell evidence-heading reveal">
         <p class="eyebrow light"><span></span>Evidence without overclaiming</p>
-        <h2 id="evidence-heading">A model can agree<br>with a map.<br><em>That is not field truth.</em></h2>
-        <p>These diagnostics show agreement with historical EAD mapped classes. Independent validation against current, GPS-linked laboratory samples is still pending.</p>
+        <h2 id="evidence-heading">How we tested<br><em>the map</em></h2>
+        <p>We compared the model’s results with older soil maps in places it hadn’t seen during training. Next, we need recent soil samples with known locations to check what’s happening on the ground today.</p>
       </div>
 
       <dl class="section-shell model-scoreboard reveal" aria-label="Ten-year U-Net results">
@@ -493,39 +483,38 @@
 
     <section class="later-section" id="later" aria-labelledby="later-heading">
       <div class="section-shell later-head reveal">
-        <p class="eyebrow"><span></span>Designed for what comes next</p>
-        <h2 id="later-heading">The system grows<br>with the evidence.</h2>
+        <h2 id="later-heading">What we would test next</h2>
       </div>
       <div class="section-shell later-grid">
         <article class="later-card reveal">
           <span>Later · Allocation</span>
           <strong class="later-fact" id="later-allocation">Current input · 25 plots / 21.6 ha overlap</strong>
-          <h3>Send scarce freshwater where it matters most.</h3>
-          <p>Rank verified farms by risk, demand and feasible AWG supply. Blocked until irrigation sources and current measurements are confirmed.</p>
+          <h3>Decide which farms get water first</h3>
+          <p>Use the field tests to learn which farms need fresh water, how much they need, and how much the machines can supply.</p>
         </article>
         <article class="later-card reveal">
           <span>Later · Forecast</span>
           <strong class="later-fact" id="later-forecast">Current input · 10 annual composites / 120 scenes</strong>
-          <h3>Compare with-and-without intervention scenarios.</h3>
-          <p>The satellite history is ready. Intervention-response labels and credible future climate and groundwater assumptions are not.</p>
+          <h3>Test what changes over time</h3>
+          <p>Track soil and water on farms that try the mix and farms that water as usual. Use those results to test whether the mix helps.</p>
         </article>
         <article class="later-card reveal">
           <span>Later · AI coordinator</span>
           <strong class="later-fact" id="later-ai">Current input · 30,940 observations / 25 plot rows</strong>
-          <h3>Explain the evidence without inventing it.</h3>
-          <p>Qwen-assisted retrieval and calculation summaries can be added with a strict link back to every source, model result and mock value.</p>
+          <h3>Connect the guide to verified results</h3>
+          <p>The guide can explain the saved example now. Add verified farm measurements as they become available.</p>
         </article>
         <article class="later-card reveal">
           <span>Later · Delivery</span>
           <strong class="later-fact later-fact-mock" id="later-delivery">Mock scenario · 392,553 L/day freshwater</strong>
-          <h3>Prototype the route from air to root.</h3>
-          <p>The blend formula produces a scenario volume. AWG output, tank sizing, pipe losses and farm layout still need verification before CAD.</p>
+          <h3>Plan how water reaches the crops</h3>
+          <p>Measure machine output and check the farm layout before choosing tanks, pipes and drip lines.</p>
         </article>
         <article class="later-card reveal">
           <span>Later · Impact</span>
           <strong class="later-fact later-fact-blocked" id="later-impact">Blocked · operating data unavailable</strong>
           <h3>Measure groundwater and cost savings.</h3>
-          <p>Verified AWG production, energy, irrigation, crop yield and pricing data are required for a defensible impact claim.</p>
+          <p>Track how much well water the farm pumps, what it spends, and how much it harvests before and after a trial.</p>
         </article>
       </div>
     </section>
@@ -554,10 +543,10 @@
     <p id="plot-dialog-location" class="dialog-location"></p>
     <div class="dialog-status"><span>Mock field record</span>For prototype demonstration only</div>
     <dl class="dialog-metrics">
-      <div><dt>Modeled overlap</dt><dd id="dialog-overlap"></dd></div>
-      <div><dt>Historical groundwater band</dt><dd id="dialog-band"></dd></div>
-      <div><dt>Mock well ECw</dt><dd id="dialog-ecw"></dd></div>
-      <div><dt>Mock soil ECe</dt><dd id="dialog-ece"></dd></div>
+      <div><dt>Share of mapped plot flagged</dt><dd id="dialog-overlap"></dd></div>
+      <div><dt>Older groundwater salt range</dt><dd id="dialog-band"></dd></div>
+      <div><dt>Example well salt reading (ECw)</dt><dd id="dialog-ecw"></dd></div>
+      <div><dt>Example soil salt reading (ECe)</dt><dd id="dialog-ece"></dd></div>
     </dl>
     <button class="button button-acid" id="dialog-map" type="button">Fly to this farm in 3D</button>
     <div class="dialog-next"><strong>Before any real recommendation</strong><p>Confirm the irrigation source, collect a current supplying-well test, and obtain a GPS-linked laboratory soil sample.</p></div>

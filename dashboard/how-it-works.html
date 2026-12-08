@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SabkhaGuard Vision · How it works</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="pipeline.css?v=3">
+  <link rel="stylesheet" href="pipeline.css?v=5">
   <script src="vendor/geotiff.js" defer></script>
-  <script src="pipeline.js?v=4" defer></script>
+  <script src="pipeline.js?v=5" defer></script>
 </head>
 <body>
   <header class="top">
     <a class="brand" href="index.html">SabkhaGuard <small>VISION</small></a>
-    <p>From a satellite image to a freshwater plan for Liwa farms</p>
+    <p>Try a Liwa farm example, from the satellite image to the water mix.</p>
     <div class="top-actions">
       <a class="pill secondary" href="index.html#journey">3D water journey</a>
       <a class="pill" href="index.html">Back to dashboard</a>
@@ -31,22 +31,22 @@
       <div class="flow" id="flow"></div>
       <div id="content" aria-live="polite"></div>
       <div class="controls">
-        <button type="button" id="back">‹ Back</button>
-        <button type="button" id="auto" aria-pressed="false">▶ Auto-play</button>
-        <button type="button" id="next" class="primary">Next phase ›</button>
+        <button type="button" id="back">Back</button>
+        <button type="button" id="auto" aria-pressed="false">Auto-play</button>
+        <button type="button" id="next" class="primary">Next step</button>
       </div>
     </main>
 
     <aside class="guide" aria-label="Guide">
-      <div class="guide-head"><i></i><div><strong>Sabkha Guide</strong><small>Phase-aware guide with optional local Qwen</small></div></div>
+      <div class="guide-head"><i></i><div><strong>Sabkha Guide</strong><small>Explains the step you’re on</small></div></div>
       <div class="pipeline-agent-status" id="pipeline-agent-status"><i></i><span>Checking local agent…</span></div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="chips" id="chips"></div>
       <form class="pipeline-agent-form" id="pipeline-agent-form">
-        <label for="pipeline-agent-question">Ask local Qwen about this phase</label>
+        <label for="pipeline-agent-question">Ask about this step</label>
         <div><input id="pipeline-agent-question" maxlength="500" placeholder="Why does this step matter?" autocomplete="off"><button type="submit">Ask</button></div>
       </form>
-      <p class="guide-note">The phase guide explains your browser run. Qwen reads the saved allocation plan, which uses a separate weighted allocation rule.</p>
+      <p class="guide-note">The guide above uses your sample. Live AI answers can also refer to the project’s saved water plan.</p>
     </aside>
   </div>
 

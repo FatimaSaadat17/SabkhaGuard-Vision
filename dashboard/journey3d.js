@@ -25,10 +25,10 @@ const STAGES = [
     points: ["Fans draw desert air into the machine.", "The air is cooled until its moisture turns into droplets.", "The clean water is stored for the farm."],
     data: [["Fresh water needed", `${n0(result.fresh)} L/day`], ["GEN-L units", `${Math.ceil(result.fresh / 6000)} at max rating`], ["Energy", `${n0(result.fresh * 0.35)} kWh/day`], ["Water salinity", `${n2(inputs.awg)} dS/m`]] }) },
   { short: "Well", title: "Salty water comes up from the ground", text: () => ({
-    points: ["A pump lifts groundwater from the well.", "This water is much too salty to use alone here.", "We use as little of it as the target allows."],
+    points: ["A pump brings water up from the well.", "In this example, we can mix in fresh water to lower the well water’s salt reading.", "Use the sliders above to change the mix."],
     data: [["Well salinity", `${n2(inputs.well)} dS/m`], ["Drawn today", `${n0(result.ground)} L`], ["Share of all water", `${n0(100 * result.ground / inputs.demand)}%`], ["Value type", "Mock reading"]] }) },
   { short: "Blend", title: "The two waters are mixed for one zone", text: (r) => ({
-    points: [`This batch is for Zone ${r.id}.`, "Saltier-looking ground gets more fresh water.", "A salinity sensor checks the mix before it leaves."],
+    points: [`This batch is for farm area ${r.id}.`, "The demo gives brighter-looking ground a less salty mix.", "A sensor could check the water’s salt level before it leaves the tank."],
     data: [["Fresh : well", `${n0(r.share * 100)} : ${n0(100 - r.share * 100)}`], ["Mix salinity", `${n2(r.mixEc)} dS/m`], ["Salt index (SI1)", r.si1.toFixed(3)], ["Batch size", `${n0(r.litres)} L`]] }) },
   { short: "Pump", title: "A pump pushes it through a filter", text: () => ({
     points: ["The pump gives the water pressure to travel.", "A filter catches grit that would block the drippers.", "A little pressure is lost passing through it."],
@@ -37,13 +37,13 @@ const STAGES = [
     points: [`The water heads to Zone ${r.id}.`, "Rubbing against the pipe wall costs some pressure.", "Zones farther away lose a bit more."],
     data: [["Pipe run", `${n0(r.mainLengthM)} m`], ["Inside diameter", `${ASSUMED.mainDiameterM * 1000} mm`], ["Friction loss", `${n2(r.mainLossBar)} bar`], ["At zone valve", `${n2(r.valveBar)} bar`]] }) },
   { short: "Valve", title: "Greener zones stay open longer", text: (r) => ({
-    points: [`Only Zone ${r.id}'s valve is open now.`, "More greenness means more leaves, so more water.", "The farm's daily total stays the same."],
+    points: [`Only area ${r.id}'s valve is open now.`, "In this demo, areas that look greener get a bigger share of the water.", "The farm’s total litres per day stay the same."],
     data: [["Greenness (NDVI)", r.ndvi.toFixed(3)], ["Zone's water", `${n0(r.litres)} L/day`], ["Valve open", `${n0(r.minutes)} min`], ["All six zones", `${n1(result.minutes / 60)} h/day`]] }) },
   { short: "Roots", title: "Drippers water each palm at the roots", text: (r) => ({
     points: ["Small drippers release water slowly next to each palm.", "They give the same flow even if pressure varies a little.", "Slow watering means less is lost to the sun and wind."],
     data: [["Per palm", `${n0(r.perPalm)} L/day`], ["Drippers", `${ASSUMED.drippersPerPalm} x ${ASSUMED.dripperLph} L/h`], ["Dripper pressure", `${n2(r.dripperBar)} bar`], ["Working range", "1.0 to 4.0 bar"]] }) },
   { short: "Farm", title: "Every zone gets its own share", text: () => ({
-    points: ["Zones take turns, one valve at a time.", "Greenness decides how much. The salt signal decides the mix.", "Soil and well tests must confirm this before real use."],
+    points: ["Each area takes a turn, one valve at a time.", "The demo uses plant greenness to choose the amount and soil brightness to choose the mix.", "A farm would use current soil and well tests to set both."],
     data: [["Total water", `${n0(inputs.demand)} L/day`], ["From the air", `${n0(result.fresh)} L`], ["From the well", `${n0(result.ground)} L`], ["Area mapped", "2.16 ha"]] }) },
 ];
 
