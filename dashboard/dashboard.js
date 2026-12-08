@@ -3,8 +3,8 @@
 const data = window.liwaDashboard;
 const evidence = window.sabkhaModelEvidence;
 const $ = (id) => document.getElementById(id);
-const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-const formatInteger = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format;
+const formatInteger = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const layerNames = {
@@ -23,11 +23,11 @@ const labelMeta = {
 };
 
 const shortlistedPlots = [
-  { rank: 1, id: "341792", number: "FRM5", community: "Mahdar Latir", district: "Western Mahadir", overlap: 100, band: "10,000–<25,000 mg/L", ecw: 17.15, ece: 17.75 },
-  { rank: 2, id: "352041", number: "FRM31", community: "Mahdar Shamkhat Mzeer'ah", district: "Mzeer'ah", overlap: 100, band: "10,000–<25,000 mg/L", ecw: 17.42, ece: 19.5 },
-  { rank: 3, id: "38032", number: "FRM26", community: "Mahdar Shamkhat Mzeer'ah", district: "Mzeer'ah", overlap: 85.71, band: "10,000–<25,000 mg/L", ecw: 17.7, ece: 21.25 },
-  { rank: 4, id: "38290", number: "FRM1001", community: "Mahdar Shamkhat Mzeer'ah", district: "Mzeer'ah", overlap: 100, band: "10,000–<25,000 mg/L", ecw: 17.97, ece: 23 },
-  { rank: 5, id: "348970", number: "FRM1", community: "Mahdar Mzeer'ah", district: "Mzeer'ah", overlap: 83.33, band: "4,000–<7,000 mg/L", ecw: 8.87, ece: 24.75 },
+  { rank: 1, id: "341792", lon: 53.68648, lat: 23.135093, pixels: 6, number: "FRM5", community: "Mahdar Latir", district: "Western Mahadir", overlap: 100, band: "10,000–<25,000 mg/L", ecw: 17.15, ece: 17.75 },
+  { rank: 2, id: "352041", lon: 53.760758, lat: 23.13056, pixels: 6, number: "FRM31", community: "Mahdar Shamkhat Mzeer'ah", district: "Mzeer'ah", overlap: 100, band: "10,000–<25,000 mg/L", ecw: 17.42, ece: 19.5 },
+  { rank: 3, id: "38032", lon: 53.765474, lat: 23.132102, pixels: 6, number: "FRM26", community: "Mahdar Shamkhat Mzeer'ah", district: "Mzeer'ah", overlap: 85.71, band: "10,000–<25,000 mg/L", ecw: 17.7, ece: 21.25 },
+  { rank: 4, id: "38290", lon: 53.762006, lat: 23.134329, pixels: 5, number: "FRM1001", community: "Mahdar Shamkhat Mzeer'ah", district: "Mzeer'ah", overlap: 100, band: "10,000–<25,000 mg/L", ecw: 17.97, ece: 23 },
+  { rank: 5, id: "348970", lon: 53.793288, lat: 23.146233, pixels: 5, number: "FRM1", community: "Mahdar Mzeer'ah", district: "Mzeer'ah", overlap: 83.33, band: "4,000–<7,000 mg/L", ecw: 8.87, ece: 24.75 },
 ];
 let farmRecords = shortlistedPlots;
 let showAllFarms = false;
@@ -96,13 +96,7 @@ function setLayer(layer) {
     button.setAttribute("aria-pressed", String(button.dataset.layer === layer));
   });
 
-  const overlay = $("overlay");
-  overlay.style.opacity = "0";
-  overlay.src = `assets/model/${layer}.png`;
-  overlay.alt = `${layerNames[layer]} over candidate farmland in Liwa`;
-  const reveal = () => { overlay.style.opacity = "1"; };
-  if (overlay.complete) requestAnimationFrame(reveal);
-  else overlay.addEventListener("load", reveal, { once: true });
+  window.sabkhaMaps?.setLayer(layer);
 
   const years = data?.imagery_years ?? [];
   const period = years.length > 1 ? `${years[0]}–${years.at(-1)} seasonal composites` : "Sentinel-2 composite";
@@ -123,75 +117,35 @@ function setLayer(layer) {
 }
 
 function setupMap() {
-  const viewport = $("viewport");
-  const plane = $("plane");
-  let zoom = 1;
-  let x = 0;
-  let y = 0;
-  let drag = null;
-
-  function draw() {
-    const aspect = data?.map?.aspect ?? 2.1102;
-    const fittedWidth = Math.max(viewport.clientWidth, viewport.clientHeight * aspect);
-    const scaledWidth = fittedWidth * zoom;
-    const scaledHeight = scaledWidth / aspect;
-    const maxX = Math.max(0, (scaledWidth - viewport.clientWidth) / 2);
-    const maxY = Math.max(0, (scaledHeight - viewport.clientHeight) / 2);
-    x = Math.max(-maxX, Math.min(maxX, x));
-    y = Math.max(-maxY, Math.min(maxY, y));
-    plane.style.width = `${fittedWidth}px`;
-    plane.style.aspectRatio = aspect;
-    plane.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${zoom})`;
-    viewport.classList.toggle("zoomed", zoom > 1);
-    $("zoom-out").disabled = zoom <= 1;
-    $("zoom-in").disabled = zoom >= 6;
-
-    const widthKm = data?.map?.width_km ?? 134.46;
-    const kmPerPixel = widthKm / scaledWidth;
-    const distance = [20, 10, 5, 2, 1, .5].find((km) => km / kmPerPixel <= 90) ?? .5;
-    $("scale-label").textContent = distance < 1 ? `${distance * 1000} m` : `${distance} km`;
-    $("scale-bar").style.width = `${distance / kmPerPixel}px`;
+  const maps = window.sabkhaMaps;
+  try {
+    maps.setPlots(farmRecords);
+    maps.explorer($("map3d"));
+  } catch (error) {
+    console.warn("3D map unavailable:", error);
+    $("map3d").textContent = "The 3D map needs WebGL.";
+    return;
   }
+  try { maps.hero($("hero-map")); } catch (error) { console.warn("Hero map unavailable:", error); }
 
-  function changeZoom(next) {
-    next = Math.max(1, Math.min(6, next));
-    x *= next / zoom;
-    y *= next / zoom;
-    zoom = next;
-    draw();
-  }
-
-  $("zoom-in").addEventListener("click", () => changeZoom(zoom * 1.5));
-  $("zoom-out").addEventListener("click", () => changeZoom(zoom / 1.5));
-  $("reset").addEventListener("click", () => { zoom = 1; x = 0; y = 0; draw(); });
-  viewport.addEventListener("wheel", (event) => {
-    if (!event.ctrlKey && !event.metaKey) return;
-    event.preventDefault();
-    changeZoom(event.deltaY < 0 ? zoom * 1.2 : zoom / 1.2);
-  }, { passive: false });
-  viewport.addEventListener("keydown", (event) => {
-    const movements = { ArrowLeft: [55, 0], ArrowRight: [-55, 0], ArrowUp: [0, 55], ArrowDown: [0, -55] };
-    if (!movements[event.key] || zoom === 1) return;
-    event.preventDefault();
-    x += movements[event.key][0];
-    y += movements[event.key][1];
-    draw();
+  maps.on("select", (plot) => {
+    $("plot-card").hidden = !plot;
+    if (!plot) return;
+    $("card-rank").textContent = plot.rank;
+    $("card-name").textContent = `${plot.number} · ${plot.id}`;
+    $("card-place").textContent = `${plot.community} · ${plot.district}`;
+    $("card-overlap").textContent = `${format(plot.overlap)}%`;
+    $("card-band").textContent = plot.band;
   });
-  viewport.addEventListener("pointerdown", (event) => {
-    if (zoom === 1 || !event.isPrimary || event.button !== 0 || event.target.closest("button")) return;
-    drag = { id: event.pointerId, left: event.clientX - x, top: event.clientY - y };
-    viewport.setPointerCapture(event.pointerId);
-    viewport.classList.add("dragging");
+  maps.on("tour", (running) => {
+    $("tour").textContent = running ? "■ Stop flight" : "▶ Fly the top 5";
+    $("tour").setAttribute("aria-pressed", String(running));
   });
-  viewport.addEventListener("pointermove", (event) => {
-    if (drag?.id !== event.pointerId) return;
-    x = event.clientX - drag.left;
-    y = event.clientY - drag.top;
-    draw();
-  });
-  viewport.addEventListener("lostpointercapture", () => { drag = null; viewport.classList.remove("dragging"); });
-  new ResizeObserver(draw).observe(viewport);
-  draw();
+  $("tour").addEventListener("click", () => maps.toggleTour());
+  $("top-down").addEventListener("click", () => maps.topDown());
+  $("reset").addEventListener("click", () => maps.home());
+  $("opacity").addEventListener("input", (event) => maps.setOpacity(Number(event.target.value)));
+  $("relief").addEventListener("input", (event) => maps.setExaggeration(Number(event.target.value)));
 }
 
 function renderFarms() {
@@ -259,10 +213,12 @@ async function loadAllFarms() {
         rank: Number(row.rank), id: row.plot_id, number: row.plot_number,
         community: row.community.replaceAll("`", "'"), district: row.district.replaceAll("`", "'"),
         overlap: Number(row.overlap_pct_of_modeled_plot), band: `${row.overlap_groundwater_bands_mg_l} mg/L`,
+        lon: Number(row.longitude), lat: Number(row.latitude), pixels: Number(row.overlap_pixels),
         ecw: Number(mock.well_ecw_ds_m), ece: Number(mock.soil_ece_ds_m),
       };
     });
     renderFarms();
+    window.sabkhaMaps?.setPlots(farmRecords);
   } catch {
     // Direct file previews cannot fetch adjacent CSV files; the embedded top-five fallback remains usable.
   }
@@ -275,6 +231,7 @@ function setupPlotDialog() {
     if (!card) return;
     const plot = farmRecords.find((item) => item.id === card.dataset.plotId);
     if (!plot) return;
+    $("dialog-map").dataset.plotId = plot.id;
     $("plot-dialog-title").textContent = `${plot.number} · ${plot.id}`;
     $("plot-dialog-location").textContent = `${plot.community} · ${plot.district}`;
     $("dialog-overlap").textContent = `${format(plot.overlap)}% of modeled plot`;
@@ -282,6 +239,11 @@ function setupPlotDialog() {
     $("dialog-ecw").textContent = `${format(plot.ecw)} dS/m`;
     $("dialog-ece").textContent = `${format(plot.ece)} dS/m`;
     dialog.showModal();
+  });
+  $("dialog-map").addEventListener("click", () => {
+    dialog.close();
+    $("map3d").scrollIntoView({ block: "center" });
+    window.sabkhaMaps?.select($("dialog-map").dataset.plotId);
   });
   $("dialog-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
@@ -325,6 +287,14 @@ function setupBlendLab() {
     $("groundwater-volume").textContent = formatInteger(groundwaterVolume);
     $("freshwater-bar").style.width = `${share * 100}%`;
     $("groundwater-bar").style.width = `${groundwaterShare * 100}%`;
+
+    // Ma Hawa GEN-L datasheet: up to 6,000 L/day, 350 Wh per litre.
+    $("units-needed").textContent = formatInteger(Math.ceil(freshwaterVolume / 6000));
+    $("energy-needed").textContent = formatInteger(freshwaterVolume * 0.35);
+    $("unit-covers").textContent = freshwaterVolume > 0 ? `${Math.min(100, Math.round(600000 / freshwaterVolume))}%` : "100%";
+    window.sabkhaShare = share;
+    window.sabkhaInputs = { share, well: wellValue, target: targetValue, awg: awgValue, demand: demandValue };
+    window.dispatchEvent(new CustomEvent("sabkha:blend", { detail: window.sabkhaInputs }));
   }
 
   inputs.forEach((input) => input.addEventListener("input", calculate));
@@ -358,7 +328,7 @@ function setupNavigation() {
   });
 
   const links = [...nav.querySelectorAll("a")];
-  const sections = links.map((link) => document.querySelector(link.hash)).filter(Boolean);
+  const sections = links.filter((link) => link.hash).map((link) => document.querySelector(link.hash)).filter(Boolean);
   const spy = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -389,22 +359,6 @@ function setupReveal() {
   });
 }
 
-function setupHeroMotion() {
-  if (reducedMotion.matches) return;
-  const hero = $("home");
-  hero.addEventListener("pointermove", (event) => {
-    const rect = hero.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width - .5) * -18;
-    const y = ((event.clientY - rect.top) / rect.height - .5) * -12;
-    hero.style.setProperty("--hero-x", `${x}px`);
-    hero.style.setProperty("--hero-y", `${y}px`);
-  });
-  hero.addEventListener("pointerleave", () => {
-    hero.style.setProperty("--hero-x", "0px");
-    hero.style.setProperty("--hero-y", "0px");
-  });
-}
-
 setProjectFacts();
 renderFarms();
 loadAllFarms();
@@ -412,7 +366,6 @@ setupPlotDialog();
 setupBlendLab();
 setupNavigation();
 setupReveal();
-setupHeroMotion();
 setLayer("coverage");
 setupMap();
 document.querySelectorAll("[data-layer]").forEach((button) => button.addEventListener("click", () => setLayer(button.dataset.layer)));
