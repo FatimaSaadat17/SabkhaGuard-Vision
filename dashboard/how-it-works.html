@@ -5,15 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SabkhaGuard Vision · How it works</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="pipeline.css?v=2">
+  <link rel="stylesheet" href="pipeline.css?v=3">
   <script src="vendor/geotiff.js" defer></script>
-  <script src="pipeline.js?v=2" defer></script>
+  <script src="pipeline.js?v=4" defer></script>
 </head>
 <body>
   <header class="top">
     <a class="brand" href="index.html">SabkhaGuard <small>VISION</small></a>
     <p>From a satellite image to a freshwater plan for Liwa farms</p>
-    <a class="pill" href="index.html">← Back to main site</a>
+    <div class="top-actions">
+      <a class="pill secondary" href="index.html#journey">3D water journey</a>
+      <a class="pill" href="index.html">Back to dashboard</a>
+    </div>
   </header>
 
   <nav class="rail" id="rail" aria-label="Phases"></nav>
@@ -35,9 +38,15 @@
     </main>
 
     <aside class="guide" aria-label="Guide">
-      <div class="guide-head"><i></i><div><strong>Sabkha Guide</strong><small>Built-in explainer, filled with this run’s numbers</small></div></div>
+      <div class="guide-head"><i></i><div><strong>Sabkha Guide</strong><small>Phase-aware guide with optional local Qwen</small></div></div>
+      <div class="pipeline-agent-status" id="pipeline-agent-status"><i></i><span>Checking local agent…</span></div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="chips" id="chips"></div>
+      <form class="pipeline-agent-form" id="pipeline-agent-form">
+        <label for="pipeline-agent-question">Ask local Qwen about this phase</label>
+        <div><input id="pipeline-agent-question" maxlength="500" placeholder="Why does this step matter?" autocomplete="off"><button type="submit">Ask</button></div>
+      </form>
+      <p class="guide-note">The phase guide explains your browser run. Qwen reads the saved allocation plan, which uses a separate weighted allocation rule.</p>
     </aside>
   </div>
 
