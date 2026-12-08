@@ -1,0 +1,10 @@
+plot_id,plot_number,community,longitude,latitude,groundwater_band_mg_l,well_ecw_ds_m,target_ecw_ds_m,awg_ecw_ds_m,irrigation_l_per_day,data_status
+344708,FRM18,MAHDAR ATTAB,53.881269,23.152771,10000–<25000,19.61,3.0,0.1,12500,mock_water_values
+332477,FRM13,MAHDAR ATTAB,53.882417,23.151667,10000–<25000,20.7,3.0,0.1,12500,mock_water_values
+341815,FRM21,MAHDAR ATTAB,53.882382,23.150043,10000–<25000,23.16,3.0,0.1,12500,mock_water_values
+DEMO-1,DEMO1,"Demo point, not a real farm",53.891411,23.134173,not given,15.03,3.0,0.1,12500,mock_demo_point
+DEMO-2,DEMO2,"Demo point, not a real farm",53.964391,23.151228,not given,17.44,3.0,0.1,12500,mock_demo_point
+DEMO-3,DEMO3,"Demo point, not a real farm",53.93682,23.149037,not given,21.61,3.0,0.1,12500,mock_demo_point
+DEMO-4,DEMO4,"Demo point, not a real farm",53.872947,23.146966,not given,19.94,3.0,0.1,12500,mock_demo_point
+DEMO-5,DEMO5,"Demo point, not a real farm",53.973481,23.138602,not given,14.02,3.0,0.1,12500,mock_demo_point
+DEMO-6,DEMO6,"Demo point, not a real farm",53.914846,23.134825,not given,14.32,3.0,0.1,12500,mock_demo_point

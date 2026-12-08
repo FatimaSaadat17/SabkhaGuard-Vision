@@ -8,6 +8,7 @@ from pathlib import Path
 SOURCE = Path("outputs/step2-groundwater/plot_verification.csv")
 OUTPUT = Path("data/mock")
 MOCK_REFERENCE = "MOCK-PROTOTYPE-ONLY"
+TARGET_REFERENCE = "FAO-PROTOTYPE-SCREENING-BOUNDARY-ECW-3.0-DS-M"
 
 
 def mapped_tds(band, index):
@@ -27,7 +28,7 @@ def generate(source, output):
     output.mkdir(parents=True, exist_ok=True)
     verification = output / "plot_verification_mock.csv"
     with verification.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         for index, row in enumerate(rows, 1):
             tds = mapped_tds(row["overlap_groundwater_bands_mg_l"], index)
@@ -57,15 +58,15 @@ def generate(source, output):
     fields = ("plot_id", "target_ecw_ds_m", "irrigation_l_per_day", "awg_ecw_ds_m",
               "target_reference", "demand_reference", "awg_test_reference")
     with blending.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         for index, row in enumerate(rows, 1):
             writer.writerow({
                 "plot_id": row["plot_id"],
-                "target_ecw_ds_m": 4,
+                "target_ecw_ds_m": 3,
                 "irrigation_l_per_day": 12_000 + index * 500,
                 "awg_ecw_ds_m": 0.1,
-                "target_reference": MOCK_REFERENCE,
+                "target_reference": TARGET_REFERENCE,
                 "demand_reference": MOCK_REFERENCE,
                 "awg_test_reference": MOCK_REFERENCE,
             })

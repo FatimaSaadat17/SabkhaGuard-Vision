@@ -84,14 +84,24 @@ def blending_summary(folder):
         targets = [float(row["target_ecw_ds_m"]) for row in estimates]
         awg_ecw = [float(row["awg_ecw_ds_m"]) for row in estimates]
         demand = [float(row["irrigation_l_per_day"]) for row in estimates]
+        achieved = [float(row["achieved_mix_ecw_ds_m"]) for row in estimates]
+        severe = sum(row["irrigation_salinity_hazard"] == "severe" for row in estimates)
         summary.update({
             "freshwater_share_min_pct": min(shares), "freshwater_share_max_pct": max(shares),
             "freshwater_l_per_day_total": round(sum(freshwater), 2),
             "groundwater_l_per_day_total": round(sum(groundwater), 2),
+            "irrigation_l_per_day_total": round(sum(demand), 2),
             "groundwater_ecw_min_ds_m": min(well_ecw), "groundwater_ecw_max_ds_m": max(well_ecw),
             "target_ecw_min_ds_m": min(targets), "target_ecw_max_ds_m": max(targets),
             "awg_ecw_min_ds_m": min(awg_ecw), "awg_ecw_max_ds_m": max(awg_ecw),
             "irrigation_l_per_day_min": min(demand), "irrigation_l_per_day_max": max(demand),
+            "achieved_mix_ecw_min_ds_m": min(achieved), "achieved_mix_ecw_max_ds_m": max(achieved),
+            "severe_irrigation_salinity_plots": severe,
+            "example": {key: estimates[0][key] for key in (
+                "plot_id", "groundwater_tds_mg_l", "groundwater_ecw_ds_m", "irrigation_salinity_hazard",
+                "target_ecw_ds_m", "target_reference", "awg_ecw_ds_m",
+                "irrigation_l_per_day", "freshwater_share_pct", "freshwater_l_per_day",
+                "groundwater_l_per_day", "achieved_mix_ecw_ds_m", "ecw_reduction_pct")},
         })
     return summary
 
