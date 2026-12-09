@@ -161,7 +161,6 @@
 
 /* Persistent local-agent panel */
 .agent-guide { position: sticky; top: 94px; min-width: 0; padding: 23px; color: var(--paper); overflow-wrap: anywhere; background: var(--forest); border: 1px solid #ffffff26; border-radius: 31px; box-shadow: 0 30px 84px #082b223d; }
-.agent-guide::after { position: absolute; right: 20px; bottom: 16px; content: "LOCAL / READ ONLY"; color: #ffffff24; font-family: monospace; font-size: .61rem; letter-spacing: .11em; }
 .agent-head { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #ffffff23; }
 .agent-head > div:nth-child(2) span { color: var(--acid); text-transform: uppercase; font-size: .58rem; font-weight: 900; letter-spacing: .12em; }.agent-head h3 { margin: 3px 0 0; font-family: var(--display); font-size: 1.3rem; letter-spacing: -.04em; }
 .agent-orb { position: relative; display: grid; width: 48px; height: 48px; place-items: center; overflow: hidden; background: var(--acid); border-radius: 50%; box-shadow: 0 0 0 6px #d8ff6d14; }.agent-orb::before { width: 18px; height: 18px; content: ""; background: var(--forest); border-radius: 50%; }.agent-orb i { position: absolute; width: 38px; height: 1px; background: var(--forest); animation: agent-orbit 4s linear infinite; }.agent-orb i:nth-child(2) { transform: rotate(60deg); }.agent-orb i:nth-child(3) { transform: rotate(120deg); }

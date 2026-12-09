@@ -9,7 +9,7 @@
   const pct = (x) => `${Math.round(x * 100)}%`;
   const UNIT_L = 6000;   // Ma Hawa GEN-L datasheet: up to 6,000 L/day
   const WH_PER_L = 350;  // and 350 Wh per litre
-  const AGENT_API = (localStorage.getItem("sabkhaguardAgentApi") || "http://127.0.0.1:8080").replace(/\/$/, "");
+  const agent = window.sabkhaAgent;
   const SAMPLES = [
     { key: "latir", name: "Mahdar Latir", note: "Western Liwa farms" },
     { key: "mzeerah", name: "Mzeer'ah", note: "Densest high-risk cluster" },
@@ -602,6 +602,7 @@
     const message = el("div", { class: you ? "msg you" : "msg" }, title ? el("strong", { textContent: title }) : null, document.createTextNode(text));
     $("chat").append(message);
     $("chat").scrollTop = you ? $("chat").scrollHeight : message.offsetTop - $("chat").offsetTop - 8;
+    return message;
   }
   function narrate(phase) {
     guideRevision += 1;
@@ -624,20 +625,12 @@
   }
 
   async function checkAgent() {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3200);
     try {
-      const response = await fetch(`${AGENT_API}/health`, { signal: controller.signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const payload = await response.json();
-      agentOnline = payload.status === "ok";
-      setAgentStatus(agentOnline ? "online" : "offline", agentOnline ? "Local API ready · Qwen on demand" : "Built-in phase guide");
+      agentOnline = await agent.health();
     } catch (_error) {
       agentOnline = false;
-      setAgentStatus("offline", "Built-in guide · local Qwen offline");
-    } finally {
-      clearTimeout(timeout);
     }
+    setAgentStatus(agentOnline ? "online" : "offline", agentOnline ? "API ready · Qwen on demand" : "Built-in guide · Qwen API offline");
   }
 
   async function askLiveAgent(question) {
@@ -654,7 +647,7 @@
       return;
     }
     if (!agentOnline) {
-      say("Local Qwen offline", "The phase-specific explanations above still work. Start the allocation API and ask again for a live answer.");
+      say("Qwen API offline", "Use the built-in explanations for this step. Try again when the allocation API is running.");
       button.disabled = false;
       return;
     }
@@ -663,29 +656,22 @@
       `Browser walkthrough phase: ${phase.short}.`,
       "You can access the saved allocation plan only. The browser demo uses a separate priority-first calculation and its current results and uploads are local to the browser. Keep saved-plan quantities separate."
     ].join("\n");
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 75000);
+    const waiting = say("Checking the plan", "Qwen is looking up the saved water plan. The first answer can take a while.");
     try {
-      const response = await fetch(`${AGENT_API}/agent/query`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: prompt, provider: "ollama" }),
-        signal: controller.signal
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const payload = await response.json();
+      const reply = await agent.ask(prompt);
+      setAgentStatus("online", "Qwen connected");
       if (revision === guideRevision) {
-        say("Local Qwen · saved allocation plan", payload.answer);
+        say("Qwen · saved allocation plan", reply);
         if ($("pipeline-agent-question").value.trim() === clean) $("pipeline-agent-question").value = "";
       }
     } catch (error) {
       if (revision === guideRevision) {
-        say("Local Qwen unavailable", error.name === "AbortError" ? "The model took too long to answer. Use the built-in explanation for this phase." : "The local service could not complete the Qwen answer. You can ask again.");
+        say("Qwen unavailable", error.name === "AbortError" ? "The model took too long to answer. Use the built-in explanation for this step." : "The service could not complete the Qwen answer. You can ask again.");
       }
-      setAgentStatus("offline", "Local Qwen unavailable");
+      setAgentStatus("offline", "Qwen did not answer");
       agentOnline = false;
     } finally {
-      clearTimeout(timeout);
+      waiting.remove();
       button.disabled = false;
     }
   }
@@ -742,5 +728,9 @@
   });
 
   show(0);
-  checkAgent();
+  if (agent.configured) {
+    $("pipeline-agent-form").hidden = false;
+    $("pipeline-guide-note").textContent = "The step guide uses your browser sample. Qwen explains the separate, saved water plan.";
+    checkAgent();
+  }
 })();

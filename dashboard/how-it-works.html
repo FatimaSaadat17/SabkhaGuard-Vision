@@ -7,7 +7,8 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="pipeline.css?v=5">
   <script src="vendor/geotiff.js" defer></script>
-  <script src="pipeline.js?v=5" defer></script>
+  <script src="agent-client.js?v=20261209-1" defer></script>
+  <script src="pipeline.js?v=20261209-1" defer></script>
 </head>
 <body>
   <header class="top">
@@ -39,14 +40,14 @@
 
     <aside class="guide" aria-label="Guide">
       <div class="guide-head"><i></i><div><strong>Sabkha Guide</strong><small>Explains the step you’re on</small></div></div>
-      <div class="pipeline-agent-status" id="pipeline-agent-status"><i></i><span>Checking local agent…</span></div>
+      <div class="pipeline-agent-status" id="pipeline-agent-status"><i></i><span>Built-in guide</span></div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="chips" id="chips"></div>
-      <form class="pipeline-agent-form" id="pipeline-agent-form">
+      <form class="pipeline-agent-form" id="pipeline-agent-form" hidden>
         <label for="pipeline-agent-question">Ask about this step</label>
         <div><input id="pipeline-agent-question" maxlength="500" placeholder="Why does this step matter?" autocomplete="off"><button type="submit">Ask</button></div>
       </form>
-      <p class="guide-note">The guide above uses your sample. Live AI answers can also refer to the project’s saved water plan.</p>
+      <p class="guide-note" id="pipeline-guide-note">The built-in guide explains the results from your sample.</p>
     </aside>
   </div>
 
