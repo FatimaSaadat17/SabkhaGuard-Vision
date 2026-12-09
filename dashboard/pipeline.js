@@ -630,13 +630,17 @@
     } catch (_error) {
       agentOnline = false;
     }
-    setAgentStatus(agentOnline ? "online" : "offline", agentOnline ? "API ready · Qwen on demand" : "Built-in guide · Qwen API offline");
+    setAgentStatus(agentOnline ? "online" : "offline", agentOnline ? "Qwen ready" : "Qwen offline");
   }
 
   async function askLiveAgent(question) {
     const clean = String(question || "").trim();
     const button = $("pipeline-agent-form").querySelector("button");
     if (!clean || button.disabled) return;
+    if (!agent?.configured) {
+      say("Live chat unavailable", "Try one of the suggested questions for this step.");
+      return;
+    }
     const revision = guideRevision;
     const phase = PHASES[state.phase];
     button.disabled = true;
@@ -647,7 +651,7 @@
       return;
     }
     if (!agentOnline) {
-      say("Qwen API offline", "Use the built-in explanations for this step. Try again when the allocation API is running.");
+      say("Qwen offline", "Try a suggested question for this step or send yours again in a moment.");
       button.disabled = false;
       return;
     }
@@ -734,9 +738,11 @@
   });
 
   show(0);
-  if (agent.configured) {
-    $("pipeline-agent-form").hidden = false;
+  $("pipeline-agent-form").querySelector("button").disabled = false;
+  if (agent?.configured) {
     $("pipeline-guide-note").textContent = "The step guide uses your browser sample. Qwen explains the separate, saved water plan.";
     checkAgent();
+  } else {
+    setAgentStatus("offline", "Live chat unavailable");
   }
 })();
