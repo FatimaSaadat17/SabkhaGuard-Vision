@@ -665,6 +665,12 @@
         if ($("pipeline-agent-question").value.trim() === clean) $("pipeline-agent-question").value = "";
       }
     } catch (error) {
+      if (error.status === 429) {
+        if (revision === guideRevision) {
+          say("Qwen is busy", "Give the demo a few seconds, then ask again.");
+        }
+        return;
+      }
       if (revision === guideRevision) {
         say("Qwen unavailable", error.name === "AbortError" ? "The model took too long to answer. Use the built-in explanation for this step." : "The service could not complete the Qwen answer. You can ask again.");
       }

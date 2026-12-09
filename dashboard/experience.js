@@ -313,6 +313,12 @@
         if (questionInput.value.trim() === cleanQuestion) questionInput.value = "";
       }
     } catch (error) {
+      if (error.status === 429) {
+        if (revision === guideRevision) {
+          renderAnswer(["The demo is busy. Give it a few seconds, then ask again."], "Qwen is busy");
+        }
+        return;
+      }
       apiOnline = false;
       setConnection("offline", "Qwen did not answer");
       if (revision === guideRevision) {
