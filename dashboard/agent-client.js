@@ -1,8 +1,8 @@
 "use strict";
 
 (() => {
-  // Set this to the HTTPS URL of the deployed SabkhaGuard FastAPI service.
-  const hostedBaseUrl = "";
+  // Set this to the HTTPS URL of the SabkhaGuard agent gateway.
+  const hostedBaseUrl = "https://transition-que-recall-drug.trycloudflare.com";
   const hostedProvider = "ollama"; // Use "qwen" for a hosted Qwen provider.
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
   let baseUrl = hostedBaseUrl.trim();
@@ -22,7 +22,11 @@
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetch(`${baseUrl}${path}`, { ...options, signal: controller.signal });
-      if (!response.ok) throw new Error(`Agent request failed with HTTP ${response.status}.`);
+      if (!response.ok) {
+        const error = new Error(`Agent request failed with HTTP ${response.status}.`);
+        error.status = response.status;
+        throw error;
+      }
       return await response.json();
     } finally {
       clearTimeout(timer);

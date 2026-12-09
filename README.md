@@ -48,7 +48,7 @@ The maps, sample walkthrough, 3D scenes and built-in guide run in the browser. S
 ### Get live Qwen replies
 
 - **On your computer.** The frontend uses `http://127.0.0.1:8080` for the allocation API. If [the API check](http://127.0.0.1:8080/health) fails, start the agent from a checkout of the `ai` branch with `docker compose -f compose.ai.yml up --build`. Then ask the guide “Explain plot 341792.” The API check confirms the server is reachable. A reply confirms Qwen is working.
-- **On the public demo.** The built-in guide works immediately. For live replies, deploy the allocation API to an HTTPS backend that can reach Ollama or a hosted Qwen model. Set `hostedBaseUrl` in [the agent client](dashboard/agent-client.js) to that API URL and add the Vercel site origin to `SABKHAGUARD_CORS_ORIGINS` on the backend. Use `hostedProvider = "qwen"` for the API's cloud Qwen mode. Keep service credentials on the backend.
+- **On the public demo.** The built-in guide works immediately. For live replies from Ollama on your Mac, use the temporary tunnel setup below. If you deploy the allocation API to an HTTPS backend, set `hostedBaseUrl` in [the agent client](dashboard/agent-client.js) to that API URL and add the Vercel site origin to `SABKHAGUARD_CORS_ORIGINS` on the backend. Use `hostedProvider = "qwen"` for the API's cloud Qwen mode. Keep service credentials on the backend.
 
 <details>
 <summary>Use Qwen already installed on your Mac</summary>
@@ -61,6 +61,24 @@ docker run --rm -p 127.0.0.1:8080:8080 \
   -e OLLAMA_BASE_URL=http://host.docker.internal:11434/v1 \
   -e OLLAMA_MODEL=qwen3.5:4b sabkhaguard-ai-agent-api
 ```
+
+</details>
+
+<details>
+<summary>Share the Mac’s Ollama guide for a temporary demo</summary>
+
+Start the local allocation API with the mock plan first. From the project folder, run the demo gateway and the tunnel in separate terminals:
+
+```bash
+python3 tools/ollama_demo_gateway.py
+cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:8081
+```
+
+On macOS, use `/usr/bin/python3` if `python3` is unavailable. The gateway accepts only health checks and Ollama questions backed by mock data. It allows one model request at a time.
+
+The gateway allows the production Vercel domain by default. To test live replies from a Vercel preview, start the gateway with `--allow-origin` followed by the full HTTPS origin of your preview, without a trailing slash.
+
+Use the printed HTTPS hostname as `hostedBaseUrl` in `dashboard/agent-client.js` and deploy the frontend with `hostedProvider = "ollama"`. Keep your Mac awake, with Ollama, the allocation API, the gateway and the tunnel running. Stopping the tunnel ends public access. A new Quick Tunnel gets a new URL, which needs to be deployed to the frontend again. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
 
 </details>
 
