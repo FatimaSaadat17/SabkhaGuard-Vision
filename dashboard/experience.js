@@ -271,18 +271,23 @@
     } catch (_error) {
       apiOnline = false;
     }
-    setConnection(apiOnline ? "online" : "offline", apiOnline ? "API ready · Qwen on demand" : "Built-in guide · Qwen API offline");
+    setConnection(apiOnline ? "online" : "offline", apiOnline ? "Qwen ready" : "Qwen offline");
   }
 
   async function askAgent(question, topic) {
     const cleanQuestion = String(question || "").trim();
     if (!cleanQuestion || submitButton.disabled) return;
-    const showBuiltInAnswer = () => {
+    const showBuiltInAnswer = (message) => {
       if (builtInAnswers[topic]) renderAnswer(builtInAnswers[topic], "Built-in guide");
       else updateGuide();
+      if (message) {
+        const note = document.createElement("p");
+        note.textContent = message;
+        answer.append(note);
+      }
     };
-    if (!agent.configured) {
-      showBuiltInAnswer();
+    if (!agent?.configured) {
+      showBuiltInAnswer("Live chat is unavailable on this site. Try a suggested question below.");
       return;
     }
     const revision = guideRevision;
@@ -294,11 +299,7 @@
       return;
     }
     if (!apiOnline) {
-      showBuiltInAnswer();
-      const note = document.createElement("p");
-      note.textContent = "Qwen could not reach the allocation API. You can still use the built-in guide above.";
-      answer.append(note);
-      questionInput.value = cleanQuestion;
+      showBuiltInAnswer("Qwen is offline. Try a suggested question below or send yours again in a moment.");
       submitButton.disabled = false;
       return;
     }
@@ -322,12 +323,9 @@
       apiOnline = false;
       setConnection("offline", "Qwen did not answer");
       if (revision === guideRevision) {
-        showBuiltInAnswer();
-        const note = document.createElement("p");
-        note.textContent = error.name === "AbortError"
+        showBuiltInAnswer(error.name === "AbortError"
           ? "The local model took too long to answer. You can ask again."
-          : "The local service could not complete your question. You can ask again.";
-        answer.append(note);
+          : "The local service could not complete your question. You can ask again.");
       }
     } finally {
       answer.classList.remove("loading");
@@ -380,8 +378,7 @@
   if (window.sabkhaInputs) updateFarmerWater(window.sabkhaInputs);
   setCard("environment");
   followHash();
-  if (agent.configured) {
-    questionForm.hidden = false;
-    checkAgent();
-  }
+  submitButton.disabled = false;
+  if (agent?.configured) checkAgent();
+  else setConnection("offline", "Live chat unavailable");
 })();

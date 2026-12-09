@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="pipeline.css?v=5">
   <script src="vendor/geotiff.js" defer></script>
   <script src="agent-client.js?v=20261209-ollama-demo" defer></script>
-  <script src="pipeline.js?v=20261209-ollama-demo" defer></script>
+  <script src="pipeline.js?v=20261209-visible-chat" defer></script>
 </head>
 <body>
   <header class="top">
@@ -43,9 +43,9 @@
       <div class="pipeline-agent-status" id="pipeline-agent-status"><i></i><span>Built-in guide</span></div>
       <div class="chat" id="chat" aria-live="polite"></div>
       <div class="chips" id="chips"></div>
-      <form class="pipeline-agent-form" id="pipeline-agent-form" hidden>
+      <form class="pipeline-agent-form" id="pipeline-agent-form">
         <label for="pipeline-agent-question">Ask about this step</label>
-        <div><input id="pipeline-agent-question" maxlength="500" placeholder="Why does this step matter?" autocomplete="off"><button type="submit">Ask</button></div>
+        <div><input id="pipeline-agent-question" maxlength="500" placeholder="Why does this step matter?" autocomplete="off"><button type="submit" disabled>Ask</button></div>
       </form>
       <p class="guide-note" id="pipeline-guide-note">The built-in guide explains the results from your sample.</p>
     </aside>

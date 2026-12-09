@@ -19,7 +19,7 @@
   <script src="data/evidence.js?v=20261207-3d7" defer></script>
   <script src="dashboard.js?v=20261208-copy1" defer></script>
   <script src="agent-client.js?v=20261209-ollama-demo" defer></script>
-  <script src="experience.js?v=20261209-ollama-demo" defer></script>
+  <script src="experience.js?v=20261209-visible-chat" defer></script>
   <script type="module" src="water3d.js?v=20261207-3d7"></script>
   <script type="module" src="journey3d.js?v=20261208-copy1"></script>
 </head>
@@ -222,9 +222,9 @@
               <button type="button" data-guide-topic="blend" data-agent-prompt="Why mix water made from the air with well water?">Why mix the two waters?</button>
               <button type="button" data-guide-topic="groundwater" data-agent-prompt="How does this allocation save groundwater under fixed irrigation demand?">How does this save groundwater?</button>
             </div>
-            <form class="agent-form" id="agent-form" hidden>
+            <form class="agent-form" id="agent-form">
               <label for="agent-question">Ask about the current card</label>
-              <div><input id="agent-question" name="question" maxlength="500" placeholder="Ask Sabkha Guide…" autocomplete="off"><button type="submit">Ask</button></div>
+              <div><input id="agent-question" name="question" maxlength="500" placeholder="Ask Sabkha Guide…" autocomplete="off"><button type="submit" disabled>Ask</button></div>
             </form>
             <p class="agent-footnote">The guide explains the map, water mix, and example numbers on each card.</p>
           </aside>
