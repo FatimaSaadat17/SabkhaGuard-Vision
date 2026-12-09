@@ -3,7 +3,7 @@
 (() => {
   const byId = (id) => document.getElementById(id);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const API_BASE = (localStorage.getItem("sabkhaguardAgentApi") || "http://127.0.0.1:8080").replace(/\/$/, "");
+  const agent = window.sabkhaAgent;
   const cards = [...document.querySelectorAll("[data-card]")];
   const cardTabs = [...document.querySelectorAll("[data-card-target]")];
   const cardLinks = [...document.querySelectorAll("[data-card-link]")];
@@ -59,6 +59,10 @@
     }
   };
 
+  const builtInAnswers = {
+    blend: ["Adding fresh water lowers the salt level of the mix.", "The water lab keeps the total litres per day the same and shows how much should come from each source."],
+    groundwater: ["In the example, each litre from Ma Hawa replaces one litre the farm would have pumped from its well.", "This assumes the farm waters its crops with the same total litres per day."]
+  };
 
   function appendRichText(parent, text) {
     const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
@@ -262,25 +266,25 @@
   }
 
   async function checkAgent() {
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 3200);
     try {
-      const response = await fetch(`${API_BASE}/health`, { signal: controller.signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const payload = await response.json();
-      apiOnline = payload.status === "ok";
-      setConnection(apiOnline ? "online" : "offline", apiOnline ? "Local API ready · Qwen on demand" : "Verified offline guide");
+      apiOnline = await agent.health();
     } catch (_error) {
       apiOnline = false;
-      setConnection("offline", "Offline guide · start local AI for live answers");
-    } finally {
-      window.clearTimeout(timeout);
     }
+    setConnection(apiOnline ? "online" : "offline", apiOnline ? "API ready · Qwen on demand" : "Built-in guide · Qwen API offline");
   }
 
-  async function askAgent(question) {
+  async function askAgent(question, topic) {
     const cleanQuestion = String(question || "").trim();
     if (!cleanQuestion || submitButton.disabled) return;
+    const showBuiltInAnswer = () => {
+      if (builtInAnswers[topic]) renderAnswer(builtInAnswers[topic], "Built-in guide");
+      else updateGuide();
+    };
+    if (!agent.configured) {
+      showBuiltInAnswer();
+      return;
+    }
     const revision = guideRevision;
     const context = guideContent[currentCard].context;
     submitButton.disabled = true;
@@ -290,9 +294,9 @@
       return;
     }
     if (!apiOnline) {
-      updateGuide();
+      showBuiltInAnswer();
       const note = document.createElement("p");
-      note.textContent = "Live Qwen is offline, so I kept the verified explanation above. Start the local AI stack, then ask again.";
+      note.textContent = "Qwen could not reach the allocation API. You can still use the built-in guide above.";
       answer.append(note);
       questionInput.value = cleanQuestion;
       submitButton.disabled = false;
@@ -300,32 +304,19 @@
     }
 
     answer.classList.add("loading");
-      renderAnswer(["The guide is looking up the saved water plan."], "Checking the plan");
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 75_000);
+    renderAnswer(["Qwen is looking up the saved water plan. The first answer can take a while."], "Checking the plan");
     try {
-      const response = await fetch(`${API_BASE}/agent/query`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: `Reply in plain English for a first-time visitor, in up to three short bullets. Explain any essential units. ${context}\n\nVisitor question: ${cleanQuestion}`, provider: "ollama" }),
-        signal: controller.signal
-      });
-      if (!response.ok) {
-        let detail = `HTTP ${response.status}`;
-        try { detail = (await response.json()).detail || detail; } catch (_ignored) { /* keep status */ }
-        throw new Error(detail);
-      }
-      const payload = await response.json();
-      setConnection("online", "Local Qwen connected · deterministic plan");
+      const reply = await agent.ask(`Reply in plain English for a first-time visitor, in up to three short bullets. Explain any essential units. ${context}\n\nVisitor question: ${cleanQuestion}`);
+      setConnection("online", "Qwen connected");
       if (revision === guideRevision) {
-        renderAnswer(payload.answer, "Local Qwen · optimizer read-only");
+        renderAnswer(reply, "Qwen · saved allocation plan");
         if (questionInput.value.trim() === cleanQuestion) questionInput.value = "";
       }
     } catch (error) {
       apiOnline = false;
-      setConnection("offline", "Local Qwen unavailable");
+      setConnection("offline", "Qwen did not answer");
       if (revision === guideRevision) {
-        updateGuide();
+        showBuiltInAnswer();
         const note = document.createElement("p");
         note.textContent = error.name === "AbortError"
           ? "The local model took too long to answer. You can ask again."
@@ -333,7 +324,6 @@
         answer.append(note);
       }
     } finally {
-      window.clearTimeout(timeout);
       answer.classList.remove("loading");
       submitButton.disabled = false;
     }
@@ -372,7 +362,7 @@
   window.addEventListener("sabkha:blend", (event) => updateFarmerWater(event.detail));
 
   document.querySelectorAll("[data-agent-prompt]").forEach((button) => {
-    button.addEventListener("click", () => askAgent(button.dataset.agentPrompt));
+    button.addEventListener("click", () => askAgent(button.dataset.agentPrompt, button.dataset.guideTopic));
   });
   questionForm?.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -384,5 +374,8 @@
   if (window.sabkhaInputs) updateFarmerWater(window.sabkhaInputs);
   setCard("environment");
   followHash();
-  checkAgent();
+  if (agent.configured) {
+    questionForm.hidden = false;
+    checkAgent();
+  }
 })();

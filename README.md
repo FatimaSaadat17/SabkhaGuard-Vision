@@ -35,7 +35,34 @@ If port 8000 is already in use, replace `8000` with `3000` in both the command a
 - **3D water lab** lets you change the amount and salt level of the water, see the mix update, and follow the water from the machine and well to the farm.
 - **Environment**, **Ma Hawa**, **Community**, and **Technical** show why salt matters, who could benefit, and how the model performed against the older soil map.
 
-Sabkha Guide has built-in explanations. Live AI answers use the optional local allocation API on port 8080, available separately on the `ai` branch. The dashboard starts without it.
+Sabkha Guide has built-in explanations. For live Qwen answers, the dashboard needs the allocation API as well as Ollama. Use the instructions below to check the connection.
+
+## Share the dashboard on Vercel
+
+1. Keep working on `frontend`. Review the changes in a pull request and merge the demo version into `main` when it’s ready to share.
+2. In Vercel, choose **Add New → Project** and import the GitHub repository. Keep the **Root Directory** at the repository root. [`vercel.json`](vercel.json) selects the **Other** preset, skips install and build, and serves `dashboard/` at the website root.
+3. Keep `main` as the **Production Branch**. After Vercel deploys the new config, share the bare production domain with judges. Existing `/dashboard/` links redirect to the matching page at the site root. Push later changes to `frontend` for a preview link and merge them when ready.
+
+The maps, sample walkthrough, 3D scenes and built-in guide run in the browser. See [Vercel’s Git deployment guide](https://vercel.com/docs/git).
+
+### Get live Qwen replies
+
+- **On your computer.** The frontend uses `http://127.0.0.1:8080` for the allocation API. If [the API check](http://127.0.0.1:8080/health) fails, start the agent from a checkout of the `ai` branch with `docker compose -f compose.ai.yml up --build`. Then ask the guide “Explain plot 341792.” The API check confirms the server is reachable. A reply confirms Qwen is working.
+- **On the public demo.** The built-in guide works immediately. For live replies, deploy the allocation API to an HTTPS backend that can reach Ollama or a hosted Qwen model. Set `hostedBaseUrl` in [the agent client](dashboard/agent-client.js) to that API URL and add the Vercel site origin to `SABKHAGUARD_CORS_ORIGINS` on the backend. Use `hostedProvider = "qwen"` for the API's cloud Qwen mode. Keep service credentials on the backend.
+
+<details>
+<summary>Use Qwen already installed on your Mac</summary>
+
+With Ollama and Docker Desktop running, build and start just the API from a checkout of the `ai` branch:
+
+```bash
+docker build -f Dockerfile.agent -t sabkhaguard-ai-agent-api .
+docker run --rm -p 127.0.0.1:8080:8080 \
+  -e OLLAMA_BASE_URL=http://host.docker.internal:11434/v1 \
+  -e OLLAMA_MODEL=qwen3.5:4b sabkhaguard-ai-agent-api
+```
+
+</details>
 
 ## Download the dataset
 

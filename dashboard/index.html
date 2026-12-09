@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css?v=20261208-copy1">
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
   <link rel="stylesheet" href="three-d.css?v=20261208-copy1">
-  <link rel="stylesheet" href="experience.css?v=20261208-copy1">
+  <link rel="stylesheet" href="experience.css?v=20261209-1">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
   <script src="map3d.js?v=20261207-3d7" defer></script>
@@ -18,7 +18,8 @@
   <script src="data/model-data.js?v=20261207-3d7" defer></script>
   <script src="data/evidence.js?v=20261207-3d7" defer></script>
   <script src="dashboard.js?v=20261208-copy1" defer></script>
-  <script src="experience.js?v=20261208-copy1" defer></script>
+  <script src="agent-client.js?v=20261209-1" defer></script>
+  <script src="experience.js?v=20261209-1" defer></script>
   <script type="module" src="water3d.js?v=20261207-3d7"></script>
   <script type="module" src="journey3d.js?v=20261208-copy1"></script>
 </head>
@@ -39,7 +40,7 @@
       <a href="#tab-community" data-card-link="community">Community</a>
       <a href="#tab-technical" data-card-link="technical">Technical</a>
     </nav>
-    <a class="header-cta" href="#agent-guide">Ask AI guide</a>
+    <a class="header-cta" href="#agent-guide">Open guide</a>
   </header>
 
   <main>
@@ -211,21 +212,21 @@
           <aside class="agent-guide" id="agent-guide" aria-labelledby="agent-title">
             <div class="agent-head">
               <div class="agent-orb" aria-hidden="true"><i></i><i></i><i></i></div>
-              <div><span>Local AI explainer</span><h3 id="agent-title">Sabkha Guide</h3></div>
-              <div class="agent-connection" id="agent-connection"><i></i><span>Checking local agent…</span></div>
+              <div><span>Project guide</span><h3 id="agent-title">Sabkha Guide</h3></div>
+              <div class="agent-connection" id="agent-connection"><i></i><span>Built-in guide</span></div>
             </div>
             <div class="agent-context"><span id="agent-context-label">Environment</span><strong id="agent-context-title">What happens when we water crops with salty water?</strong></div>
             <div class="agent-answer" id="agent-answer" aria-live="polite"></div>
             <div class="prompt-chips" aria-label="Suggested questions">
               <button type="button" data-agent-prompt="Explain what I am looking at as if I am completely new to this project.">Explain this like I’m new</button>
-              <button type="button" data-agent-prompt="Why mix water made from the air with well water?">Why mix the two waters?</button>
-              <button type="button" data-agent-prompt="How does this allocation save groundwater under fixed irrigation demand?">How does this save groundwater?</button>
+              <button type="button" data-guide-topic="blend" data-agent-prompt="Why mix water made from the air with well water?">Why mix the two waters?</button>
+              <button type="button" data-guide-topic="groundwater" data-agent-prompt="How does this allocation save groundwater under fixed irrigation demand?">How does this save groundwater?</button>
             </div>
-            <form class="agent-form" id="agent-form">
+            <form class="agent-form" id="agent-form" hidden>
               <label for="agent-question">Ask about the current card</label>
               <div><input id="agent-question" name="question" maxlength="500" placeholder="Ask Sabkha Guide…" autocomplete="off"><button type="submit">Ask</button></div>
             </form>
-            <p class="agent-footnote">The guide gives a short explanation for each card. When the local AI is running, you can ask it about the saved example plan.</p>
+            <p class="agent-footnote">The guide explains the map, water mix, and example numbers on each card.</p>
           </aside>
         </div>
       </div>
@@ -531,7 +532,7 @@
       <nav aria-label="Data sources">
         <a id="source-ead" href="#">EAD historical soil map</a>
         <a href="https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED">Sentinel-2</a>
-        <a href="../data/real-data-acquisition-plan.md">Data acquisition plan</a>
+        <a href="#farms">Farm verification plan</a>
       </nav>
     </div>
   </footer>
