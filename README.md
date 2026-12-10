@@ -1,22 +1,98 @@
 # SabkhaGuard Vision
 
-SabkhaGuard Vision is a Ma Hawa Environment Award prototype for screening agricultural stress in the Liwa Crescent, Al Dhafra, UAE. The current dashboard uses U-Net for the soil stress screen, shows the groundwater shortlist, and reports the status of freshwater blending estimates.
+SabkhaGuard Vision is a Ma Hawa Environment Award prototype for farms in the Liwa Crescent, Al Dhafra, UAE. When salty well water evaporates, it leaves salt in the soil. Over time, the buildup can make it harder for crops to take up water and grow.
 
-- **Step 1 · Agricultural stress.** Sentinel-2 and the historical soil map support an exploratory low/high U-Net screen. Independent soil measurements and geographically distinct moderate examples are still needed for a validated three-class map.
-- **Step 2 · Groundwater.** A map overlay shortlisted 25 plots. Current irrigation sources, supplying-well salinity and soil samples are pending.
-- **Step 3 · Freshwater blending.** The calculator is implemented. Plot estimates depend on real field measurements, crop targets and irrigation requirements.
-- **Real-data route.** See the [25-plot acquisition plan](data/real-data-acquisition-plan.md), [EAD catalogue export findings](data/ead-catalogue-export-findings.md), and [prepared EAD follow-up](data/ead-follow-up-request.md) for the exact records needed to replace the mock prototype rows.
+The dashboard uses satellite images to flag possible crop or soil stress, then compares those areas with an older groundwater map. The comparison identified **25 plots to visit**. The water lab shows how fresh water made from air by Ma Hawa could be mixed with salty well water while keeping the farm’s daily water use the same.
 
-## How it works walkthrough
+**What we know so far.** The model learned from historical maps from the Environment Agency – Abu Dhabi (EAD). Its results point to places to check. All 25 plots still need complete field verification, including confirmation of the irrigation source, a current well-water test, and a laboratory soil test. The water mix and business charts use example values.
 
-`dashboard/how-it-works.html` ("How it works" in the site's top bar) runs the ten-year U-Net in the browser on a sample or uploaded 6-band Sentinel-2 GeoTIFF (60 m, EPSG:32639) plus a farm CSV, and shows the eight phases from input to water plan. The side guide is scripted text filled with the run's numbers, not a language model. Sample water values are mock, and `DEMO` rows are made-up comparison points. The main 3D site is `dashboard/index.html`. Rebuild weights and samples with `python3 tools/build_pipeline_assets.py`.
+## Start the dashboard
+
+You only need Python 3 and a browser. The repository includes the sample maps, model and charts.
+
+1. Open a terminal in the project folder (the one that contains `dashboard/`). If you haven't downloaded the repository yet, run:
+
+   ```bash
+   git clone --branch frontend https://github.com/FatimaSaadat17/Lettuce-Build-.git
+   cd Lettuce-Build-
+   ```
+
+2. Start the local server.
+
+   ```bash
+   python3 -m http.server 8000 --bind 127.0.0.1
+   ```
+
+   If `python3` fails on macOS, try `/usr/bin/python3 -m http.server 8000 --bind 127.0.0.1`. On Windows, use `py -m http.server 8000 --bind 127.0.0.1`.
+
+3. Keep the terminal open and visit [the local dashboard](http://127.0.0.1:8000/dashboard/). Press **Ctrl+C** in the terminal when you're done.
+
+If port 8000 is already in use, replace `8000` with `3000` in both the command and the browser address.
+
+## What to try
+
+The main page reads top to bottom as a story. The menu jumps to each part.
+
+- **How it works** sums up the three steps. **Follow one sample farm step by step** opens the walkthrough page, which runs the U-Net model in your browser. Pick a sample and click **Run the analysis**.
+- **Map** shows the Liwa Crescent in 3D. Switch between the old salt survey, the areas the AI flags and plant greenness, and click a dot to see a farm on the list.
+- **Farms to check** lists the 25 shortlisted farms. Click one for details, or download the visit worksheet.
+- **Water calculator** mixes Ma Hawa water with salty well water. Salt levels are labelled from low to severe risk, and the 3D scenes below show the mix and follow the water through one farm.
+- **Who it helps** has four topics: Environment, Ma Hawa, Farmers and community, and How accurate is it?
+- **For experts** at the bottom opens the full model results and the next steps.
+
+**Ask the guide** (top right, or the round button in the corner) opens Sabkha Guide. It explains the topic open in "Who it helps".
+
+## Share the dashboard on Vercel
+
+1. Keep working on `frontend`. Review the changes in a pull request and merge the demo version into `main` when it’s ready to share.
+2. In Vercel, choose **Add New → Project** and import the GitHub repository. Keep the **Root Directory** at the repository root. [`vercel.json`](vercel.json) selects the **Other** preset, skips install and build, and serves `dashboard/` at the website root.
+3. Keep `main` as the **Production Branch**. After Vercel deploys the new config, share the bare production domain with judges. Existing `/dashboard/` links redirect to the matching page at the site root. Push later changes to `frontend` for a preview link and merge them when ready.
+
+The maps, sample walkthrough, 3D scenes and built-in guide run in the browser. See [Vercel’s Git deployment guide](https://vercel.com/docs/git).
+
+### Get live Qwen replies
+
+- **On your computer.** The frontend uses `http://127.0.0.1:8080` for the allocation API. If [the API check](http://127.0.0.1:8080/health) fails, start the agent from a checkout of the `ai` branch with `docker compose -f compose.ai.yml up --build`. Then ask the guide “Explain plot 341792.” The API check confirms the server is reachable. A reply confirms Qwen is working.
+- **On the public demo.** The built-in guide works immediately. For live replies from Ollama on your Mac, use the temporary tunnel setup below. If you deploy the allocation API to an HTTPS backend, set `hostedBaseUrl` in [the agent client](dashboard/agent-client.js) to that API URL and add the Vercel site origin to `SABKHAGUARD_CORS_ORIGINS` on the backend. Use `hostedProvider = "qwen"` for the API's cloud Qwen mode. Keep service credentials on the backend.
+
+<details>
+<summary>Use Qwen already installed on your Mac</summary>
+
+With Ollama and Docker Desktop running, build and start just the API from a checkout of the `ai` branch:
+
+```bash
+docker build -f Dockerfile.agent -t sabkhaguard-ai-agent-api .
+docker run --rm -p 127.0.0.1:8080:8080 \
+  -e OLLAMA_BASE_URL=http://host.docker.internal:11434/v1 \
+  -e OLLAMA_MODEL=qwen3.5:4b sabkhaguard-ai-agent-api
+```
+
+</details>
+
+<details>
+<summary>Share the Mac’s Ollama guide for a temporary demo</summary>
+
+Start the local allocation API with the mock plan first. From the project folder, run the demo gateway and the tunnel in separate terminals:
+
+```bash
+python3 tools/ollama_demo_gateway.py
+cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:8081
+```
+
+On macOS, use `/usr/bin/python3` if `python3` is unavailable. The gateway accepts only health checks and Ollama questions backed by mock data. It allows one model request at a time.
+
+The gateway allows the production Vercel domain by default. To test live replies from a Vercel preview, start the gateway with `--allow-origin` followed by the full HTTPS origin of your preview, without a trailing slash.
+
+Use the printed HTTPS hostname as `hostedBaseUrl` in `dashboard/agent-client.js` and deploy the frontend with `hostedProvider = "ollama"`. Keep your Mac awake, with Ollama, the allocation API, the gateway and the tunnel running. Stopping the tunnel ends public access. A new Quick Tunnel gets a new URL, which needs to be deployed to the frontend again. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+
+</details>
 
 ## Download the dataset
 
 - [Prepared training features, about 900 KB](https://github.com/FatimaSaadat17/Lettuce-Build-/releases/download/liwa-data-v1/training_features.npz) for working with the 30,940 seasonal observations and the fixed spatial holdout.
 - [Full project data release, about 452 MB](https://github.com/FatimaSaadat17/Lettuce-Build-/releases/tag/liwa-data-v1) for the ten annual composites, the February basemap, the EAD polygons, trained models and dashboard assets.
 
-Clone this repository, then run `python -m sabkhaguard.download_data` from the repository root with Python 3.11 or newer. It fetches and verifies the release pieces and installs the data in the expected folders. To view the results, run `python3 -m http.server 8000` inside `dashboard/` and open http://localhost:8000 (the 3D map needs a server), or follow the [dataset guide](data/README.md) to start training.
+For model training or data work, run `python -m sabkhaguard.download_data` from the project folder with Python 3.11 or newer. The downloader verifies the release files and puts them in the expected folders. See the [dataset guide](data/README.md) for training and the [25-plot field verification plan](data/real-data-acquisition-plan.md) for the measurements still needed.
 
 ## First Liwa run
 
@@ -79,29 +155,15 @@ python -m sabkhaguard.multiyear --imagery data/raw/liwa-stac-{2017..2026}.tif \
 
 The default retraining command fits U-Net. Add `--model compare` to reproduce the historical Random Forest comparison. The output folder contains `training_features.npz` with the prepared seasonal arrays, labels, and pixel indices, plus the three runs' models, prediction GeoTIFFs, and `multiyear_comparison.json`.
 
-## Local frontend prototype
+## Refresh the dashboard data
 
-The `frontend` branch includes an editorial, responsive prototype with the interactive Liwa map, detail states for all 25 shortlisted farms, a live freshwater-blending laboratory, model diagnostics and clearly separated real-versus-mock evidence. A lightweight, repository-tracked copy of the current model maps, charts, summary metrics and 25-plot tables is included under `dashboard/assets/model/` and `dashboard/data/`, so a teammate can view the populated frontend immediately after cloning.
-
-To refresh those frontend artifacts after a new training run, install `requirements.txt` and rebuild the full generated dashboard data:
+After a new training run, install `requirements.txt` and rebuild the generated dashboard data:
 
 ```bash
 python -m sabkhaguard.dashboard
 ```
 
-Serve the repository root so the dashboard and its download links use normal HTTP paths:
-
-```bash
-python3 -m http.server 8000
-```
-
-Open `http://localhost:8000/dashboard/`, then:
-
-- Switch among historical EAD mapped labels, U-Net screening risk and NDVI; zoom, drag or use the keyboard to inspect the map.
-- Open the highest-ranked farm cards to see why each plot was shortlisted and which prototype field values are mock.
-- Move the Step 3 sliders to recalculate the Ma Hawa freshwater share and daily volumes with the project-plan formula.
-- Review training loss, label support, holdout accuracy and the confusion matrix. These metrics measure agreement with historical EAD labels—not validation against current field samples.
-- The interface uses the ten-year U-Net output when available. Historical Random Forest experiments remain in the repository only for reproducibility.
+Run `python tools/build_pipeline_assets.py` to rebuild the browser walkthrough’s weights and samples. The walkthrough also accepts a six-band Sentinel-2 GeoTIFF (60 m, EPSG:32639) with a farm CSV.
 
 ### Liwa weather context
 
