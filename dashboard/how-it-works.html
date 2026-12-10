@@ -8,8 +8,9 @@
   <link rel="preload" href="assets/fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="pipeline.css?v=20261210-redesign">
   <script src="vendor/geotiff.js" defer></script>
-  <script src="agent-client.js?v=20261209-ollama-demo" defer></script>
-  <script src="pipeline.js?v=20261210-redesign" defer></script>
+  <script src="local-guide.js?v=20261210-groq" defer></script>
+  <script src="agent-client.js?v=20261210-groq" defer></script>
+  <script src="pipeline.js?v=20261210-groq" defer></script>
 </head>
 <body>
   <header class="top">
@@ -48,7 +49,7 @@
         <label for="pipeline-agent-question">Ask about this step</label>
         <div><input id="pipeline-agent-question" maxlength="500" placeholder="Why does this step matter?" autocomplete="off"><button type="submit" disabled>Ask</button></div>
       </form>
-      <p class="guide-note" id="pipeline-guide-note">The built-in guide explains the results from your sample.</p>
+      <p class="guide-note">The built-in guide can use the selected sample. The live guide explains the steps and the separate mock allocation.</p>
     </aside>
   </div>
 

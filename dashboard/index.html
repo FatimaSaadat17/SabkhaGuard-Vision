@@ -17,10 +17,11 @@
   <script src="data/model-data.js?v=20261207-3d7" defer></script>
   <script src="data/evidence.js?v=20261207-3d7" defer></script>
   <script src="dashboard.js?v=20261210-redesign" defer></script>
-  <script src="agent-client.js?v=20261209-ollama-demo" defer></script>
-  <script src="experience.js?v=20261210-redesign" defer></script>
+  <script src="local-guide.js?v=20261210-groq" defer></script>
+  <script src="agent-client.js?v=20261210-groq" defer></script>
+  <script src="experience.js?v=20261210-groq" defer></script>
   <script src="site.js?v=20261210-redesign" defer></script>
-  <script type="module" src="water3d.js?v=20261207-3d7"></script>
+  <script type="module" src="water3d.js?v=20261210-allocation"></script>
   <script type="module" src="journey3d.js?v=20261210-redesign"></script>
 </head>
 <body>
@@ -40,7 +41,7 @@
       <a href="#blend">Water calculator</a>
       <a href="#benefits">Who it helps</a>
     </nav>
-    <button class="guide-open header-guide" type="button" data-guide-open aria-controls="agent-guide" aria-expanded="false">Ask the guide</button>
+    <button class="guide-open header-guide" type="button" data-guide-open aria-controls="agent-guide" aria-expanded="false">Ask the AI Guide</button>
   </header>
 
   <main id="main">
@@ -74,7 +75,7 @@
       <div class="shell">
         <div class="section-head">
           <h2 id="how-title">How it works</h2>
-          <p>Three steps, from a picture taken from space to a water plan for one farm.</p>
+          <p>Start with satellite images, work out a water mix for one farm, then see how a limited supply could be shared.</p>
         </div>
         <ol class="steps">
           <li>
@@ -96,6 +97,7 @@
             <a href="#blend">Try the calculator</a>
           </li>
         </ol>
+        <a class="text-link" href="water-plan.html">Try the 25-farm freshwater allocation demo</a>
         <div class="different">
           <h3>What's new about SabkhaGuard</h3>
           <dl class="compare">
@@ -266,6 +268,7 @@
           <div class="scene-copy">
             <h3>Watch the two waters mix</h3>
             <p>Fresh water from the air and salty water from the well meet in a tank. Move the sliders above to change the mix. Drag the picture to turn it.</p>
+            <a class="text-link" href="water-plan.html#allocation-3d">See a farm’s allocated water in 3D</a>
           </div>
           <div id="water-scene" class="water-scene" role="img" aria-label="Animated 3D picture: a Ma Hawa machine and a well feed a mixing tank that waters date palms"></div>
         </div>
@@ -455,7 +458,7 @@
         <section class="later-section" id="later" aria-labelledby="later-heading">
           <h2 id="later-heading">What we would test next</h2>
           <div class="later-list">
-            <article><h3>Decide which farms get water first</h3><p>Use field tests to learn which farms need fresh water, how much, and how much the machines can supply.</p><span class="status" id="later-allocation">Current input: 25 plots, 21.6 ha overlap</span></article>
+            <article><h3>Test the allocation with farm measurements</h3><p>Compare the <a href="water-plan.html">mock allocation demo</a> with measured well water, irrigation demand and Ma Hawa output.</p><span class="status" id="later-allocation">Current input: 25 plots, 21.6 ha overlap</span></article>
             <article><h3>Test what changes over time</h3><p>Track soil and water on farms that try the mix and on farms that water as usual, to test whether the mix helps.</p><span class="status" id="later-forecast">Current input: 10 annual composites, 120 scenes</span></article>
             <article><h3>Connect the guide to verified results</h3><p>The guide explains the example plan now. Add verified farm measurements as they become available.</p><span class="status" id="later-ai">Current input: 30,940 observations, 25 plot rows</span></article>
             <article><h3>Plan how water reaches the crops</h3><p>Measure machine output and check the farm layout before choosing tanks, pipes and drip lines.</p><span class="status status-example" id="later-delivery">Example scenario: 392,553 L/day fresh water</span></article>
@@ -484,7 +487,7 @@
 
   <button class="guide-fab guide-open" type="button" data-guide-open aria-controls="agent-guide" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-    <span>Ask the guide</span>
+    <span>Ask the AI Guide</span>
   </button>
 
   <aside class="guide-drawer" id="agent-guide" aria-labelledby="agent-title" data-open="false">
@@ -506,7 +509,7 @@
       <label for="agent-question">Ask your own question</label>
       <div><input id="agent-question" name="question" maxlength="500" placeholder="Type a question…" autocomplete="off"><button type="submit" disabled>Ask</button></div>
     </form>
-    <p class="agent-footnote">The guide answers questions about the topic open in "Who it helps".</p>
+    <p class="agent-footnote">Ask about the maps, water mix, or <a href="water-plan.html#allocation-3d">a plot’s mock allocation</a>.</p>
   </aside>
   <div class="guide-backdrop" id="guide-backdrop" hidden></div>
 

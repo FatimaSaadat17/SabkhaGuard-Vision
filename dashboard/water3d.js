@@ -333,8 +333,9 @@ function start() {
   const wellLabel = label(-6.3, 0.35, 4.55);
   const tankLabel = label(-1.3, 4.1, 0);
   label(5.2, 3.8, -1)("Date palms", "drip irrigation");
+  const litres = new Intl.NumberFormat("en-AE", { maximumFractionDigits: 2 });
 
-  function setMix(share) {
+  function setMix(share, allocation) {
     const colour = brine.clone().lerp(fresh, share);
     liquid.color.copy(colour);
     drips.material.color.copy(colour);
@@ -343,12 +344,15 @@ function start() {
     freshFlow.strength = share;
     wellFlow.strength = 1 - share;
     const percent = Math.round(share * 100);
-    awgLabel("Air-to-water", `${percent}% of blend`);
-    wellLabel("Brackish well", `${100 - percent}% of blend`);
-    tankLabel("Blend tank", `${percent} : ${100 - percent}`);
+    awgLabel("Air-to-water", allocation ? `${litres.format(allocation.fresh)} L/day` : `${percent}% of blend`);
+    wellLabel("Brackish well", allocation ? `${litres.format(allocation.well)} L/day` : `${100 - percent}% of blend`);
+    tankLabel("Blend tank", allocation ? `${allocation.mixedEcw.toFixed(2)} dS/m` : `${percent} : ${100 - percent}`);
   }
   window.addEventListener("sabkha:blend", (event) => setMix(event.detail.share));
-  setMix(window.sabkhaShare ?? 0.83);
+  const showAllocation = (allocation) => setMix(allocation.share, allocation);
+  window.addEventListener("sabkha:allocation", (event) => showAllocation(event.detail));
+  if (window.sabkhaAllocationView) showAllocation(window.sabkhaAllocationView);
+  else setMix(window.sabkhaShare ?? 0.83);
 
   const dummy = new THREE.Object3D();
   function animate(seconds) {

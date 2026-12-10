@@ -14,7 +14,7 @@
   const submitButton = questionForm?.querySelector("button[type='submit']");
   let currentCard = "environment";
   let guideRevision = 0;
-  let apiOnline = false;
+  let hasAsked = false;
 
   const guideContent = {
     environment: {
@@ -24,8 +24,7 @@
         "Salty well water leaves salt in the soil as it dries.",
         "Too much salt makes it harder for roots to take in water. Crops may grow less.",
         "Our maps point to 25 plots where a visit could tell us more. A visit checks the water source, the well water and the soil."
-      ],
-      context: "Explain the environmental value of allocating limited AWG freshwater under fixed irrigation demand. Do not claim the prototype has measured ecosystem improvement."
+      ]
     },
     mahawa: {
       label: "Ma Hawa",
@@ -34,8 +33,7 @@
         "A farm could buy a machine that turns moisture in the air into fresh water.",
         "Ma Hawa could also charge to maintain the machine each year.",
         "Try the sliders to see how changing the price or number of machines changes sales. The numbers are examples before costs."
-      ],
-      context: "Explain what the allocation optimizer can and cannot contribute to a Ma Hawa agricultural business case. Treat every financial figure on the card as a prototype assumption."
+      ]
     },
     community: {
       label: "Farmers and community",
@@ -44,8 +42,7 @@
         "The farm list helps growers choose where to test soil and water first.",
         "The water chart shows how fresh water could replace some well water without changing the daily litres.",
         "At the festival, visitors could meet growers and scan a pack to order again. Local youth could run visits, tell farm stories, and help with orders."
-      ],
-      context: "Explain how SabkhaGuard could support farmers and Al Dhafra youth while clearly separating proposed community pathways from measured results."
+      ]
     },
     technical: {
       label: "How accurate is it?",
@@ -54,8 +51,7 @@
         "The model matched 81 of 82 squares on an older soil map. It spotted two of the three high-risk squares.",
         "Current soil and water tests would show how well those results apply today.",
         "The water calculator works out a mix. The saved plan uses a fixed rule to share water, and the AI explains that plan."
-      ],
-      context: "Explain the deterministic decision authority, the U-Net validation limitation, and why the local Qwen layer is read-only. Use the allocation tools for any quantities."
+      ]
     }
   };
 
@@ -119,7 +115,6 @@
     if (!guideContent[name]) return;
     currentCard = name;
     guideRevision += 1;
-    answer.classList.remove("loading");
     cardTabs.forEach((tab) => {
       const selected = tab.dataset.cardTarget === name;
       tab.setAttribute("aria-selected", String(selected));
@@ -265,71 +260,40 @@
     connection.querySelector("span").textContent = text;
   }
 
-  async function checkAgent() {
-    try {
-      apiOnline = await agent.health();
-    } catch (_error) {
-      apiOnline = false;
-    }
-    setConnection(apiOnline ? "online" : "offline", apiOnline ? "Live AI answers on" : "Built-in answers");
-  }
-
-  async function askAgent(question, topic) {
+  async function askAgent(question, topic, suggested = false) {
     const cleanQuestion = String(question || "").trim();
     if (!cleanQuestion || submitButton.disabled) return;
+    const local = window.sabkhaLocalGuide.answer(cleanQuestion, { blend: window.sabkhaInputs });
+    const builtIn = builtInAnswers[topic] ?? (suggested && !local.matched ? guideContent[currentCard].fallback : local.lines);
     const showBuiltInAnswer = (message) => {
-      if (builtInAnswers[topic]) renderAnswer(builtInAnswers[topic], "Built-in guide");
-      else updateGuide();
+      renderAnswer(builtIn, "Built-in answer");
       if (message) {
         const note = document.createElement("p");
         note.textContent = message;
         answer.append(note);
       }
     };
-    if (!agent?.configured) {
-      showBuiltInAnswer("Live AI answers aren't available on this site, so here is the built-in answer. Try a suggested question.");
-      return;
-    }
+    showBuiltInAnswer();
+    if (!agent) return;
+    hasAsked = true;
     const revision = guideRevision;
-    const context = guideContent[currentCard].context;
     submitButton.disabled = true;
-    if (!apiOnline) await checkAgent();
-    if (revision !== guideRevision) {
-      submitButton.disabled = false;
-      return;
-    }
-    if (!apiOnline) {
-      showBuiltInAnswer("Live AI answers are off right now, so here is the built-in answer. Try a suggested question or ask again in a moment.");
-      submitButton.disabled = false;
-      return;
-    }
-
-    answer.classList.add("loading");
-    renderAnswer(["The AI is looking up the example water plan. The first answer can take up to a minute."], "Thinking");
+    submitButton.textContent = "Waiting…";
     try {
-      const reply = await agent.ask(`Reply in plain English for a first-time visitor, in up to three short bullets. Explain any essential units. ${context}\n\nVisitor question: ${cleanQuestion}`);
+      const reply = await agent.ask(cleanQuestion, { topic: currentCard });
       setConnection("online", "Live AI answers on");
       if (revision === guideRevision) {
         renderAnswer(reply, "Live AI answer");
         if (questionInput.value.trim() === cleanQuestion) questionInput.value = "";
       }
     } catch (error) {
-      if (error.status === 429) {
-        if (revision === guideRevision) {
-          renderAnswer(["The AI is busy with another question. Wait a few seconds, then ask again."], "Busy");
-        }
-        return;
-      }
-      apiOnline = false;
-      setConnection("offline", "Live AI didn't answer");
+      setConnection("offline", "Built-in answers");
       if (revision === guideRevision) {
-        showBuiltInAnswer(error.name === "AbortError"
-          ? "The AI took too long to answer. You can ask again."
-          : "The AI couldn't answer that question. You can ask again.");
+        showBuiltInAnswer(error.status === 429 ? "The live guide is busy. Try again in a moment." : "The live guide is currently unavailable.");
       }
     } finally {
-      answer.classList.remove("loading");
       submitButton.disabled = false;
+      submitButton.textContent = "Ask";
     }
   }
 
@@ -366,7 +330,7 @@
   window.addEventListener("sabkha:blend", (event) => updateFarmerWater(event.detail));
 
   document.querySelectorAll("[data-agent-prompt]").forEach((button) => {
-    button.addEventListener("click", () => askAgent(button.dataset.agentPrompt, button.dataset.guideTopic));
+    button.addEventListener("click", () => askAgent(button.dataset.agentPrompt, button.dataset.guideTopic, true));
   });
   questionForm?.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -379,6 +343,7 @@
   setCard("environment");
   followHash();
   submitButton.disabled = false;
-  if (agent?.configured) checkAgent();
-  else setConnection("offline", "Built-in answers");
+  agent?.health().then((online) => {
+    if (!hasAsked) setConnection(online ? "online" : "offline", online ? "Live AI answers on" : "Built-in answers");
+  });
 })();

@@ -596,7 +596,7 @@
 
   // ---------- guide ----------
   let pending = [];
-  let agentOnline = false;
+  let hasAsked = false;
   let guideRevision = 0;
   function say(title, text, you = false) {
     const message = el("div", { class: you ? "msg you" : "msg" }, title ? el("strong", { textContent: title }) : null, document.createTextNode(text));
@@ -624,65 +624,35 @@
     status.querySelector("span").textContent = text;
   }
 
-  async function checkAgent() {
-    try {
-      agentOnline = await agent.health();
-    } catch (_error) {
-      agentOnline = false;
-    }
-    setAgentStatus(agentOnline ? "online" : "offline", agentOnline ? "Live AI answers on" : "Built-in answers");
-  }
-
   async function askLiveAgent(question) {
     const clean = String(question || "").trim();
     const button = $("pipeline-agent-form").querySelector("button");
     if (!clean || button.disabled) return;
-    if (!agent?.configured) {
-      say("Live chat unavailable", "Try one of the suggested questions for this step.");
-      return;
-    }
     const revision = guideRevision;
-    const phase = PHASES[state.phase];
-    button.disabled = true;
     say("You", clean, true);
-    if (!agentOnline) await checkAgent();
-    if (revision !== guideRevision) {
-      button.disabled = false;
-      return;
-    }
-    if (!agentOnline) {
-      say("Live AI is off", "Live AI answers are off right now. Try a suggested question for this step or ask again in a moment.");
-      button.disabled = false;
-      return;
-    }
-    const prompt = [
-      `Visitor question: ${clean.slice(0, 500)}`,
-      `Browser walkthrough phase: ${phase.short}.`,
-      "You can access the saved allocation plan only. The browser demo uses a separate priority-first calculation and its current results and uploads are local to the browser. Keep saved-plan quantities separate."
-    ].join("\n");
-    const waiting = say("Thinking", "The AI is looking up the example water plan. The first answer can take up to a minute.");
+    const farm = state.run?.farms.selected[state.farm];
+    const local = window.sabkhaLocalGuide.answer(clean, { walkthrough: true, blend: farm });
+    const builtIn = say("Built-in answer", local.lines.join("\n"));
+    if (!agent) return;
+    hasAsked = true;
+    button.disabled = true;
+    button.textContent = "Waiting…";
     try {
-      const reply = await agent.ask(prompt);
+      const reply = await agent.ask(clean, { topic: "walkthrough" });
       setAgentStatus("online", "Live AI answers on");
       if (revision === guideRevision) {
+        builtIn.remove();
         say("Live AI answer", reply);
         if ($("pipeline-agent-question").value.trim() === clean) $("pipeline-agent-question").value = "";
       }
     } catch (error) {
-      if (error.status === 429) {
-        if (revision === guideRevision) {
-          say("Busy", "The AI is busy with another question. Wait a few seconds, then ask again.");
-        }
-        return;
-      }
       if (revision === guideRevision) {
-        say("No answer", error.name === "AbortError" ? "The AI took too long to answer. The built-in explanation for this step is above." : "The AI couldn't answer that question. You can ask again.");
+        say("Live guide", error.status === 429 ? "The live guide is busy. Try again in a moment." : "The built-in answer is ready above.");
       }
-      setAgentStatus("offline", "Live AI didn't answer");
-      agentOnline = false;
+      setAgentStatus("offline", "Built-in answers");
     } finally {
-      waiting.remove();
       button.disabled = false;
+      button.textContent = "Ask";
     }
   }
 
@@ -739,10 +709,7 @@
 
   show(0);
   $("pipeline-agent-form").querySelector("button").disabled = false;
-  if (agent?.configured) {
-    $("pipeline-guide-note").textContent = "The guide explains the step you are on, using the sample you picked.";
-    checkAgent();
-  } else {
-    setAgentStatus("offline", "Built-in answers");
-  }
+  agent?.health().then((online) => {
+    if (!hasAsked) setAgentStatus(online ? "online" : "offline", online ? "Live AI answers on" : "Built-in answers");
+  });
 })();

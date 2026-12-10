@@ -37,55 +37,41 @@ The main page reads top to bottom as a story. The menu jumps to each part.
 - **Map** shows the Liwa Crescent in 3D. Switch between the old salt survey, the areas the AI flags and plant greenness, and click a dot to see a farm on the list.
 - **Farms to check** lists the 25 shortlisted farms. Click one for details, or download the visit worksheet.
 - **Water calculator** mixes Ma Hawa water with salty well water. Salt levels are labelled from low to severe risk, and the 3D scenes below show the mix and follow the water through one farm.
+- **Freshwater allocation** runs a supply scenario across all 25 shortlisted plots. Pick a plot to see the calculated mix in 3D, ask the guide about it, or download the ranked table. [Open the allocation demo](dashboard/water-plan.html)
 - **Who it helps** has four topics: Environment, Ma Hawa, Farmers and community, and How accurate is it?
 - **For experts** at the bottom opens the full model results and the next steps.
 
-**Ask the guide** (top right, or the round button in the corner) opens Sabkha Guide. It explains the topic open in "Who it helps".
+**Ask the AI Guide** opens Sabkha Guide. It can explain the maps, allocation and 3D water mix. A built-in answer appears while the live guide responds.
 
 ## Share the dashboard on Vercel
 
-1. Keep working on `frontend`. Review the changes in a pull request and merge the demo version into `main` when it’s ready to share.
+1. Review changes on a feature branch and merge the demo version into `main` when it’s ready to share.
 2. In Vercel, choose **Add New → Project** and import the GitHub repository. Keep the **Root Directory** at the repository root. [`vercel.json`](vercel.json) selects the **Other** preset, skips install and build, and serves `dashboard/` at the website root.
-3. Keep `main` as the **Production Branch**. After Vercel deploys the new config, share the bare production domain with judges. Existing `/dashboard/` links redirect to the matching page at the site root. Push later changes to `frontend` for a preview link and merge them when ready.
+3. Keep `main` as the **Production Branch**. Share the bare production domain with judges. Existing `/dashboard/` links redirect to the matching page at the site root. Push feature branches for preview deployments.
 
 The maps, sample walkthrough, 3D scenes and built-in guide run in the browser. See [Vercel’s Git deployment guide](https://vercel.com/docs/git).
 
-### Get live Qwen replies
+### Set up the freshwater allocation agent
 
-- **On your computer.** The frontend uses `http://127.0.0.1:8080` for the allocation API. If [the API check](http://127.0.0.1:8080/health) fails, start the agent from a checkout of the `ai` branch with `docker compose -f compose.ai.yml up --build`. Then ask the guide “Explain plot 341792.” The API check confirms the server is reachable. A reply confirms Qwen is working.
-- **On the public demo.** The built-in guide works immediately. For live replies from Ollama on your Mac, use the temporary tunnel setup below. If you deploy the allocation API to an HTTPS backend, set `hostedBaseUrl` in [the agent client](dashboard/agent-client.js) to that API URL and add the Vercel site origin to `SABKHAGUARD_CORS_ORIGINS` on the backend. Use `hostedProvider = "qwen"` for the API's cloud Qwen mode. Keep service credentials on the backend.
+The allocation page uses the saved 25-plot U-Net and historical groundwater screening, plus mock water inputs. Available freshwater is the machine count × litres per machine per day × the share available for farms. The [GEN-L specifications](https://mahawa.ae/docs/GEN_L/GEN_L_Specs.pdf#page=1) list 3,300 L/day at 26.6°C and 60% humidity, and 6,000 L/day as the maximum. The demo starts at 10 machines at the reference condition.
 
-<details>
-<summary>Use Qwen already installed on your Mac</summary>
+- Each priority score combines mapped overlap (65%) and the share of each farm’s daily irrigation that needs to be fresh (35%). The optimizer shares supply by priority score × litres needed, caps each claim and keeps sharing the remainder until the supply or demand is exhausted.
+- The browser and Vercel use the same calculations. Qwen asks the server to load the saved screening, run the allocation and return a summary. The model writes field-check recommendations from those results. The table and CSV come from the calculation.
 
-With Ollama and Docker Desktop running, build and start just the API from a checkout of the `ai` branch:
+1. Sign in to Groq and select **Create API Key**. The project uses `qwen/qwen3.8-27b`, currently available within Groq’s free-plan limits. [Groq API keys](https://console.groq.com/keys) · [Free-plan limits](https://console.groq.com/docs/rate-limits)
+2. In your SabkhaGuard project on Vercel, open **Settings → Environment Variables**. Add `GROQ_API_KEY` with the value from Groq. Select **Production**, and select **Preview** if you want to test on preview deployments. Store the key in Vercel. [Vercel environment variables](https://vercel.com/docs/environment-variables/managing-environment-variables)
+3. Push the allocation code to GitHub and deploy it from `main` for the public domain. If the code was deployed before adding the key, open **Deployments**, choose that deployment and click **Redeploy**. The root `api/` folder supplies the allocation endpoint, and `dashboard/` supplies the pages. [Vercel Node.js functions](https://vercel.com/docs/functions/runtimes/node-js)
+4. Open `/api/allocation-plan` on the deployed domain and check for `"agentConfigured": true`. Then open **Freshwater allocation** and click **Run pipeline agent**. A working Groq connection displays **Qwen review complete**. If the key is missing or Groq is unavailable, the numeric plan and built-in checks still work.
 
-```bash
-docker build -f Dockerfile.agent -t sabkhaguard-ai-agent-api .
-docker run --rm -p 127.0.0.1:8080:8080 \
-  -e OLLAMA_BASE_URL=http://host.docker.internal:11434/v1 \
-  -e OLLAMA_MODEL=qwen3.5:4b sabkhaguard-ai-agent-api
-```
+To test the browser calculator locally, start the same static server described above and open `/dashboard/water-plan.html`. To refresh the demo snapshot after updating the source CSVs, run `python3 tools/build_allocation_inputs.py`.
 
-</details>
+### Test the Sabkha Guide chatbot
 
-<details>
-<summary>Share the Mac’s Ollama guide for a temporary demo</summary>
+The guide uses the same `GROQ_API_KEY` as the pipeline agent. After deploying, open `/api/guide` on the Vercel domain and check for `"agentConfigured": true`. On the homepage, open **Ask the AI Guide** and send “Hi.” On the allocation page, select a plot, change the machine count and ask “Does this blend reach the salt target?” A response from Qwen is marked **Live AI answer**. A static preview uses the built-in guide and calculated plot summaries.
 
-Start the local allocation API with the mock plan first. From the project folder, run the demo gateway and the tunnel in separate terminals:
+The 3D scene receives the calculated freshwater and well-water amounts for the selected mock plot. Amounts shown in the scene, table and CSV come from the optimizer. The chatbot can explain those results or answer general project questions. The pipeline agent runs a scenario and gives field-check recommendations.
 
-```bash
-python3 tools/ollama_demo_gateway.py
-cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:8081
-```
-
-On macOS, use `/usr/bin/python3` if `python3` is unavailable. The gateway accepts only health checks and Ollama questions backed by mock data. It allows one model request at a time.
-
-The gateway allows the production Vercel domain by default. To test live replies from a Vercel preview, start the gateway with `--allow-origin` followed by the full HTTPS origin of your preview, without a trailing slash.
-
-Use the printed HTTPS hostname as `hostedBaseUrl` in `dashboard/agent-client.js` and deploy the frontend with `hostedProvider = "ollama"`. Keep your Mac awake, with Ollama, the allocation API, the gateway and the tunnel running. Stopping the tunnel ends public access. A new Quick Tunnel gets a new URL, which needs to be deployed to the frontend again. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
-
-</details>
+[Frontend and Claude handoff](docs/claude-handoff.md)
 
 ## Download the dataset
 
