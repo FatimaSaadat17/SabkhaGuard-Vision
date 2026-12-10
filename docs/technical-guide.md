@@ -22,7 +22,7 @@ The allocation page uses the saved 25-plot U-Net and historical groundwater scre
 3. Push the allocation code to GitHub and deploy it from `main` for the public domain. If the code was deployed before adding the key, open **Deployments**, choose that deployment and click **Redeploy**. The root `api/` folder supplies the allocation endpoint, and `dashboard/` supplies the pages. [Vercel Node.js functions](https://vercel.com/docs/functions/runtimes/node-js)
 4. Open `/api/allocation-plan` on the deployed domain and check for `"agentConfigured": true`. Then open **Freshwater allocation** and click **Run pipeline agent**. A working Groq connection displays **Qwen review complete**. If the key is missing or Groq is unavailable, the numeric plan and built-in checks still work.
 
-To test the browser calculator locally, start the same static server described above and open `/dashboard/water-plan.html`. To refresh the demo snapshot after updating the source CSVs, run `python3 tools/build_allocation_inputs.py`.
+To test the browser calculator locally, start the same static server described above and open `/dashboard/index.html#allocation`. To refresh the demo snapshot after updating the source CSVs, run `python3 tools/build_allocation_inputs.py`.
 
 ### Test the Sabkha Guide chatbot
 

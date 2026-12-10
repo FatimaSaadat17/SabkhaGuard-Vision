@@ -27,6 +27,7 @@
 
   openers.forEach((button) => button.addEventListener("click", () => setGuide(drawer.dataset.open !== "true")));
   byId("guide-close")?.addEventListener("click", () => setGuide(false));
+  document.querySelectorAll("[data-guide-close]").forEach((link) => link.addEventListener("click", () => setGuide(false)));
   backdrop?.addEventListener("click", () => setGuide(false));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && drawer?.dataset.open === "true") setGuide(false);

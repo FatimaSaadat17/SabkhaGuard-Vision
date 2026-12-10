@@ -22,7 +22,7 @@
   <script src="experience.js?v=20261210-groq" defer></script>
   <script src="site.js?v=20261210-redesign" defer></script>
   <script type="module" src="water3d.js?v=20261210-allocation"></script>
-  <script type="module" src="journey3d.js?v=20261210-redesign"></script>
+  <script type="module" src="journey3d.js?v=20261210-allocation"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -97,7 +97,7 @@
             <a href="#blend">Try the calculator</a>
           </li>
         </ol>
-        <a class="text-link" href="water-plan.html">Try the 25-farm freshwater allocation demo</a>
+        <a class="text-link" href="#allocation">Try the 25-farm freshwater allocation demo</a>
         <div class="different">
           <h3>What's new about SabkhaGuard</h3>
           <dl class="compare">
@@ -268,21 +268,27 @@
           <div class="scene-copy">
             <h3>Watch the two waters mix</h3>
             <p>Fresh water from the air and salty water from the well meet in a tank. Move the sliders above to change the mix. Drag the picture to turn it.</p>
-            <a class="text-link" href="water-plan.html#allocation-3d">See a farm’s allocated water in 3D</a>
+            <a class="text-link" href="#allocation">Follow the water shared across 25 plots</a>
           </div>
           <div id="water-scene" class="water-scene" role="img" aria-label="Animated 3D picture: a Ma Hawa machine and a well feed a mixing tank that waters date palms"></div>
         </div>
 
-        <div class="journey" id="journey">
+        <div class="journey" id="journey" data-mode="farm">
           <div class="journey-head">
-            <h3>Follow the water through one farm</h3>
-            <p>Step from the machine and the well to the palm roots, across six areas of one Liwa farm. The satellite readings are real. The water tests, pipes and settings are examples.</p>
+            <h3>Follow the water</h3>
+            <p class="farm-only">Step from the machine and the well to the palm roots, across six areas of one Liwa farm. The satellite readings are real. The water tests, pipes and settings are examples.</p>
+            <p class="alloc-only">Set how many Ma Hawa machines make water, then watch the supply shared across the 25 shortlisted plots. Pick a plot to see its mix and whether it reaches the salt target. The water inputs are mock values. The risk map is a historical screening result.</p>
+            <div class="journey-modes" id="allocation" role="group" aria-label="Choose a walkthrough">
+              <button type="button" data-journey-mode="farm" aria-pressed="true">Follow one farm</button>
+              <button type="button" data-journey-mode="alloc" aria-pressed="false" disabled>Share water across 25 plots</button>
+            </div>
           </div>
           <div class="journey-body">
             <div class="journey-scene" id="journey-scene" role="img" aria-label="Animated 3D walkthrough of water travelling through a farm's pipes to six areas"></div>
             <div class="journey-panel">
               <small id="journey-step"></small>
               <h4 id="journey-title"></h4>
+              <p class="alloc-live" hidden><span>Flowing into the shared supply</span><output id="alloc-live" aria-live="polite">33,000 L/day</output></p>
               <ul id="journey-points"></ul>
               <dl id="journey-data"></dl>
               <div class="journey-controls">
@@ -292,8 +298,57 @@
               </div>
             </div>
           </div>
+          <div class="alloc-controls alloc-only">
+            <section class="alloc-col" aria-labelledby="alloc-supply-title">
+              <h4 id="alloc-supply-title">Ma Hawa supply</h4>
+              <form id="alloc-scenario" class="alloc-form">
+                <label for="alloc-units">Machines
+                  <input id="alloc-units" type="number" min="0" max="150" step="1" value="10" inputmode="numeric" required>
+                </label>
+                <label for="alloc-basis">Output per machine
+                  <select id="alloc-basis">
+                    <option value="reference">3,300 L/day · rated at 26.6°C, 60% humidity</option>
+                    <option value="maximum">6,000 L/day · published maximum</option>
+                  </select>
+                </label>
+                <label for="alloc-net">
+                  <span>Share usable for farms <output id="alloc-net-value" for="alloc-net">100%</output></span>
+                  <input id="alloc-net" type="range" min="0" max="100" step="1" value="100">
+                </label>
+                <p id="alloc-error" class="alloc-error" role="status" hidden></p>
+              </form>
+            </section>
+            <section class="alloc-col" aria-labelledby="alloc-plot-title">
+              <h4 id="alloc-plot-title">Plot and AI</h4>
+              <label for="alloc-plot">Plot to follow
+                <select id="alloc-plot"></select>
+              </label>
+              <div class="alloc-actions">
+                <button type="button" id="alloc-run">Run pipeline agent</button>
+                <button type="button" id="alloc-ask">Ask the AI Guide about this plot</button>
+              </div>
+              <p class="alloc-note"><strong>Mock water inputs.</strong> Well salt levels, crop targets and daily demand are examples. <strong>Historical map screening.</strong> Risk comes from the U-Net result laid over an older groundwater map. The optimizer calculates every volume. Qwen only explains and suggests field checks.</p>
+            </section>
+            <section class="alloc-col" aria-labelledby="alloc-agent-title">
+              <h4 id="alloc-agent-title">Field checks</h4>
+              <p id="alloc-agent-status" class="alloc-status" role="status">Loading the demo inputs…</p>
+              <ol id="alloc-agent-steps" class="alloc-status" hidden></ol>
+              <ul id="alloc-recs" class="alloc-recs"></ul>
+            </section>
+          </div>
           <nav class="journey-stages" id="journey-stages" aria-label="Walkthrough steps"></nav>
-          <details class="journey-table">
+          <details class="journey-table alloc-only" id="alloc-table">
+            <summary>See all 25 plots and their allocation</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scroll the plot allocation table">
+              <table>
+                <caption>Mock freshwater allocation, highest priority first. Select a row to follow that plot.</caption>
+                <thead><tr><th scope="col">Priority</th><th scope="col">Plot</th><th scope="col">Map overlap</th><th scope="col">Needs L/day</th><th scope="col">Gets L/day</th><th scope="col">Well L/day</th><th scope="col">Mix dS/m</th><th scope="col">Result</th></tr></thead>
+                <tbody id="alloc-rows"></tbody>
+              </table>
+            </div>
+            <button type="button" id="alloc-download" class="journey-download" disabled>Download CSV</button>
+          </details>
+          <details class="journey-table farm-only">
             <summary>See the water plan for each farm area</summary>
             <div class="table-scroll">
               <table>
@@ -458,7 +513,7 @@
         <section class="later-section" id="later" aria-labelledby="later-heading">
           <h2 id="later-heading">What we would test next</h2>
           <div class="later-list">
-            <article><h3>Test the allocation with farm measurements</h3><p>Compare the <a href="water-plan.html">mock allocation demo</a> with measured well water, irrigation demand and Ma Hawa output.</p><span class="status" id="later-allocation">Current input: 25 plots, 21.6 ha overlap</span></article>
+            <article><h3>Test the allocation with farm measurements</h3><p>Compare the <a href="#allocation">mock allocation demo</a> with measured well water, irrigation demand and Ma Hawa output.</p><span class="status" id="later-allocation">Current input: 25 plots, 21.6 ha overlap</span></article>
             <article><h3>Test what changes over time</h3><p>Track soil and water on farms that try the mix and on farms that water as usual, to test whether the mix helps.</p><span class="status" id="later-forecast">Current input: 10 annual composites, 120 scenes</span></article>
             <article><h3>Connect the guide to verified results</h3><p>The guide explains the example plan now. Add verified farm measurements as they become available.</p><span class="status" id="later-ai">Current input: 30,940 observations, 25 plot rows</span></article>
             <article><h3>Plan how water reaches the crops</h3><p>Measure machine output and check the farm layout before choosing tanks, pipes and drip lines.</p><span class="status status-example" id="later-delivery">Example scenario: 392,553 L/day fresh water</span></article>
@@ -509,7 +564,7 @@
       <label for="agent-question">Ask your own question</label>
       <div><input id="agent-question" name="question" maxlength="500" placeholder="Type a question…" autocomplete="off"><button type="submit" disabled>Ask</button></div>
     </form>
-    <p class="agent-footnote">Ask about the maps, water mix, or <a href="water-plan.html#allocation-3d">a plot’s mock allocation</a>.</p>
+    <p class="agent-footnote">Ask about the maps, water mix, or <a href="#allocation" data-guide-close>a plot’s mock allocation</a>.</p>
   </aside>
   <div class="guide-backdrop" id="guide-backdrop" hidden></div>
 

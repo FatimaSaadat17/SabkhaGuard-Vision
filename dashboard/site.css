@@ -508,3 +508,42 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; background: v
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
+
+/* Allocation mode inside "Follow the water" */
+.journey[data-mode="farm"] .alloc-only, .journey[data-mode="alloc"] .farm-only { display: none; }
+.journey-modes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.journey-modes button { min-height: 40px; padding: 6px 16px; color: var(--white); background: transparent; border: 1px solid #ffffff40; border-radius: 999px; font-size: .9rem; font-weight: 500; cursor: pointer; }
+.journey-modes button:hover:not(:disabled) { border-color: var(--white); }
+.journey-modes button[aria-pressed="true"] { color: var(--palm); background: var(--white); border-color: var(--white); font-weight: 600; }
+.journey-modes button:disabled { cursor: default; opacity: .55; }
+.alloc-live { display: grid; gap: 2px; margin: 0 0 12px; padding: 10px 12px; background: #ffffff0d; border-radius: var(--radius-small); }
+.alloc-live[hidden] { display: none; }
+.alloc-live span { color: #b9c9bf; font-size: .78rem; }
+.alloc-live output { color: var(--spring-light); font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.alloc-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.alloc-col { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 16px; background: var(--palm-2); border-radius: var(--radius); }
+.alloc-col h4 { margin: 0; font-size: 1rem; }
+.journey[data-mode="alloc"] .journey-scene { min-height: 580px; }
+.alloc-form { display: grid; gap: 10px; }
+.alloc-col label { display: grid; gap: 4px; color: #e3ece6; font-size: .85rem; font-weight: 500; }
+.alloc-col input[type="number"], .alloc-col select { width: 100%; min-height: 40px; padding: 6px 10px; color: var(--palm); background: var(--white); border: 0; border-radius: var(--radius-small); font: inherit; }
+.alloc-col input[type="range"] { width: 100%; accent-color: var(--spring-light); }
+.alloc-col output { color: var(--spring-light); font-variant-numeric: tabular-nums; }
+.alloc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.alloc-actions button, .journey-download { flex: 1 1 140px; min-height: 40px; padding: 6px 14px; color: var(--white); background: transparent; border: 1px solid #ffffff40; border-radius: 999px; font-size: .88rem; font-weight: 500; cursor: pointer; }
+#alloc-run { color: var(--palm); background: var(--white); border-color: var(--white); font-weight: 600; }
+.alloc-actions button:hover:not(:disabled), .journey-download:hover:not(:disabled) { border-color: var(--white); }
+.alloc-actions button:disabled, .journey-download:disabled { cursor: default; opacity: .55; }
+.alloc-status { margin: 0; color: #c9d6ce; font-size: .85rem; }
+ol.alloc-status { padding-left: 18px; }
+.alloc-error { margin: 0; color: #ffb59c; font-size: .85rem; }
+.alloc-recs { margin: 0; padding-left: 18px; color: #e3ece6; font-size: .85rem; }
+.alloc-recs li + li { margin-top: 4px; }
+.alloc-note { margin: 0; color: #b9c9bf; font-size: .78rem; }
+.alloc-note strong { color: var(--white); font-weight: 600; }
+.journey-download { margin-top: 10px; }
+#alloc-table td:last-child, #alloc-table th:last-child { white-space: nowrap; text-align: left; }
+@media (max-width: 960px) {
+  .alloc-controls { grid-template-columns: 1fr; }
+  .journey[data-mode="alloc"] .journey-scene { min-height: 420px; }
+}

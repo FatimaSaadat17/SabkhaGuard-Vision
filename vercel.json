@@ -6,6 +6,16 @@
   "outputDirectory": "dashboard",
   "redirects": [
     {
+      "source": "/water-plan.html",
+      "destination": "/#allocation",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard/water-plan.html",
+      "destination": "/#allocation",
+      "permanent": false
+    },
+    {
       "source": "/dashboard",
       "destination": "/",
       "permanent": false

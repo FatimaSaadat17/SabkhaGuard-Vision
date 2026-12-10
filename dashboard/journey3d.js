@@ -1,5 +1,7 @@
 // "Follow the water": a camera tour from the air-to-water unit to the palm roots, zone by zone.
 import * as THREE from "./vendor/three.module.js";
+import { allocationStory } from "./allocation-story.mjs";
+import { createAllocationUI } from "./allocation-ui.js";
 
 const $ = (id) => document.getElementById(id);
 const host = $("journey-scene");
@@ -14,6 +16,7 @@ let inputs = window.sabkhaInputs ?? { well: 17.15, target: 3, awg: 0.1, demand: 
 let result = plan(zones, inputs);
 let stage = 0;
 let zone = 0;
+let mode = "farm"; // "farm" = follow one farm, "alloc" = share the water across the 25 shortlisted plots
 let playing = false;
 let clock = 0; // seconds spent in the current stage
 const STAGE_SECONDS = 9;
@@ -146,7 +149,17 @@ function sprite(x, y, z, width = 3.4) {
   object.position.set(x, y, z);
   object.scale.set(width, width * 0.3125, 1);
   scene.add(object);
-  return (title, detail, hot = false) => {
+  // Long labels shrink to stay inside the badge.
+  const fitText = (text, weight, size, y) => {
+    let px = size;
+    context.font = `${weight} ${px}px Helvetica, Arial, sans-serif`;
+    while (px > 24 && context.measureText(text).width > 468) {
+      px -= 2;
+      context.font = `${weight} ${px}px Helvetica, Arial, sans-serif`;
+    }
+    context.fillText(text, 256, y);
+  };
+  const update = (title, detail, hot = false) => {
     context.clearRect(0, 0, 512, 160);
     context.fillStyle = hot ? "#d8ff6d" : "rgba(6,30,24,0.88)";
     context.beginPath();
@@ -154,19 +167,26 @@ function sprite(x, y, z, width = 3.4) {
     context.fill();
     context.textAlign = "center";
     context.fillStyle = hot ? "#082b22" : "#ffffff";
-    context.font = "800 52px Helvetica, Arial, sans-serif";
-    context.fillText(title, 256, 68);
+    fitText(title, 800, 52, 68);
     context.fillStyle = hot ? "#082b22" : "#d8ff6d";
-    context.font = "700 42px Helvetica, Arial, sans-serif";
-    context.fillText(detail, 256, 128);
+    fitText(detail, 700, 42, 128);
     texture.needsUpdate = true;
   };
+  update.object = object;
+  return update;
 }
-sprite(-20, 4.4, -7)("Air-to-water", "freshwater");
-sprite(-19, 4.5, 4)("Well", "salty groundwater");
-sprite(-11, 4.4, -1)("Blend tank", "mixed per zone");
-sprite(-6.4, 3.3, -1, 3)("Pump + filter", "pressure");
+const staticTags = {
+  air: sprite(-20, 4.4, -7), well: sprite(-19, 4.5, 4), tank: sprite(-11, 4.4, -1), pump: sprite(-6.4, 3.3, -1, 3),
+};
+const farmTagText = () => {
+  staticTags.air("Air-to-water", "freshwater");
+  staticTags.well("Well", "salty groundwater");
+  staticTags.tank("Blend tank", "mixed per zone");
+  staticTags.pump("Pump + filter", "pressure");
+};
+farmTagText();
 
+const zoneStart = scene.children.length;
 const patches = [];
 const fields = zones.map((z) => {
   const centre = zonePosition(z);
@@ -218,12 +238,14 @@ function tube(points, radius = 0.17) {
   }
   return path;
 }
+const farmOnly = scene.children.slice(zoneStart);
 const legs = {
   air: tube([v(-18.3, 0.8, -7), v(-16.8, 0.8, -7)]),
   fresh: tube([v(-14.1, 0.8, -7), v(-11, 0.8, -7), v(-11, 3.1, -7), v(-11, 3.1, -1.6), v(-11, 2.3, -1.6)]),
   well: tube([v(-19, 0.6, 4), v(-19, 3.6, 4), v(-12.4, 3.6, 4), v(-12.4, 3.6, -0.4), v(-11.4, 2.3, -0.4)]),
   pump: tube([v(-9.5, 0.55, -1), v(-5.8, 0.55, -1), v(-4.2, 0.55, -1)]),
 };
+const pipesStart = scene.children.length;
 const HEADER_X = -2.6;
 tube([v(-4.2, 0.55, -1), v(HEADER_X, 0.55, -1)]);
 tube([v(HEADER_X, 0.55, -10.2), v(HEADER_X, 0.55, 10.2)]);
@@ -241,6 +263,7 @@ const branches = zones.map((z, i) => {
   return { path: pathThrough(points), valve, position: valve.position };
 });
 
+farmOnly.push(...scene.children.slice(pipesStart));
 const fresh = new THREE.Color(0x4fdcff);
 const brine = new THREE.Color(0xe0ac3a);
 const bead = new THREE.SphereGeometry(0.13, 10, 8);
@@ -260,6 +283,113 @@ const vapour = new THREE.Points(new THREE.BufferGeometry().setAttribute("positio
 vapour.frustumCulled = false;
 scene.add(vapour);
 
+
+// ---------- allocation mode: 25 shortlisted plots, moving arrows, labels that follow the calculation ----------
+const alloc = { ui: null, story: null, tiles: [], index: new Map(), shown: 0 };
+const allocGroup = new THREE.Group();
+allocGroup.visible = false;
+scene.add(allocGroup);
+const allocTags = {
+  supply: sprite(-15.5, 4.5, -7), fresh: sprite(-11, 3.7, -5.2, 3), plot: sprite(0, 4, 0, 3.8), field: sprite(10.5, 3.6, -10.6, 4.2),
+};
+Object.values(allocTags).forEach((tag) => { tag.object.visible = false; });
+const allTags = [...Object.values(staticTags), ...Object.values(allocTags)];
+allTags.forEach((tag) => { tag.object.userData.w = tag.object.scale.x; });
+const sizeTags = (k) => allTags.forEach(({ object }) => object.scale.set(object.userData.w * k, object.userData.w * k * 0.3125, 1));
+const arrowGeometry = new THREE.ConeGeometry(0.24, 0.66, 10);
+function arrowSet(count, color) {
+  const mesh = new THREE.InstancedMesh(arrowGeometry, new THREE.MeshBasicMaterial({ color, toneMapped: false }), count);
+  mesh.frustumCulled = false;
+  mesh.count = 0;
+  allocGroup.add(mesh);
+  return mesh;
+}
+const arrowsGen = arrowSet(10, 0x4fdcff);
+const arrowsShare = arrowSet(25 * 4, 0x4fdcff);
+const arrowsPick = arrowSet(12, 0xd8ff6d);
+const arrowsFresh = arrowSet(16, 0x4fdcff);
+const arrowsWell = arrowSet(16, 0xe0ac3a);
+const arrowsMix = arrowSet(22, 0xffffff);
+const genPath = pathThrough([v(-18.7, 2.3, -7), v(-16.9, 2.3, -7)]);
+const upAxis = v(0, 1, 0);
+const heading = v(0, 0, 0);
+
+const TILE = 3.2;
+const PITCH = 3.7;
+const tilePosition = (i) => v(2.4 + (i % 5) * PITCH, 0, -7.4 + Math.floor(i / 5) * PITCH);
+const statusColour = { "Target reached": 0x5aa860, "Already at target": 0x6f9d8a, "Partial supply": 0xd2a63c, "No supply": 0xb8553a, "Unreachable target": 0x8a4a6a };
+const selectRing = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(TILE + 0.3, 0.3, TILE + 0.3)), new THREE.LineBasicMaterial({ color: 0xd8ff6d }));
+const pickedPalms = new THREE.Group();
+const gaugeMix = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1, 0.6), new THREE.MeshBasicMaterial({ color: 0xe0613a, toneMapped: false }));
+const gaugeTarget = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1, 0.6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, toneMapped: false }));
+const gauge = new THREE.Group();
+const mixLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }));
+const supplyLines = new THREE.Group();
+const supplyPaths = [];
+const mixPaths = [];
+const tileMeshes = [];
+
+function buildField(rows) {
+  rows.forEach((row, i) => {
+    const p = tilePosition(i);
+    const base = add(new THREE.BoxGeometry(TILE, 0.14, TILE), mat(0xb98d55), p.x, 0.07, p.z, allocGroup);
+    base.userData.plot = row.id;
+    tileMeshes.push(base);
+    const fill = add(new THREE.BoxGeometry(0.5, 1, 0.5), mat(0x4fdcff, { emissive: 0x1a6f86 }), p.x - 1.2, 0.2, p.z + 1.2, allocGroup);
+    const ghost = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.56, 2.4, 0.56)), new THREE.LineBasicMaterial({ color: 0xe9f4ef, transparent: true, opacity: 0.7 }));
+    ghost.position.set(p.x - 1.2, 1.4, p.z + 1.2);
+    allocGroup.add(ghost);
+    alloc.tiles.push({ base, fill, id: row.id });
+    alloc.index.set(row.id, i);
+    // Supply arrows run from the shared supply tank to the plot; mix arrows run from the blend tank.
+    const supply = pathThrough([v(-14.1, 0.9, -7), v(-12.8, 0.9, -8.8), v(-1.2, 0.9, -8.8), v(-1.2, 0.9, p.z), v(p.x - 1.9, 0.9, p.z)]);
+    supplyPaths.push(supply);
+    mixPaths.push(pathThrough([v(-9.5, 0.55, -1), v(-5.8, 0.55, -1), v(-4.2, 0.55, -1), v(-0.4, 0.55, -1), v(-0.4, 0.55, p.z), v(p.x - 1.7, 0.55, p.z)]));
+    supplyLines.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(supply.getPoints(64)), new THREE.LineBasicMaterial({ color: 0x78a89a, transparent: true, opacity: 0.45 })));
+  });
+  allocGroup.add(supplyLines, selectRing, pickedPalms, gauge, mixLine);
+  for (const dz of [-0.8, 0.8]) {
+    const palm = new THREE.Group();
+    cyl(0.1, 0.16, 1.5, mat(0x765033), 0, 0.75, 0, palm, 8);
+    for (let k = 0; k < 8; k += 1) {
+      const frond = add(leaf, mat(k % 2 ? 0x2f8a45 : 0x3f9c4d), 0, 1.55, 0, palm);
+      frond.rotation.set(0, (k / 8) * Math.PI * 2, -0.18, "YXZ");
+    }
+    palm.position.set(1.0, 0.14, dz);
+    pickedPalms.add(palm);
+  }
+  gaugeMix.position.x = -0.35;
+  gaugeTarget.position.x = 0.35;
+  gauge.add(gaugeMix, gaugeTarget);
+}
+
+function arrowFlow(mesh, path, count, time, speed, scale = 1) {
+  for (let i = 0; i < count; i += 1) {
+    const t = (i / count + time * speed) % 1;
+    path.getPointAt(t, dummy.position);
+    path.getTangentAt(t, heading);
+    dummy.quaternion.setFromUnitVectors(upAxis, heading);
+    dummy.scale.setScalar(scale);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  }
+  mesh.count = count;
+  mesh.visible = count > 0;
+  mesh.instanceMatrix.needsUpdate = true;
+  dummy.quaternion.identity();
+  dummy.scale.setScalar(1);
+}
+const arrowsOff = (...meshes) => meshes.forEach((mesh) => { mesh.count = 0; mesh.visible = false; });
+const ALLOC_VIEWS = [
+  () => [v(-17.6, 8, 4), v(-17.4, 1.6, -7)],
+  () => [v(0.5, 30, 17), v(0.5, 0, -2.4)],
+  () => [v(-10.5, 17, 15), v(-10.5, 0.5, -2.5)],
+  () => {
+    const p = tilePosition(alloc.index.get(alloc.story.row.id) ?? 0);
+    return [p.clone().add(v(-3.6, 7.5, 9)), p.clone().add(v(0, 1.2, 0))];
+  },
+];
+
 // Camera position and look-at for each stage; zone-dependent ones are functions.
 const VIEWS = [
   () => [v(-20, 6.5, 4), v(-18.6, 1.4, -6.6)],
@@ -275,15 +405,21 @@ const ROUTE = ["air", "well", "fresh", "pump", "branch", "branch", null, null];
 
 // ---------- panel ----------
 const panel = { step: $("journey-step"), title: $("journey-title"), points: $("journey-points"), data: $("journey-data"), table: $("journey-rows"), play: $("journey-play") };
-STAGES.forEach((item, i) => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = `${i + 1} ${item.short}`;
-  button.addEventListener("click", () => go(i, zone));
-  $("journey-stages").append(button);
-});
+const shorts = () => (mode === "alloc" ? ["Generate", "Share", "Mix", "Check"] : STAGES.map((item) => item.short));
+function buildNav() {
+  $("journey-stages").replaceChildren(...shorts().map((name, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${i + 1} ${name}`;
+    button.addEventListener("click", () => go(i, zone));
+    return button;
+  }));
+}
+buildNav();
+const live = $("alloc-live");
 
 function render() {
+  if (mode === "alloc") return renderAlloc();
   const row = result.rows[zone];
   const content = STAGES[stage].text(row);
   panel.step.textContent = `Step ${stage + 1} of ${STAGES.length} · Zone ${row.id}`;
@@ -317,6 +453,72 @@ function render() {
   blendLiquid.color.copy(brine).lerp(fresh, row.share);
 }
 
+function fillPanel(title, points, data) {
+  panel.title.textContent = title;
+  panel.points.replaceChildren(...points.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+  panel.data.replaceChildren(...data.map(([name, value]) => {
+    const wrap = document.createElement("div");
+    wrap.append(Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value }));
+    return wrap;
+  }));
+}
+
+// Everything the visitor reads in allocation mode comes from allocationStory(), which reads the optimizer's plan.
+function renderAlloc() {
+  const state = alloc.ui.state();
+  alloc.story = allocationStory(state.plan, state.plotId);
+  const { row, steps, labels, result: outcome } = alloc.story;
+  panel.step.textContent = `Step ${stage + 1} of 4 · Plot ${row.id}`;
+  fillPanel(steps[stage].title, steps[stage].points, steps[stage].data);
+  [...$("journey-stages").children].forEach((button, i) => button.setAttribute("aria-current", String(i === stage)));
+  live.parentElement.hidden = stage !== 0;
+
+  const at = tilePosition(alloc.index.get(row.id) ?? 0);
+  allocTags.plot.object.position.set(at.x, 3.6, at.z);
+  staticTags.air(...labels.machines, stage === 0);
+  live.textContent = `${Math.round(alloc.shown).toLocaleString("en-US")} L/day`;
+  allocTags.supply(labels.supply[0], live.textContent, stage <= 1);
+  allocTags.field("25 shortlisted plots", "ranked 1 to 25 by priority", stage === 1);
+  allocTags.plot(...(stage === 3 ? labels.check : labels.plot), stage === 1 || stage === 3);
+  allocTags.fresh(...labels.fresh, stage === 2);
+  staticTags.well(...labels.well, stage === 2);
+  staticTags.tank(...labels.tank, stage === 2);
+  staticTags.pump(...labels.crops, false);
+  allocTags.field.object.visible = stage === 1;
+  allocTags.fresh.object.visible = stage === 2;
+  allocTags.plot.object.visible = stage !== 0;
+  allocTags.supply.object.visible = stage <= 2;
+  staticTags.well.object.visible = stage === 2;
+  staticTags.tank.object.visible = stage === 2;
+  staticTags.pump.object.visible = stage >= 2;
+  staticTags.air.object.visible = stage <= 1;
+  const plotWidth = stage === 1 ? 6.2 : 4.4;
+  allocTags.plot.object.userData.w = plotWidth;
+  allocTags.field.object.userData.w = 5.4;
+
+  alloc.tiles.forEach((tile, i) => {
+    const r = state.plan.rows[i];
+    tile.base.material.color.set(statusColour[r.status] ?? 0xb98d55);
+    const covered = r.required > 0 ? Math.min(1, r.given / r.required) : 1;
+    tile.fill.scale.y = Math.max(0.04, 2.4 * covered);
+    tile.fill.position.y = 0.14 + tile.fill.scale.y / 2;
+  });
+  selectRing.position.set(at.x, 0.18, at.z);
+  pickedPalms.position.set(at.x, 0, at.z);
+  gauge.position.set(at.x, 0.14, at.z);
+  const scale = 4.5 / Math.max(row.wellEcw, row.mixedEcw, row.targetEcw);
+  gaugeMix.scale.y = Math.max(0.05, row.mixedEcw * scale);
+  gaugeMix.position.y = gaugeMix.scale.y / 2;
+  gaugeTarget.scale.y = Math.max(0.05, row.targetEcw * scale);
+  gaugeTarget.position.y = gaugeTarget.scale.y / 2;
+  gaugeMix.material.color.set(outcome.ok ? 0x5ee08a : 0xe0613a);
+  gauge.visible = stage === 3;
+  supplyLines.visible = stage === 1;
+  mixLine.visible = stage >= 2;
+  mixLine.geometry.setFromPoints(mixPaths[alloc.index.get(row.id) ?? 0].getPoints(64));
+  blendLiquid.color.copy(brine).lerp(fresh, row.given / row.demand);
+}
+
 function go(nextStage, nextZone) {
   stage = nextStage;
   zone = nextZone;
@@ -327,7 +529,7 @@ function go(nextStage, nextZone) {
 // Autoplay follows one zone from start to finish (about 70 s). Pick another zone in the table.
 function advance(direction) {
   let next = stage + direction;
-  if (next >= STAGES.length) next = 0;
+  if (next >= (mode === "alloc" ? 4 : STAGES.length)) next = 0;
   if (next < 0) next = 0;
   go(next, zone);
 }
@@ -363,7 +565,91 @@ const [firstPosition, firstLook] = VIEWS[0]();
 camera.position.copy(firstPosition);
 look.copy(firstLook);
 
+function frameAlloc(time, delta) {
+  const state = alloc.ui.state();
+  const { row } = alloc.story;
+  const { summary } = state.plan;
+  const [position, target] = ALLOC_VIEWS[stage]();
+  // Wide scenes need a little more room on a portrait screen so both ends stay in frame.
+  const pull = Math.max(1, 1.35 / camera.aspect) * ((stage === 1 || stage === 2) && camera.aspect < 1 ? 1.15 : 1);
+  position.sub(target).multiplyScalar(pull).add(target);
+  const ease = calm ? 1 : 1 - Math.exp(-delta * 2.4);
+  camera.position.lerp(position, ease);
+  look.lerp(target, ease);
+  camera.lookAt(look);
+  sizeTags(Math.min(pull, 1.25)); // keep labels readable when the camera pulls back on a phone
+
+  // The supply number counts up or down to the new total whenever the fleet changes.
+  const goal = summary.available;
+  const next = calm || Math.abs(goal - alloc.shown) < 1 ? goal : alloc.shown + (goal - alloc.shown) * Math.min(1, delta * 5);
+  if (Math.round(next) !== Math.round(alloc.shown)) {
+    alloc.shown = next;
+    const text = `${Math.round(next).toLocaleString("en-US")} L/day`;
+    live.textContent = text;
+    if (stage <= 1) allocTags.supply(alloc.story.labels.supply[0], text, true);
+  }
+  alloc.shown = next;
+
+  const index = alloc.index.get(row.id) ?? 0;
+  const mix = brine.clone().lerp(fresh, row.given / row.demand);
+  arrowsMix.material.color.copy(mix);
+  streams.air.count = streams.fresh.count = streams.well.count = streams.pump.count = streams.branch.count = streams.drip.count = 0;
+  head.visible = halo.visible = false;
+
+  // 1 Generate: machines into the shared supply.
+  const gen = summary.available > 0 ? Math.min(10, Math.ceil(Math.sqrt(summary.available) / 18)) : 0;
+  if (stage <= 1) arrowFlow(arrowsGen, genPath, gen, time, 0.45, stage === 0 ? 1.15 : 0.8); else arrowsOff(arrowsGen);
+
+  // 2 Share: arrows from the shared supply to each plot. More arrows mean more litres.
+  if (stage === 1) {
+    const most = Math.max(1, ...state.plan.rows.map((r) => r.given));
+    let used = 0;
+    state.plan.rows.forEach((r, i) => {
+      if (i === index) return;
+      const count = r.given > 0 ? 1 + Math.round((3 * r.given) / most) : 0;
+      for (let k = 0; k < count && used < 100; k += 1, used += 1) {
+        const t = (k / count + time * 0.12 + i * 0.07) % 1;
+        supplyPaths[i].getPointAt(t, dummy.position);
+        supplyPaths[i].getTangentAt(t, heading);
+        dummy.quaternion.setFromUnitVectors(upAxis, heading);
+        dummy.scale.setScalar(0.7);
+        dummy.updateMatrix();
+        arrowsShare.setMatrixAt(used, dummy.matrix);
+      }
+    });
+    dummy.quaternion.identity();
+    dummy.scale.setScalar(1);
+    arrowsShare.count = used;
+    arrowsShare.visible = used > 0;
+    arrowsShare.instanceMatrix.needsUpdate = true;
+    arrowFlow(arrowsPick, supplyPaths[index], row.given > 0 ? 3 + Math.round((6 * row.given) / most) : 0, time, 0.12, 1.3);
+  } else arrowsOff(arrowsShare, arrowsPick);
+
+  // 3 Mix: Ma Hawa and well water into the tank, then the blend on to the crops. 4 Check keeps the blend moving.
+  if (stage >= 2) {
+    const fraction = (litres) => (litres > 0 ? Math.max(3, Math.round((14 * litres) / row.demand)) : 0);
+    if (stage === 2) {
+      arrowFlow(arrowsFresh, legs.fresh, fraction(row.given), time, 0.13, 1);
+      arrowFlow(arrowsWell, legs.well, fraction(row.groundwater), time, 0.1, 1);
+    } else arrowsOff(arrowsFresh, arrowsWell);
+    arrowFlow(arrowsMix, mixPaths[index], Math.min(22, Math.round(mixPaths[index].getLength() * 0.5)), time, 0.08, 0.9);
+  } else arrowsOff(arrowsFresh, arrowsWell, arrowsMix);
+
+  impeller.rotation.y = time * (stage >= 2 ? 10 : 1.5);
+  fans.forEach((fan, i) => { fan.rotation.y = (i ? -1 : 1) * time * (stage === 0 ? 11 : 4); });
+  gauges[0].rotation.z = -(ASSUMED.pumpBar - 2) * 1.2;
+  gauges[1].rotation.z = -(ASSUMED.pumpBar - ASSUMED.filterLossBar - 2) * 1.2;
+  const air = vapour.geometry.attributes.position;
+  vapourSeeds.forEach(([offset, sx, sy], i) => {
+    const t = (offset + time * 0.25) % 1;
+    const spread = 1 - t * 0.7;
+    air.setXYZ(i, -20.4 + sx * 4.5 * spread, 1.6 + sy * 3 * spread, -1.8 - t * 3.9);
+  });
+  air.needsUpdate = true;
+}
+
 function frame(time, delta) {
+  if (mode === "alloc" && alloc.story) return frameAlloc(time, delta);
   const row = result.rows[zone];
   const field = fields[zone];
   const branch = branches[zone];
@@ -428,6 +714,59 @@ function frame(time, delta) {
   });
   air.needsUpdate = true;
 }
+
+// ---------- mode switch, plot picking and start-up ----------
+const journey = $("journey");
+function setMode(next) {
+  if (next === mode || (next === "alloc" && !alloc.ui)) return;
+  mode = next;
+  stage = 0;
+  clock = 0;
+  farmOnly.forEach((object) => { object.visible = mode === "farm"; });
+  allocGroup.visible = mode === "alloc";
+  Object.values(allocTags).forEach((tag) => { tag.object.visible = false; });
+  streams.air.count = streams.fresh.count = streams.well.count = streams.pump.count = streams.branch.count = streams.drip.count = 0;
+  if (mode === "farm") {
+    sizeTags(1);
+    farmTagText();
+    staticTags.pump.object.visible = true;
+    fields.forEach((field) => { field.tag.visible = true; });
+  }
+  // The allocation view stands farther back, so push the haze out with it.
+  scene.fog.near = mode === "alloc" ? 110 : 48;
+  scene.fog.far = mode === "alloc" ? 190 : 95;
+  camera.far = 220;
+  camera.updateProjectionMatrix();
+  journey.dataset.mode = mode;
+  document.querySelectorAll("[data-journey-mode]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.journeyMode === mode)));
+  alloc.ui?.setActive(mode === "alloc");
+  if (mode === "alloc") alloc.shown = alloc.ui.state().plan.summary.available;
+  buildNav();
+  render();
+}
+document.querySelectorAll("[data-journey-mode]").forEach((button) => button.addEventListener("click", () => setMode(button.dataset.journeyMode)));
+const wantAllocation = () => window.location.hash === "#allocation" && setMode("alloc");
+window.addEventListener("hashchange", wantAllocation);
+document.querySelectorAll('a[href="#allocation"]').forEach((link) => link.addEventListener("click", () => setMode("alloc")));
+
+const picker = new THREE.Raycaster();
+host.addEventListener("click", (event) => {
+  if (mode !== "alloc" || !alloc.ui) return;
+  const box = host.getBoundingClientRect();
+  picker.setFromCamera(new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, -((event.clientY - box.top) / box.height) * 2 + 1), camera);
+  const hit = picker.intersectObjects(tileMeshes, false)[0];
+  if (hit) alloc.ui.select(hit.object.userData.plot);
+});
+
+createAllocationUI({ onChange: () => { if (mode === "alloc") render(); } }).then((ui) => {
+  alloc.ui = ui;
+  const rows = ui.state().plan.rows;
+  buildField(rows);
+  document.querySelectorAll("[data-journey-mode='alloc']").forEach((button) => { button.disabled = false; });
+  wantAllocation();
+}).catch(() => {
+  document.querySelectorAll("[data-journey-mode='alloc']").forEach((button) => { button.title = "The allocation inputs could not load. Reload to try again."; });
+});
 
 const resize = () => {
   const { clientWidth: width, clientHeight: height } = host;
