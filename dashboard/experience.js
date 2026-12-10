@@ -282,7 +282,7 @@
     submitButton.disabled = true;
     submitButton.textContent = "Waiting…";
     try {
-      const reply = await agent.ask(cleanQuestion, view ? { topic: currentCard, scenario: view.scenario, plotId: view.plotId } : { topic: currentCard });
+      const reply = await agent.ask(cleanQuestion, view ? { topic: currentCard, scenario: view.scenario, plotId: view.plotId, weather: view.weather } : { topic: currentCard });
       setConnection("online", "Live AI answers on");
       if (revision === guideRevision) {
         renderAnswer(reply, "Live AI answer");

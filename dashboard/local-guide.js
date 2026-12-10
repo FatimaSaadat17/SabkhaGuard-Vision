@@ -18,6 +18,24 @@
       say: (f) => f.allocation
         ? [f.allocation.summaryLine, "The water readings, targets and demand are mock values, and the optimizer calculated these volumes."]
         : ["Open “Share water across 25 plots” in the 3D section, choose a plot, and I can explain whether its blend reaches the salt target."] },
+    { keys: ["rain", "storm", "drain", "pooling", "pool ", "waterlog", "standing water", "hold irrigation", "overflow", "humid", "dry spell", "weather", "stored rain", "standby", "stand by", "droplet"],
+      say: (f) => {
+        const w = f.allocation?.weather;
+        if (!w) return ["Open “Share water across 25 plots” in the 3D section and use the weather switch. It shows a dry spell, a warm humid day and a day after heavy rain for the same plot.", "The weather is an illustrative example, not a measurement."];
+        const s = w.sourcesLitresPerDay;
+        const lines = [f.allocation.weatherSummary];
+        if (w.weather === "rain") {
+          lines.push(`Rain on the roof gives ${n(w.rain.potentialL)} L before storage. The tank has room for ${n(w.rain.storedL)} L, so ${n(w.rain.overflowL)} L overflows. Stored rain is used first, Ma Hawa tops up, and the well covers the rest: ${n(s.storedRain)} + ${n(s.maHawa)} + ${n(s.well)} L/day.`);
+          lines.push("Standing water in the low area is a drainage question, not a water supply. Inspect where water stands, check soil moisture before the next irrigation, check stored rainwater quality, and recheck soil salinity afterwards.");
+          lines.push(w.waterloggedAreaIrrigationHeld ? `Irrigation is held on the waterlogged area, which leaves ${n(f.allocation.weather.irrigationHeldL)} L/day unapplied. That is separate from the ${n(w.wellWaterDisplacedL)} L/day of well water the stored rain and Ma Hawa displace.` : "Holding irrigation on the waterlogged area is off in this example. Switch it on to see how much irrigation is held.");
+        } else if (w.weather === "humid") {
+          lines.push("Small droplets entering the machine are moisture from the air. The output you chose per machine is an assumption you set, not a forecast.");
+        } else {
+          lines.push(`Sources for this plot: Ma Hawa ${n(s.maHawa)}, stored rain ${n(s.storedRain)}, well ${n(s.well)} L/day.`);
+        }
+        lines.push("Weather values and water inputs are examples. Real rainfall, tank levels and soil readings need to be measured.");
+        return lines;
+      } },
     { keys: ["why salt", "salt build", "salty soil", "sabkha", "problem", "evaporat", "roots", "what is the point", "why does"],
       say: () => ["Well water carries some salt. In desert heat the water evaporates and the salt stays in the soil.", "Roots then find it harder to take up water, so crops grow less."] },
     { keys: ["ndvi", "green"],
