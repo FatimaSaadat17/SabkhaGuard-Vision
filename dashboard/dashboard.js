@@ -17,9 +17,9 @@ const labelMeta = {
   1: ["Low", "#5dd18d"],
   2: ["Moderate", "#ffd46b"],
   3: ["High", "#f15a45"],
-  4: ["No mapped label", "#cad4cd"],
-  5: ["Overlapping labels", "#ac74e6"],
-  6: ["No usable imagery", "#5eadfb"],
+  4: ["Not in the old survey", "#cad4cd"],
+  5: ["Survey labels overlap", "#ac74e6"],
+  6: ["No clear image", "#5eadfb"],
 };
 
 const shortlistedPlots = [
@@ -51,12 +51,12 @@ function setProjectFacts() {
     $("evidence-f1").textContent = `${format(evidence.holdoutMacroF1Pct)}%`;
     $("evidence-recall").textContent = `${format(evidence.highClassRecallPct)}%`;
     $("evidence-observations").textContent = formatInteger(evidence.trainingObservations);
-    $("later-allocation").textContent = `Current input · ${formatInteger(evidence.shortlistedPlots)} plots / ${format(evidence.shortlistedOverlapAreaHa)} ha overlap`;
-    $("later-forecast").textContent = `Current input · ${formatInteger(data.training?.seasons ?? 10)} annual composites / ${formatInteger(evidence.sentinelScenes)} scenes`;
-    $("later-ai").textContent = `Current input · ${formatInteger(evidence.trainingObservations)} observations / ${formatInteger(evidence.shortlistedPlots)} plot rows`;
+    $("later-allocation").textContent = `Current input: ${formatInteger(evidence.shortlistedPlots)} plots, ${format(evidence.shortlistedOverlapAreaHa)} ha overlap`;
+    $("later-forecast").textContent = `Current input: ${formatInteger(data.training?.seasons ?? 10)} annual composites, ${formatInteger(evidence.sentinelScenes)} scenes`;
+    $("later-ai").textContent = `Current input: ${formatInteger(evidence.trainingObservations)} observations, ${formatInteger(evidence.shortlistedPlots)} plot rows`;
   }
   if (data.mock) {
-    $("later-delivery").textContent = `Mock scenario · ${formatInteger(data.mock.freshwater_l_per_day_total)} L/day freshwater`;
+    $("later-delivery").textContent = `Example scenario: ${formatInteger(data.mock.freshwater_l_per_day_total)} L/day fresh water`;
   }
 }
 
@@ -103,7 +103,7 @@ function setLayer(layer) {
   const periodByLayer = {
     coverage: `Older soil map over ${data?.start?.slice(0, 4) ?? "2026"} imagery`,
     unet: `Model learned from ${period}`,
-    ndvi: `Plant greenness · January–March ${data?.ndvi_year ?? "2026"}`,
+    ndvi: `Plant greenness, January to March ${data?.ndvi_year ?? "2026"}`,
   };
   $("map-period").textContent = periodByLayer[layer];
   $("legend-title").textContent = layerNames[layer];
@@ -123,7 +123,7 @@ function setupMap() {
     maps.explorer($("map3d"));
   } catch (error) {
     console.warn("3D map unavailable:", error);
-    $("map3d").textContent = "The 3D map needs WebGL.";
+    $("map3d").textContent = "The map needs WebGL, which this browser has turned off. Try another browser or turn on hardware acceleration.";
     return;
   }
   try { maps.hero($("hero-map")); } catch (error) { console.warn("Hero map unavailable:", error); }
@@ -132,13 +132,13 @@ function setupMap() {
     $("plot-card").hidden = !plot;
     if (!plot) return;
     $("card-rank").textContent = plot.rank;
-    $("card-name").textContent = `${plot.number} · ${plot.id}`;
-    $("card-place").textContent = `${plot.community} · ${plot.district}`;
+    $("card-name").textContent = `Farm ${plot.number}`;
+    $("card-place").textContent = `${plot.community}, ${plot.district}. Plot ${plot.id}`;
     $("card-overlap").textContent = `${format(plot.overlap)}%`;
     $("card-band").textContent = plot.band;
   });
   maps.on("tour", (running) => {
-    $("tour").textContent = running ? "■ Stop flight" : "▶ Fly the top 5";
+    $("tour").textContent = running ? "Stop the flight" : "Fly over the top 5";
     $("tour").setAttribute("aria-pressed", String(running));
   });
   $("tour").addEventListener("click", () => maps.toggleTour());
@@ -159,18 +159,24 @@ function renderFarms() {
     button.dataset.plotId = plot.id;
     button.innerHTML = `
       <span class="farm-rank">${String(plot.rank).padStart(2, "0")}</span>
-      <span class="farm-main"><strong>${plot.number} · ${plot.id}</strong><small>${plot.community} · ${plot.district}</small></span>
-      <span class="farm-risk"><strong>${format(plot.overlap)}% flagged</strong><small>Share of mapped plot</small></span>`;
+      <span class="farm-main"><strong>Farm ${plot.number}</strong><small>${plot.community}, ${plot.district}</small></span>
+      <span class="farm-risk"><strong>${format(plot.overlap)}% flagged</strong><small>of the farm</small></span>`;
+    button.setAttribute("aria-label", `Rank ${plot.rank}: farm ${plot.number} in ${plot.community}, ${format(plot.overlap)}% of the farm flagged. Show details.`);
     list.append(button);
   });
   const more = document.createElement("button");
   more.type = "button";
   more.className = "list-more";
   more.innerHTML = showAllFarms
-    ? `<span>Showing all ${farmRecords.length} shortlisted plots</span><strong>Show top five</strong>`
-    : `<span>Showing the five highest-ranked plots</span><strong>Show all ${farmRecords.length}</strong>`;
+    ? `<span>Showing all ${farmRecords.length} farms</span><strong>Show only the top 5</strong>`
+    : `<span>Showing the top 5 of ${farmRecords.length} farms</span><strong>Show all ${farmRecords.length} farms</strong>`;
   more.addEventListener("click", () => { showAllFarms = !showAllFarms; renderFarms(); });
   list.append(more);
+}
+
+// Place names arrive in capitals in the CSV export. Show them in title case.
+function titleCase(text) {
+  return String(text).toLowerCase().replace(/(^|[\s-])([a-z])/g, (_match, gap, letter) => gap + letter.toUpperCase());
 }
 
 function parseCsv(text) {
@@ -211,7 +217,7 @@ async function loadAllFarms() {
       const mock = mockById.get(row.plot_id) ?? {};
       return {
         rank: Number(row.rank), id: row.plot_id, number: row.plot_number,
-        community: row.community.replaceAll("`", "'"), district: row.district.replaceAll("`", "'"),
+        community: titleCase(row.community.replaceAll("`", "'")), district: titleCase(row.district.replaceAll("`", "'")),
         overlap: Number(row.overlap_pct_of_modeled_plot), band: `${row.overlap_groundwater_bands_mg_l} mg/L`,
         lon: Number(row.longitude), lat: Number(row.latitude), pixels: Number(row.overlap_pixels),
         ecw: Number(mock.well_ecw_ds_m), ece: Number(mock.soil_ece_ds_m),
@@ -232,8 +238,8 @@ function setupPlotDialog() {
     const plot = farmRecords.find((item) => item.id === card.dataset.plotId);
     if (!plot) return;
     $("dialog-map").dataset.plotId = plot.id;
-    $("plot-dialog-title").textContent = `${plot.number} · ${plot.id}`;
-    $("plot-dialog-location").textContent = `${plot.community} · ${plot.district}`;
+    $("plot-dialog-title").textContent = `Farm ${plot.number}`;
+    $("plot-dialog-location").textContent = `${plot.community}, ${plot.district}. Plot ${plot.id}`;
     $("dialog-overlap").textContent = `${format(plot.overlap)}%`;
     $("dialog-band").textContent = plot.band;
     $("dialog-ecw").textContent = `${format(plot.ecw)} dS/m`;

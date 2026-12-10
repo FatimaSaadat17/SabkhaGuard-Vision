@@ -48,7 +48,7 @@
       context: "Explain how SabkhaGuard could support farmers and Al Dhafra youth while clearly separating proposed community pathways from measured results."
     },
     technical: {
-      label: "Technical",
+      label: "How accurate is it?",
       title: "How much can we learn from an older map?",
       fallback: [
         "The model matched 81 of 82 squares on an older soil map. It spotted two of the three high-risk squares.",
@@ -181,7 +181,7 @@
         const breakdown = document.createElement("small");
         breakdown.textContent = segments
           .map((segment) => `${segment.label} ${format(segment.value)}`)
-          .join(" · ");
+          .join(", ");
         row.append(breakdown);
       }
       list.append(row);
@@ -218,8 +218,8 @@
     renderBars(byId("finance-value-chart"), years.map((year) => ({
       label: year.label,
       segments: [
-        { value: year.hardware, color: "hardware", label: "Unit sales" },
-        { value: year.service, color: "service", label: "Service" }
+        { value: year.hardware, color: "hardware", label: "Machine sales" },
+        { value: year.service, color: "service", label: "Upkeep" }
       ]
     })), Math.max(...annualRevenue), compactAed);
   }
@@ -271,7 +271,7 @@
     } catch (_error) {
       apiOnline = false;
     }
-    setConnection(apiOnline ? "online" : "offline", apiOnline ? "Qwen ready" : "Qwen offline");
+    setConnection(apiOnline ? "online" : "offline", apiOnline ? "Live AI answers on" : "Built-in answers");
   }
 
   async function askAgent(question, topic) {
@@ -287,7 +287,7 @@
       }
     };
     if (!agent?.configured) {
-      showBuiltInAnswer("Live chat is unavailable on this site. Try a suggested question below.");
+      showBuiltInAnswer("Live AI answers aren't available on this site, so here is the built-in answer. Try a suggested question.");
       return;
     }
     const revision = guideRevision;
@@ -299,33 +299,33 @@
       return;
     }
     if (!apiOnline) {
-      showBuiltInAnswer("Qwen is offline. Try a suggested question below or send yours again in a moment.");
+      showBuiltInAnswer("Live AI answers are off right now, so here is the built-in answer. Try a suggested question or ask again in a moment.");
       submitButton.disabled = false;
       return;
     }
 
     answer.classList.add("loading");
-    renderAnswer(["Qwen is looking up the saved water plan. The first answer can take a while."], "Checking the plan");
+    renderAnswer(["The AI is looking up the example water plan. The first answer can take up to a minute."], "Thinking");
     try {
       const reply = await agent.ask(`Reply in plain English for a first-time visitor, in up to three short bullets. Explain any essential units. ${context}\n\nVisitor question: ${cleanQuestion}`);
-      setConnection("online", "Qwen connected");
+      setConnection("online", "Live AI answers on");
       if (revision === guideRevision) {
-        renderAnswer(reply, "Qwen · saved allocation plan");
+        renderAnswer(reply, "Live AI answer");
         if (questionInput.value.trim() === cleanQuestion) questionInput.value = "";
       }
     } catch (error) {
       if (error.status === 429) {
         if (revision === guideRevision) {
-          renderAnswer(["The demo is busy. Give it a few seconds, then ask again."], "Qwen is busy");
+          renderAnswer(["The AI is busy with another question. Wait a few seconds, then ask again."], "Busy");
         }
         return;
       }
       apiOnline = false;
-      setConnection("offline", "Qwen did not answer");
+      setConnection("offline", "Live AI didn't answer");
       if (revision === guideRevision) {
         showBuiltInAnswer(error.name === "AbortError"
-          ? "The local model took too long to answer. You can ask again."
-          : "The local service could not complete your question. You can ask again.");
+          ? "The AI took too long to answer. You can ask again."
+          : "The AI couldn't answer that question. You can ask again.");
       }
     } finally {
       answer.classList.remove("loading");
@@ -380,5 +380,5 @@
   followHash();
   submitButton.disabled = false;
   if (agent?.configured) checkAgent();
-  else setConnection("offline", "Live chat unavailable");
+  else setConnection("offline", "Built-in answers");
 })();
