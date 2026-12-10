@@ -1,7 +1,7 @@
 // Words and numbers for the four-step allocation walkthrough. Every figure comes from
 // calculateWaterPlan() in water-allocation.mjs, so the panel, the 3D labels, the table and the
 // guide all read the same plan. Nothing here calculates water volumes.
-import { SUPPLY_BASES } from "./water-allocation.mjs";
+import { outputPerMachine } from "./water-allocation.mjs";
 
 export const STEP_SHORT = ["Generate", "Share", "Mix", "Check"];
 
@@ -28,7 +28,7 @@ function outcome(row) {
 export function allocationStory(plan, plotId) {
   const { scenario, summary, rows } = plan;
   const row = rows.find((item) => item.id === plotId) ?? rows[0];
-  const perMachine = SUPPLY_BASES[scenario.basis];
+  const perMachine = outputPerMachine(scenario);
   const result = outcome(row);
   const sharePct = summary.available > 0 ? (100 * row.given) / summary.available : 0;
   const freshPct = (100 * row.given) / row.demand;

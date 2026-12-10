@@ -22,7 +22,7 @@
   <script src="experience.js?v=20261210-groq" defer></script>
   <script src="site.js?v=20261210-redesign" defer></script>
   <script type="module" src="water3d.js?v=20261210-allocation"></script>
-  <script type="module" src="journey3d.js?v=20261210-allocation"></script>
+  <script type="module" src="journey-gate.js?v=20261211-weather"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -273,7 +273,10 @@
           <div id="water-scene" class="water-scene" role="img" aria-label="Animated 3D picture: a Ma Hawa machine and a well feed a mixing tank that waters date palms"></div>
         </div>
 
-        <div class="journey" id="journey" data-mode="farm">
+        <div class="journey" id="journey" data-mode="farm" data-weather="dry">
+          <div class="weather-drops" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
           <div class="journey-head">
             <h3>Follow the water</h3>
             <p class="farm-only">Step from the machine and the well to the palm roots, across six areas of one Liwa farm. The satellite readings are real. The water tests, pipes and settings are examples.</p>
@@ -282,9 +285,20 @@
               <button type="button" data-journey-mode="farm" aria-pressed="true">Follow one farm</button>
               <button type="button" data-journey-mode="alloc" aria-pressed="false" disabled>Share water across 25 plots</button>
             </div>
+            <div class="weather-switch alloc-only" id="wx-switch" role="group" aria-labelledby="wx-switch-label">
+              <span id="wx-switch-label">Explore weather scenarios</span>
+              <button type="button" data-weather-mode="dry" aria-pressed="true">Dry spell</button>
+              <button type="button" data-weather-mode="humid" aria-pressed="false">Warm, humid day</button>
+              <button type="button" data-weather-mode="rain" aria-pressed="false">After heavy rain</button>
+            </div>
+          </div>
+          <div class="weather-result alloc-only" id="wx-result-box">
+            <h4 id="wx-headline"></h4>
+            <p id="wx-intro"></p>
+            <p class="wx-result" id="wx-result" role="status" aria-live="polite"></p>
           </div>
           <div class="journey-body">
-            <div class="journey-scene" id="journey-scene" role="img" aria-label="Animated 3D walkthrough of water travelling through a farm's pipes to six areas"></div>
+            <div class="journey-scene" id="journey-scene" role="img" aria-label="Animated 3D walkthrough of water travelling through a farm's pipes to six areas"><p class="scene-fallback" id="journey-fallback" hidden>The 3D view needs WebGL, which is not available here. The step text, numbers and table beside it show the same results.</p></div>
             <div class="journey-panel">
               <small id="journey-step"></small>
               <h4 id="journey-title"></h4>
@@ -298,6 +312,41 @@
               </div>
             </div>
           </div>
+          <nav class="journey-stages" id="journey-stages" aria-label="Walkthrough steps"></nav>
+          <div class="weather-panel alloc-only" id="wx-panel">
+            <section class="alloc-col wx-controls" aria-labelledby="wx-controls-title">
+              <h4 id="wx-controls-title">Weather example for plot <span id="wx-plot">341792</span></h4>
+              <p class="alloc-status wx-day-line"><output id="wx-day-text" for="wx-day"></output></p>
+              <label for="wx-day" class="wx-dry-rain">Day
+                <input id="wx-day" type="range" min="1" max="7" step="1" value="3">
+              </label>
+              <div class="wx-rain-only wx-fields">
+                <label for="wx-rain">Rain (mm)<input id="wx-rain" type="number" min="0" max="200" step="1" value="10" inputmode="decimal"></label>
+                <label for="wx-roof">Roof (m²)<input id="wx-roof" type="number" min="0" max="5000" step="10" value="500" inputmode="decimal"></label>
+                <label for="wx-capture">Captured (%)<input id="wx-capture" type="number" min="0" max="100" step="1" value="80" inputmode="numeric"></label>
+                <label for="wx-tank">Free tank space (L)<input id="wx-tank" type="number" min="0" max="100000" step="100" value="2500" inputmode="decimal"></label>
+              </div>
+              <label class="wx-check wx-dry-rain" for="wx-use"><input id="wx-use" type="checkbox" checked> Use stored rain first</label>
+              <label for="wx-pool" class="wx-rain-only">Low waterlogged area in this plot <output id="wx-pool-value" for="wx-pool">20%</output>
+                <input id="wx-pool" type="range" min="0" max="90" step="5" value="20">
+              </label>
+              <label class="wx-check wx-rain-only" for="wx-hold"><input id="wx-hold" type="checkbox"> Hold irrigation on the waterlogged area</label>
+              <p id="wx-error" class="alloc-error" role="status" hidden></p>
+              <p class="alloc-note"><strong>Illustrative weather scenarios.</strong> Rain, roof, tank and low area are examples to explore, not measurements. <strong>Mock water inputs.</strong> <strong>Historical screening</strong> from the U-Net map.</p>
+            </section>
+            <section class="alloc-col" aria-labelledby="wx-check-title">
+              <h4 id="wx-check-title">What to check on the farm</h4>
+              <ol id="wx-checklist" class="wx-list"></ol>
+              <h4>Who this helps in Liwa and Al Dhafra</h4>
+              <p id="wx-who" class="wx-who"></p>
+            </section>
+            <section class="alloc-col" aria-labelledby="wx-pilot-title">
+              <h4 id="wx-pilot-title">Pilot scorecard</h4>
+              <dl id="wx-pilot" class="wx-pilot"></dl>
+              <ul id="wx-provenance" class="wx-chips"></ul>
+              <p class="alloc-note">Sources: <a href="https://mahawa.ae/docs/GEN_L/GEN_L.pdf" rel="noopener">Ma Hawa GEN-L</a> · <a href="https://www.fao.org/4/r4082e/r4082e07.htm" rel="noopener">FAO drainage</a> · <a href="https://www.fao.org/4/t0234e/t0234e03.htm" rel="noopener">FAO salinity</a></p>
+            </section>
+          </div>
           <div class="alloc-controls alloc-only">
             <section class="alloc-col" aria-labelledby="alloc-supply-title">
               <h4 id="alloc-supply-title">Ma Hawa supply</h4>
@@ -309,7 +358,11 @@
                   <select id="alloc-basis">
                     <option value="reference">3,300 L/day · rated at 26.6°C, 60% humidity</option>
                     <option value="maximum">6,000 L/day · published maximum</option>
+                    <option value="custom">My own example output</option>
                   </select>
+                </label>
+                <label for="alloc-custom" id="alloc-custom-wrap" hidden>Example output per machine (L/day)
+                  <input id="alloc-custom" type="number" min="0" max="6000" step="1" value="3300" inputmode="numeric">
                 </label>
                 <label for="alloc-net">
                   <span>Share usable for farms <output id="alloc-net-value" for="alloc-net">100%</output></span>
@@ -336,7 +389,6 @@
               <ul id="alloc-recs" class="alloc-recs"></ul>
             </section>
           </div>
-          <nav class="journey-stages" id="journey-stages" aria-label="Walkthrough steps"></nav>
           <details class="journey-table alloc-only" id="alloc-table">
             <summary>See all 25 plots and their allocation</summary>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Scroll the plot allocation table">

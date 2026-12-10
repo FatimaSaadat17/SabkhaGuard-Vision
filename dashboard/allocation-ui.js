@@ -2,6 +2,8 @@
 // All volumes come from calculateWaterPlan() in water-allocation.mjs. This file only wires the page.
 import { calculateWaterPlan, DEFAULT_SCENARIO, MAX_UNITS, planNotes } from "./water-allocation.mjs";
 import { plotFacts } from "./allocation-story.mjs";
+import { DEFAULT_DAY, DEFAULT_WEATHER, weatherFacts, weatherPlan } from "./weather-model.mjs";
+import { weatherStory } from "./weather-story.mjs";
 
 const byId = (id) => document.getElementById(id);
 const n0 = (value) => Math.round(value).toLocaleString("en-US");
@@ -24,6 +26,13 @@ export async function createAllocationUI({ onChange }) {
   const rows = byId("alloc-rows");
   const download = byId("alloc-download");
   const ask = byId("alloc-ask");
+  const journey = byId("journey");
+  const custom = byId("alloc-custom");
+  const wx = {
+    modes: [...document.querySelectorAll("[data-weather-mode]")],
+    day: byId("wx-day"), rain: byId("wx-rain"), roof: byId("wx-roof"), capture: byId("wx-capture"), tank: byId("wx-tank"),
+    use: byId("wx-use"), pool: byId("wx-pool"), hold: byId("wx-hold"), error: byId("wx-error"),
+  };
 
   units.max = MAX_UNITS;
   units.value = DEFAULT_SCENARIO.units;
@@ -32,17 +41,53 @@ export async function createAllocationUI({ onChange }) {
 
   let data;
   let plan;
+  let weather = { ...DEFAULT_WEATHER };
+  let result; // weatherPlan(): the optimizer plan plus the rain tank for the selected plot
+  let story;
   let plotId = DEFAULT_PLOT;
   let active = false;
   let pending = null;
 
-  const state = () => ({ plan, plotId, scenario: plan?.scenario });
+  const state = () => ({ plan, plotId, scenario: plan?.scenario, weather: result?.weather, result, story });
+
+  // Humid days have no rain event, so the stored-rain ledger is switched off for that scenario.
+  const effectiveWeather = () => (weather.mode === "humid" ? { ...weather, useRain: false } : weather);
 
   function publish() {
-    // The slide-out guide reads this so its answers describe the same plot and scenario as the model.
+    // The slide-out guide reads this so its answers describe the same plot, scenario and weather as the model.
     window.sabkhaAllocationState = active && plan
-      ? { scenario: plan.scenario, plotId, facts: plotFacts(plan, plotId) }
+      ? { scenario: plan.scenario, plotId, weather: result.weather,
+          facts: { ...plotFacts(plan, plotId), weather: weatherFacts(result), weatherSummary: story.summaryText } }
       : null;
+  }
+
+  function setText(id, text) { byId(id).textContent = text; }
+
+  // Words around the 3D scene. They come from weatherStory(), so the panel, the labels and the table agree.
+  function renderWeather() {
+    journey.dataset.weather = weather.mode;
+    wx.modes.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.weatherMode === weather.mode)));
+    setText("wx-headline", story.headline);
+    setText("wx-intro", story.intro);
+    setText("wx-result", story.result);
+    setText("wx-plot", plotId);
+    setText("wx-day-text", story.dayText);
+    setText("wx-pool-value", `${weather.poolPct}%`);
+    byId("wx-checklist").replaceChildren(...items(story.checklist));
+    setText("wx-who", story.who);
+    byId("wx-pilot").replaceChildren(...story.pilot.map(([name, how]) => {
+      const wrap = document.createElement("div");
+      wrap.append(Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: how }));
+      return wrap;
+    }));
+    byId("wx-provenance").replaceChildren(...story.provenance.map(({ label, detail }) => Object.assign(document.createElement("li"), { textContent: label, title: detail })));
+    byId("journey").setAttribute("data-wx-summary", story.summaryText);
+  }
+
+  function recompute() {
+    result = weatherPlan(data, plan.scenario, effectiveWeather(), plotId);
+    plan = result.plan;
+    story = weatherStory(result);
   }
 
   function showRecs(list, message, steps = []) {
@@ -74,6 +119,9 @@ export async function createAllocationUI({ onChange }) {
   }
 
   function changed() {
+    recompute();
+    renderTable();
+    renderWeather();
     plots.value = plotId;
     rows.querySelectorAll("tr").forEach((tr) => tr.setAttribute("aria-selected", String(tr.dataset.plot === plotId)));
     publish();
@@ -89,21 +137,47 @@ export async function createAllocationUI({ onChange }) {
   function readScenario() {
     const valid = form.checkValidity();
     error.hidden = valid;
-    error.textContent = valid ? "" : `Enter a whole number of machines from 0 to ${MAX_UNITS}.`;
+    error.textContent = valid ? "" : `Enter a whole number of machines from 0 to ${MAX_UNITS}${basis.value === "custom" ? " and an output from 0 to 6,000 L/day" : ""}.`;
     run.disabled = !valid;
     download.disabled = !valid;
-    return valid ? { units: units.valueAsNumber, basis: basis.value, netPercent: net.valueAsNumber } : null;
+    return valid ? { units: units.valueAsNumber, basis: basis.value, netPercent: net.valueAsNumber, ...(basis.value === "custom" ? { outputPerUnit: custom.valueAsNumber } : {}) } : null;
   }
 
   function update() {
     byId("alloc-net-value").textContent = `${net.value}%`;
+    byId("alloc-custom-wrap").hidden = basis.value !== "custom";
     pending?.abort();
     pending = null;
     const scenario = readScenario();
     if (!scenario || !data) return;
     plan = calculateWaterPlan(data, scenario);
-    renderTable();
     showRecs(planNotes(plan), "Calculated in your browser. Run the pipeline agent to have Qwen review this scenario.");
+    changed();
+  }
+
+  // Weather controls: validate in the browser with the same limits the server enforces.
+  function readWeather() {
+    const next = {
+      ...weather, day: wx.day.valueAsNumber, rainMm: wx.rain.valueAsNumber, roofM2: wx.roof.valueAsNumber, capturePct: wx.capture.valueAsNumber,
+      tankFreeL: wx.tank.valueAsNumber, useRain: wx.use.checked, poolPct: wx.pool.valueAsNumber, hold: wx.hold.checked,
+    };
+    const valid = [wx.rain, wx.roof, wx.capture, wx.tank].every((input) => input.checkValidity() && input.value !== "");
+    wx.error.hidden = valid;
+    wx.error.textContent = valid ? "" : "Rain 0–200 mm, roof 0–5,000 m², capture 0–100% (whole number), free tank space 0–100,000 L.";
+    if (!valid) return;
+    weather = next;
+    pending?.abort();
+    pending = null;
+    changed();
+  }
+
+  function setWeatherMode(mode) {
+    if (!["dry", "humid", "rain"].includes(mode) || mode === weather.mode) return;
+    weather = { ...weather, mode, day: DEFAULT_DAY[mode], hold: mode === "rain" ? weather.hold : false };
+    wx.day.value = weather.day;
+    wx.hold.checked = weather.hold;
+    pending?.abort();
+    pending = null;
     changed();
   }
 
@@ -117,15 +191,12 @@ export async function createAllocationUI({ onChange }) {
     try {
       const response = await fetch("/api/allocation-plan", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(plan.scenario), signal: request.signal,
+        body: JSON.stringify({ ...plan.scenario, weather: effectiveWeather(), plotId }), signal: request.signal,
       });
       if (!response.ok) throw new Error("Pipeline API unavailable.");
       const result = await response.json();
       if (pending !== request) return;
-      // The server runs the same optimizer; take its plan so the model and table show what the agent saw.
-      plan = result.plan;
-      renderTable();
-      changed();
+      // The server runs the same optimizer and weather model. The page keeps its own copy of the plan.
       const steps = ["Loaded the saved U-Net screening results and mock farm inputs.", "Calculated Ma Hawa supply for this scenario.", "Optimized allocations across the shortlisted plots."];
       if (result.agent === "qwen") steps.push("Qwen reviewed the calculated plan and wrote the checks below.");
       const messages = {
@@ -165,6 +236,8 @@ export async function createAllocationUI({ onChange }) {
 
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("input", update);
+  wx.modes.forEach((button) => button.addEventListener("click", () => setWeatherMode(button.dataset.weatherMode)));
+  [wx.day, wx.rain, wx.roof, wx.capture, wx.tank, wx.use, wx.pool, wx.hold].forEach((input) => input.addEventListener("input", readWeather));
   plots.addEventListener("change", () => select(plots.value));
   run.addEventListener("click", review);
   download.addEventListener("click", saveCsv);
@@ -176,7 +249,9 @@ export async function createAllocationUI({ onChange }) {
   plan = calculateWaterPlan(data, DEFAULT_SCENARIO);
   if (!plan.rows.some((row) => row.id === plotId)) plotId = plan.rows[0].id;
   fillPicker();
+  recompute();
   renderTable();
+  renderWeather();
   showRecs(planNotes(plan), "Calculated in your browser. Run the pipeline agent to have Qwen review this scenario.");
 
   return {

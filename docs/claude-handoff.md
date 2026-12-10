@@ -33,3 +33,12 @@ Open `http://127.0.0.1:8000/dashboard/`. The allocation demo is inside the 3D **
 - Ask “Hi” on the homepage. On Vercel with the key configured, the reply is marked **Live AI answer**. In the static preview, the built-in answer stays visible.
 - Open `#allocation`, keep plot `341792` selected, then set machines to zero and to a positive value. Confirm the 3D labels, selected plot summary and table show the same allocated water. Ask the chatbot whether the blend reaches its target.
 - Click **Run pipeline agent** on Vercel and look for **Qwen review complete**. Download the CSV and confirm it has all 25 plots.
+
+## Weather scenarios (branch `weather-responsive-farm`)
+
+- The switch **Explore weather scenarios** sits inside the 3D "Follow the water" section (share-across-25-plots view): Dry spell, Warm humid day, After heavy rain, all for the selected plot (default 341792).
+- `dashboard/weather-model.mjs` is a layer on top of the optimizer. It keeps a daily rain-tank ledger (storm counted once on day 1, irrigation resumes day 2) and passes stored rain to `calculateWaterPlan(..., {prefilled})`, so the optimizer still produces every litre. Rain maths: 1 mm on 1 m2 = 1 L.
+- `dashboard/weather-story.mjs` builds all text, labels, checklist, benefits and scorecard from one result, so the panel, 3D labels and table agree.
+- `journey3d.js` adds the shed roof, rain tank, separate pooling area, per-mode palette, rain and intake droplets. `journey-gate.js` loads it, or `journey-text.js` when WebGL is missing.
+- `/api/guide` and `/api/allocation-plan` accept `weather` and recompute the numbers server-side. Built-in fallbacks work without `GROQ_API_KEY`.
+- Rain, roof, tank, low-area share and humid output are illustrative. Field data still needed: rainfall, tank meter readings, real Ma Hawa output in Liwa, well salinity, drainage and soil EC before and after storms.

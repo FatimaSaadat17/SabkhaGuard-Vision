@@ -60,7 +60,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a2a22);
 scene.fog = new THREE.Fog(0x0a2a22, 48, 95);
 const camera = new THREE.PerspectiveCamera(40, 1.5, 0.1, 160);
-scene.add(new THREE.HemisphereLight(0xdcefff, 0x6b4a2e, 1.5));
+const hemi = new THREE.HemisphereLight(0xdcefff, 0x6b4a2e, 1.5);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffd7a0, 2.6);
 sun.position.set(-10, 22, 14);
 sun.castShadow = true;
@@ -83,7 +84,8 @@ const add = (geometry, material, x = 0, y = 0, z = 0, parent = scene) => {
 const box = (w, h, d, m, x, y, z, parent) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z, parent);
 const cyl = (rt, rb, h, m, x, y, z, parent, sides = 28) => add(new THREE.CylinderGeometry(rt, rb, h, sides), m, x, y, z, parent);
 
-box(50, 1, 30, mat(0xc99460, { roughness: 1 }), 1, -0.52, 0);
+const groundMaterial = mat(0xc99460, { roughness: 1 });
+box(50, 1, 30, groundMaterial, 1, -0.52, 0);
 
 // Air-to-water unit, fresh buffer tank, well, proportioning manifold, blend tank, pump, filter.
 box(3.4, 2.6, 2.4, mat(0xeef2ee, { metalness: 0.2, roughness: 0.35 }), -20, 1.35, -7);
@@ -96,11 +98,12 @@ const fans = [-0.8, 0.8].map((dx) => {
   add(new THREE.TorusGeometry(0.66, 0.07, 10, 40).rotateX(Math.PI / 2), steel, -20 + dx, 2.72, -7);
   return fan;
 });
-function tank(x, z, radius, color) {
+function tank(x, z, radius, color, parent = scene) {
   const liquid = mat(color, { transparent: true, opacity: 0.85, roughness: 0.1 });
-  cyl(radius * 0.92, radius * 0.92, 1.9, liquid, x, 1.05, z);
-  add(new THREE.CylinderGeometry(radius, radius, 2.7, 48, 1, true), mat(0xffffff, { transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }), x, 1.4, z).castShadow = false;
-  [0.08, 1.4, 2.75].forEach((y) => add(new THREE.TorusGeometry(radius, 0.06, 10, 56).rotateX(Math.PI / 2), y > 2 ? mat(0xd8ff6d) : steel, x, y, z));
+  const body = cyl(radius * 0.92, radius * 0.92, 1.9, liquid, x, 1.05, z, parent);
+  add(new THREE.CylinderGeometry(radius, radius, 2.7, 48, 1, true), mat(0xffffff, { transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }), x, 1.4, z, parent).castShadow = false;
+  [0.08, 1.4, 2.75].forEach((y) => add(new THREE.TorusGeometry(radius, 0.06, 10, 56).rotateX(Math.PI / 2), y > 2 ? mat(0xd8ff6d) : steel, x, y, z, parent));
+  liquid.body = body;
   return liquid;
 }
 tank(-15.5, -7, 1.35, 0x4fdcff);
@@ -225,16 +228,16 @@ function pathThrough(points) {
   for (let i = 1; i < points.length; i += 1) path.add(new THREE.LineCurve3(points[i - 1], points[i]));
   return path;
 }
-function tube(points, radius = 0.17) {
+function tube(points, radius = 0.17, parent = scene) {
   const path = pathThrough(points);
   for (let i = 1; i < points.length; i += 1) {
     const from = points[i - 1];
     const to = points[i];
-    const part = add(new THREE.CylinderGeometry(radius, radius, from.distanceTo(to), 14, 1, true), pipeMaterial);
+    const part = add(new THREE.CylinderGeometry(radius, radius, from.distanceTo(to), 14, 1, true), pipeMaterial, 0, 0, 0, parent);
     part.position.copy(from).add(to).multiplyScalar(0.5);
     part.quaternion.setFromUnitVectors(v(0, 1, 0), to.clone().sub(from).normalize());
     part.castShadow = false;
-    add(new THREE.SphereGeometry(radius * 1.12, 14, 10), steel, to.x, to.y, to.z);
+    add(new THREE.SphereGeometry(radius * 1.12, 14, 10), steel, to.x, to.y, to.z, parent);
   }
   return path;
 }
@@ -293,7 +296,12 @@ const allocTags = {
   supply: sprite(-15.5, 4.5, -7), fresh: sprite(-11, 3.7, -5.2, 3), plot: sprite(0, 4, 0, 3.8), field: sprite(10.5, 3.6, -10.6, 4.2),
 };
 Object.values(allocTags).forEach((tag) => { tag.object.visible = false; });
-const allTags = [...Object.values(staticTags), ...Object.values(allocTags)];
+const wxTags = {
+  roof: sprite(-8, 4.3, 7.5, 3.6), rainTank: sprite(-3.6, 4.2, 7.5, 3.2), pool: sprite(0, 3, 0, 3.8), overflow: sprite(-1.4, 2, 7.5, 2.8),
+  intake: sprite(-18.4, 0.6, -1.6, 3.2), rainIn: sprite(-9.5, 2.6, 4.2, 3),
+};
+Object.values(wxTags).forEach((tag) => { tag.object.visible = false; });
+const allTags = [...Object.values(staticTags), ...Object.values(allocTags), ...Object.values(wxTags)];
 allTags.forEach((tag) => { tag.object.userData.w = tag.object.scale.x; });
 const sizeTags = (k) => allTags.forEach(({ object }) => object.scale.set(object.userData.w * k, object.userData.w * k * 0.3125, 1));
 const arrowGeometry = new THREE.ConeGeometry(0.24, 0.66, 10);
@@ -310,9 +318,83 @@ const arrowsPick = arrowSet(12, 0xd8ff6d);
 const arrowsFresh = arrowSet(16, 0x4fdcff);
 const arrowsWell = arrowSet(16, 0xe0ac3a);
 const arrowsMix = arrowSet(22, 0xffffff);
+const arrowsRoof = arrowSet(12, 0x4aa8ff);
+const arrowsRain = arrowSet(18, 0x4aa8ff);
 const genPath = pathThrough([v(-18.7, 2.3, -7), v(-16.9, 2.3, -7)]);
 const upAxis = v(0, 1, 0);
 const heading = v(0, 0, 0);
+
+// ---------- weather scene: shed roof, gutter, rain tank, a separate pooling area, droplets ----------
+const wxGroup = new THREE.Group();
+wxGroup.visible = false;
+scene.add(wxGroup);
+const rainBlue = mat(0x5aa8ff, { transparent: true, opacity: 0.85, roughness: 0.1 });
+const roofGroup = new THREE.Group();
+wxGroup.add(roofGroup);
+for (const [x, z] of [[-10.8, 6.3], [-10.8, 8.7], [-5.2, 6.3], [-5.2, 8.7]]) cyl(0.09, 0.09, x < -8 ? 2.8 : 1.9, steel, x, x < -8 ? 1.4 : 0.95, z, roofGroup, 8);
+const roofSlope = Math.atan2(2.6 - 1.9, 5.6);
+const roofPanel = box(5.9, 0.12, 3.1, mat(0xc7d3cf, { metalness: 0.5, roughness: 0.35 }), -8, 2.3, 7.5, roofGroup);
+roofPanel.rotation.z = -roofSlope;
+box(0.2, 0.2, 3.2, steel, -5.0, 1.88, 7.5, roofGroup);
+const rainTankLiquid = tank(-3.6, 7.5, 1.1, 0x5aa8ff, wxGroup);
+const rainPaths = {
+  roof: pathThrough([v(-10.2, 2.55, 7.5), v(-5.2, 1.98, 7.5), v(-4.4, 1.9, 7.5), v(-3.6, 1.9, 7.5)]),
+  out: tube([v(-3.6, 0.6, 6.4), v(-3.6, 0.6, 4.2), v(-9.5, 0.6, 4.2), v(-9.5, 0.6, -1)], 0.15, wxGroup),
+};
+const dropGeometry = new THREE.SphereGeometry(0.1, 8, 6).scale(1, 1.6, 1);
+const rainSeeds = Array.from({ length: 260 }, (_, i) => [((i * 0.618) % 1), ((i * 0.377) % 1), ((i * 0.791) % 1)]);
+const rainDrops = new THREE.InstancedMesh(dropGeometry, new THREE.MeshBasicMaterial({ color: 0x9ad2ff, transparent: true, opacity: 0.55, toneMapped: false }), rainSeeds.length);
+rainDrops.frustumCulled = false;
+rainDrops.visible = false;
+scene.add(rainDrops);
+const intakeSeeds = Array.from({ length: 28 }, (_, i) => [((i * 0.618) % 1), ((i * 0.377) % 1) - 0.5, ((i * 0.791) % 1) - 0.5]);
+const intakeDrops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: 0xe6fbff, toneMapped: false }), intakeSeeds.length);
+intakeDrops.frustumCulled = false;
+intakeDrops.visible = false;
+scene.add(intakeDrops);
+const overflowDrops = new THREE.InstancedMesh(dropGeometry, new THREE.MeshBasicMaterial({ color: 0x9ad2ff, toneMapped: false }), 10);
+overflowDrops.frustumCulled = false;
+overflowDrops.visible = false;
+scene.add(overflowDrops);
+// The pooled area is separate from the tank: field runoff never goes in the clean-water route.
+const pool = new THREE.Group();
+const poolDisc = add(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3a8be0, transparent: true, opacity: 0.8, roughness: 0.05, metalness: 0.2 }), 0, 0.17, 0, pool);
+poolDisc.castShadow = false;
+const ripples = [0, 1].map(() => {
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xbfe2ff, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false }));
+  ring.position.y = 0.19;
+  pool.add(ring);
+  return ring;
+});
+const holdMark = new THREE.Group();
+for (const turn of [Math.PI / 4, -Math.PI / 4]) box(0.14, 1.1, 0.14, new THREE.MeshBasicMaterial({ color: 0xff6a4d, toneMapped: false }), 0, 0.9, 0, holdMark).rotation.z = turn;
+pool.add(holdMark);
+pool.visible = false;
+wxGroup.add(pool);
+
+// Each scenario recolours the sky, ground and light so the mode is clear before reading a word.
+const THEMES = {
+  farm: { sky: 0x0a2a22, ground: 0xc99460, sun: 0xffd7a0, sunI: 2.6, hemi: 0xdcefff, hemiI: 1.5, vapour: [0.8, 0.14, 0xbdf3ff] },
+  dry: { sky: 0x2b2113, ground: 0xd29a55, sun: 0xffb866, sunI: 3.2, hemi: 0xffe2b8, hemiI: 1.3, vapour: [0.3, 0.12, 0xf3d9ae] },
+  humid: { sky: 0x0d3b40, ground: 0xb4a07c, sun: 0xfff0cf, sunI: 2.1, hemi: 0xdff8ff, hemiI: 1.8, vapour: [0.95, 0.2, 0xe6fbff] },
+  rain: { sky: 0x14355a, ground: 0x7d6f5c, sun: 0xb9d6ff, sunI: 1.3, hemi: 0xbcd8f5, hemiI: 1.5, vapour: [0.5, 0.14, 0xcfe8ff] },
+};
+let themeName = "";
+function applyTheme(name) {
+  if (name === themeName) return;
+  themeName = name;
+  const t = THEMES[name];
+  scene.background.set(t.sky);
+  scene.fog.color.set(t.sky);
+  groundMaterial.color.set(t.ground);
+  sun.color.set(t.sun);
+  sun.intensity = t.sunI;
+  hemi.color.set(t.hemi);
+  hemi.intensity = t.hemiI;
+  vapour.material.opacity = t.vapour[0];
+  vapour.material.size = t.vapour[1];
+  vapour.material.color.set(t.vapour[2]);
+}
 
 const TILE = 3.2;
 const PITCH = 3.7;
@@ -380,15 +462,16 @@ function arrowFlow(mesh, path, count, time, speed, scale = 1) {
   dummy.scale.setScalar(1);
 }
 const arrowsOff = (...meshes) => meshes.forEach((mesh) => { mesh.count = 0; mesh.visible = false; });
-const ALLOC_VIEWS = [
-  () => [v(-17.6, 8, 4), v(-17.4, 1.6, -7)],
-  () => [v(0.5, 30, 17), v(0.5, 0, -2.4)],
-  () => [v(-10.5, 17, 15), v(-10.5, 0.5, -2.5)],
-  () => {
-    const p = tilePosition(alloc.index.get(alloc.story.row.id) ?? 0);
-    return [p.clone().add(v(-3.6, 7.5, 9)), p.clone().add(v(0, 1.2, 0))];
-  },
-];
+const plotAt = () => tilePosition(alloc.index.get(alloc.story.row.id) ?? 0);
+const ALLOC_VIEWS = {
+  gen: () => [v(-17.6, 8, 4), v(-17.4, 1.6, -7)],
+  share: () => [v(0.5, 30, 17), v(0.5, 0, -2.4)],
+  mix: () => [v(-10.5, 17, 15), v(-10.5, 0.5, -2.5)],
+  check: () => { const p = plotAt(); return [p.clone().add(v(-3.6, 7.5, 9)), p.clone().add(v(0, 1.2, 0))]; },
+  roof: () => [v(-1, 11, 21), v(-7, 1.2, 6.5)],
+  store: () => [v(-2, 16, 21), v(-7.2, 0.6, 3.4)],
+  pool: () => { const p = plotAt(); return [p.clone().add(v(-3.4, 8, 10)), p.clone().add(v(-0.3, 0.2, -0.6))]; },
+};
 
 // Camera position and look-at for each stage; zone-dependent ones are functions.
 const VIEWS = [
@@ -405,7 +488,9 @@ const ROUTE = ["air", "well", "fresh", "pump", "branch", "branch", null, null];
 
 // ---------- panel ----------
 const panel = { step: $("journey-step"), title: $("journey-title"), points: $("journey-points"), data: $("journey-data"), table: $("journey-rows"), play: $("journey-play") };
-const shorts = () => (mode === "alloc" ? ["Generate", "Share", "Mix", "Check"] : STAGES.map((item) => item.short));
+let navKey = "";
+const shorts = () => (mode === "alloc" ? (alloc.story?.steps ?? []).map((item) => item.short) : STAGES.map((item) => item.short));
+const stepCount = () => (mode === "alloc" ? (alloc.story?.keys.length ?? 4) : STAGES.length);
 function buildNav() {
   $("journey-stages").replaceChildren(...shorts().map((name, i) => {
     const button = document.createElement("button");
@@ -463,43 +548,65 @@ function fillPanel(title, points, data) {
   }));
 }
 
-// Everything the visitor reads in allocation mode comes from allocationStory(), which reads the optimizer's plan.
+// Everything the visitor reads in allocation mode comes from weatherStory(), which reads the optimizer's plan
+// and the rain-tank ledger. The step keys differ per scenario: rain has five steps, the others four.
 function renderAlloc() {
   const state = alloc.ui.state();
-  alloc.story = allocationStory(state.plan, state.plotId);
-  const { row, steps, labels, result: outcome } = alloc.story;
-  panel.step.textContent = `Step ${stage + 1} of 4 · Plot ${row.id}`;
+  alloc.story = state.story;
+  const { row, steps, labels, outcome, keys } = alloc.story;
+  if (navKey !== keys.join()) {
+    navKey = keys.join();
+    stage = Math.min(stage, keys.length - 1);
+    buildNav();
+  }
+  const key = keys[stage];
+  const weatherMode = alloc.story.mode;
+  applyTheme(weatherMode);
+  panel.step.textContent = `Step ${stage + 1} of ${keys.length} · Plot ${row.id}`;
   fillPanel(steps[stage].title, steps[stage].points, steps[stage].data);
   [...$("journey-stages").children].forEach((button, i) => button.setAttribute("aria-current", String(i === stage)));
-  live.parentElement.hidden = stage !== 0;
+  live.parentElement.hidden = key !== "gen";
 
   const at = tilePosition(alloc.index.get(row.id) ?? 0);
   allocTags.plot.object.position.set(at.x, 3.6, at.z);
-  staticTags.air(...labels.machines, stage === 0);
+  const early = key === "gen" || key === "share";
+  staticTags.air(...(labels.standby && key === "gen" ? [labels.machines[0], "on standby"] : labels.machines), key === "gen");
   live.textContent = `${Math.round(alloc.shown).toLocaleString("en-US")} L/day`;
-  allocTags.supply(labels.supply[0], live.textContent, stage <= 1);
-  allocTags.field("25 shortlisted plots", "ranked 1 to 25 by priority", stage === 1);
-  allocTags.plot(...(stage === 3 ? labels.check : labels.plot), stage === 1 || stage === 3);
-  allocTags.fresh(...labels.fresh, stage === 2);
-  staticTags.well(...labels.well, stage === 2);
-  staticTags.tank(...labels.tank, stage === 2);
+  allocTags.supply(labels.supply[0], live.textContent, early);
+  allocTags.field("25 shortlisted plots", "ranked 1 to 25 by priority", key === "share");
+  allocTags.plot(...(key === "check" ? labels.check : labels.plot), key === "share" || key === "check" || key === "pool");
+  allocTags.fresh(...labels.fresh, key === "mix");
+  staticTags.well(...labels.well, key === "mix");
+  staticTags.tank(...labels.tank, key === "mix");
   staticTags.pump(...labels.crops, false);
-  allocTags.field.object.visible = stage === 1;
-  allocTags.fresh.object.visible = stage === 2;
-  allocTags.plot.object.visible = stage !== 0;
-  allocTags.supply.object.visible = stage <= 2;
-  staticTags.well.object.visible = stage === 2;
-  staticTags.tank.object.visible = stage === 2;
-  staticTags.pump.object.visible = stage >= 2;
-  staticTags.air.object.visible = stage <= 1;
-  const plotWidth = stage === 1 ? 6.2 : 4.4;
-  allocTags.plot.object.userData.w = plotWidth;
+  wxTags.roof(...labels.roof, key === "roof");
+  wxTags.rainTank(...labels.rainTank, key === "store");
+  wxTags.overflow(...labels.overflow, false);
+  wxTags.pool(...labels.pool, key === "pool");
+  wxTags.intake(...labels.intake, false);
+  wxTags.rainIn(...labels.rainIn, false);
+  allocTags.field.object.visible = key === "share";
+  allocTags.fresh.object.visible = key === "mix";
+  allocTags.plot.object.visible = key === "share" || key === "mix" || key === "check";
+  allocTags.supply.object.visible = key === "gen" || key === "share" || key === "mix";
+  staticTags.well.object.visible = key === "mix";
+  staticTags.tank.object.visible = key === "mix";
+  staticTags.pump.object.visible = key === "mix" || key === "check";
+  staticTags.air.object.visible = early;
+  wxTags.roof.object.visible = key === "roof";
+  wxTags.rainTank.object.visible = key === "store";
+  wxTags.pool.object.position.set(at.x - 0.5, 2.6, at.z - 0.8);
+  wxTags.overflow.object.visible = (key === "roof" || key === "store") && alloc.story.labels.overflow[1] !== "0 L";
+  wxTags.pool.object.visible = key === "pool" || (key === "check" && weatherMode === "rain");
+  wxTags.intake.object.visible = weatherMode === "humid" && key === "gen";
+  wxTags.rainIn.object.visible = (key === "store" || key === "mix") && row.rain > 0;
+  allocTags.plot.object.userData.w = key === "share" ? 6.2 : key === "check" ? 3.4 : 4.2;
   allocTags.field.object.userData.w = 5.4;
 
   alloc.tiles.forEach((tile, i) => {
     const r = state.plan.rows[i];
     tile.base.material.color.set(statusColour[r.status] ?? 0xb98d55);
-    const covered = r.required > 0 ? Math.min(1, r.given / r.required) : 1;
+    const covered = r.fullRequired > 0 ? Math.min(1, (r.given + r.rain) / r.fullRequired) : 1;
     tile.fill.scale.y = Math.max(0.04, 2.4 * covered);
     tile.fill.position.y = 0.14 + tile.fill.scale.y / 2;
   });
@@ -512,11 +619,30 @@ function renderAlloc() {
   gaugeTarget.scale.y = Math.max(0.05, row.targetEcw * scale);
   gaugeTarget.position.y = gaugeTarget.scale.y / 2;
   gaugeMix.material.color.set(outcome.ok ? 0x5ee08a : 0xe0613a);
-  gauge.visible = stage === 3;
-  supplyLines.visible = stage === 1;
-  mixLine.visible = stage >= 2;
+  gauge.visible = key === "check";
+  supplyLines.visible = key === "share";
+  mixLine.visible = key === "mix" || key === "check" || key === "pool";
   mixLine.geometry.setFromPoints(mixPaths[alloc.index.get(row.id) ?? 0].getPoints(64));
-  blendLiquid.color.copy(brine).lerp(fresh, row.given / row.demand);
+  blendLiquid.color.copy(brine).lerp(fresh, (row.given + row.rain) / row.demand);
+
+  // Weather objects: the shed, rain tank and pooling area belong to the rain scenario (dry shows leftover stored rain).
+  const wx = state.result;
+  const showShed = weatherMode === "rain" || (weatherMode === "dry" && wx.ledger.endL + wx.sources.rain > 0);
+  wxGroup.visible = showShed;
+  roofGroup.visible = weatherMode === "rain";
+  const capacity = Math.max(1, wx.weather.tankFreeL, wx.ledger.endL);
+  const level = Math.min(1, wx.ledger.endL / capacity);
+  rainTankLiquid.body.scale.y = Math.max(0.02, level);
+  rainTankLiquid.body.position.y = 0.1 + 0.95 * Math.max(0.02, level);
+  pool.visible = weatherMode === "rain";
+  holdMark.visible = wx.weather.hold;
+  const radius = 0.35 + 1.05 * Math.sqrt(wx.weather.poolPct / 90);
+  poolDisc.scale.setScalar(radius);
+  poolDisc.material.color.set(wx.weather.hold ? 0x6aa9d8 : 0x3a8be0);
+  pool.position.set(at.x - 0.5, 0, at.z - 0.8);
+  pool.userData.radius = radius;
+  rainDrops.visible = weatherMode === "rain";
+  intakeDrops.visible = weatherMode === "humid";
 }
 
 function go(nextStage, nextZone) {
@@ -529,7 +655,7 @@ function go(nextStage, nextZone) {
 // Autoplay follows one zone from start to finish (about 70 s). Pick another zone in the table.
 function advance(direction) {
   let next = stage + direction;
-  if (next >= (mode === "alloc" ? 4 : STAGES.length)) next = 0;
+  if (next >= stepCount()) next = 0;
   if (next < 0) next = 0;
   go(next, zone);
 }
@@ -567,11 +693,14 @@ look.copy(firstLook);
 
 function frameAlloc(time, delta) {
   const state = alloc.ui.state();
-  const { row } = alloc.story;
+  const { row, keys, mode: weatherMode } = alloc.story;
+  const key = keys[stage];
+  const wx = state.result;
   const { summary } = state.plan;
-  const [position, target] = ALLOC_VIEWS[stage]();
+  const [position, target] = ALLOC_VIEWS[key]();
   // Wide scenes need a little more room on a portrait screen so both ends stay in frame.
-  const pull = Math.max(1, 1.35 / camera.aspect) * ((stage === 1 || stage === 2) && camera.aspect < 1 ? 1.15 : 1);
+  const wide = key === "share" || key === "mix" || key === "store" || key === "roof";
+  const pull = Math.max(1, 1.35 / camera.aspect) * (wide && camera.aspect < 1 ? 1.15 : 1);
   position.sub(target).multiplyScalar(pull).add(target);
   const ease = calm ? 1 : 1 - Math.exp(-delta * 2.4);
   camera.position.lerp(position, ease);
@@ -586,31 +715,34 @@ function frameAlloc(time, delta) {
     alloc.shown = next;
     const text = `${Math.round(next).toLocaleString("en-US")} L/day`;
     live.textContent = text;
-    if (stage <= 1) allocTags.supply(alloc.story.labels.supply[0], text, true);
+    if (key === "gen" || key === "share") allocTags.supply(alloc.story.labels.supply[0], text, true);
   }
   alloc.shown = next;
 
   const index = alloc.index.get(row.id) ?? 0;
-  const mix = brine.clone().lerp(fresh, row.given / row.demand);
+  const litresPerDay = row.given + row.rain;
+  const mix = brine.clone().lerp(fresh, row.demand > 0 ? litresPerDay / row.demand : 0);
   arrowsMix.material.color.copy(mix);
   streams.air.count = streams.fresh.count = streams.well.count = streams.pump.count = streams.branch.count = streams.drip.count = 0;
   head.visible = halo.visible = false;
+  // A calm visitor gets a steady picture: flows stay drawn but time does not run.
+  const t = calm ? 2.5 : time;
 
-  // 1 Generate: machines into the shared supply.
+  // Ma Hawa: machines into the shared supply. Zero output stops the arrows.
   const gen = summary.available > 0 ? Math.min(10, Math.ceil(Math.sqrt(summary.available) / 18)) : 0;
-  if (stage <= 1) arrowFlow(arrowsGen, genPath, gen, time, 0.45, stage === 0 ? 1.15 : 0.8); else arrowsOff(arrowsGen);
+  if (key === "gen" || key === "share") arrowFlow(arrowsGen, genPath, gen, t, 0.45, key === "gen" ? 1.15 : 0.8); else arrowsOff(arrowsGen);
 
-  // 2 Share: arrows from the shared supply to each plot. More arrows mean more litres.
-  if (stage === 1) {
+  // Share: arrows from the shared supply to each plot. More arrows mean more litres.
+  if (key === "share") {
     const most = Math.max(1, ...state.plan.rows.map((r) => r.given));
     let used = 0;
     state.plan.rows.forEach((r, i) => {
       if (i === index) return;
       const count = r.given > 0 ? 1 + Math.round((3 * r.given) / most) : 0;
       for (let k = 0; k < count && used < 100; k += 1, used += 1) {
-        const t = (k / count + time * 0.12 + i * 0.07) % 1;
-        supplyPaths[i].getPointAt(t, dummy.position);
-        supplyPaths[i].getTangentAt(t, heading);
+        const f = (k / count + t * 0.12 + i * 0.07) % 1;
+        supplyPaths[i].getPointAt(f, dummy.position);
+        supplyPaths[i].getTangentAt(f, heading);
         dummy.quaternion.setFromUnitVectors(upAxis, heading);
         dummy.scale.setScalar(0.7);
         dummy.updateMatrix();
@@ -622,28 +754,80 @@ function frameAlloc(time, delta) {
     arrowsShare.count = used;
     arrowsShare.visible = used > 0;
     arrowsShare.instanceMatrix.needsUpdate = true;
-    arrowFlow(arrowsPick, supplyPaths[index], row.given > 0 ? 3 + Math.round((6 * row.given) / most) : 0, time, 0.12, 1.3);
+    arrowFlow(arrowsPick, supplyPaths[index], row.given > 0 ? 3 + Math.round((6 * row.given) / most) : 0, t, 0.12, 1.3);
   } else arrowsOff(arrowsShare, arrowsPick);
 
-  // 3 Mix: Ma Hawa and well water into the tank, then the blend on to the crops. 4 Check keeps the blend moving.
-  if (stage >= 2) {
-    const fraction = (litres) => (litres > 0 ? Math.max(3, Math.round((14 * litres) / row.demand)) : 0);
-    if (stage === 2) {
-      arrowFlow(arrowsFresh, legs.fresh, fraction(row.given), time, 0.13, 1);
-      arrowFlow(arrowsWell, legs.well, fraction(row.groundwater), time, 0.1, 1);
-    } else arrowsOff(arrowsFresh, arrowsWell);
-    arrowFlow(arrowsMix, mixPaths[index], Math.min(22, Math.round(mixPaths[index].getLength() * 0.5)), time, 0.08, 0.9);
-  } else arrowsOff(arrowsFresh, arrowsWell, arrowsMix);
+  // Mix: Ma Hawa, stored rain and well water meet in the blend tank; the blend then runs on to the crops.
+  const fraction = (litres) => (litres > 0 && row.demand > 0 ? Math.max(3, Math.round((14 * litres) / row.demand)) : 0);
+  if (key === "mix") {
+    arrowFlow(arrowsFresh, legs.fresh, fraction(row.given), t, 0.13, 1);
+    arrowFlow(arrowsWell, legs.well, fraction(row.groundwater), t, 0.1, 1);
+  } else arrowsOff(arrowsFresh, arrowsWell);
+  if (key === "mix" || key === "check" || key === "pool") {
+    arrowFlow(arrowsMix, mixPaths[index], litresPerDay > 0 || row.groundwater > 0 ? Math.min(22, Math.round(mixPaths[index].getLength() * 0.5)) : 0, t, 0.08, 0.9);
+  } else arrowsOff(arrowsMix);
 
-  impeller.rotation.y = time * (stage >= 2 ? 10 : 1.5);
-  fans.forEach((fan, i) => { fan.rotation.y = (i ? -1 : 1) * time * (stage === 0 ? 11 : 4); });
+  // Rain: roof to storage on the storm, then storage to the blend tank. Zero litres show no arrows.
+  const rainRoofCount = (key === "roof" || key === "store") && wx.weather.useRain && wx.event.storedL > 0 ? 10 : 0;
+  arrowFlow(arrowsRoof, rainPaths.roof, weatherMode === "rain" ? rainRoofCount : 0, t, 0.2, 0.9);
+  const rainOut = (key === "store" || key === "mix") ? fraction(row.rain) : 0;
+  arrowFlow(arrowsRain, rainPaths.out, rainOut, t, 0.1, 1);
+
+  // Scenery by scenario.
+  rainDrops.visible = weatherMode === "rain";
+  if (rainDrops.visible) {
+    rainSeeds.forEach(([a, b, c], i) => {
+      const fall = calm ? a : (a + t * (0.28 + c * 0.12)) % 1;
+      dummy.position.set(-22 + a * 52 + b * 3, 15 * (1 - fall), -12 + b * 25);
+      dummy.updateMatrix();
+      rainDrops.setMatrixAt(i, dummy.matrix);
+    });
+    rainDrops.instanceMatrix.needsUpdate = true;
+  }
+  intakeDrops.visible = weatherMode === "humid";
+  if (intakeDrops.visible) {
+    // Small droplets are drawn INTO the machine; the arrows leaving it carry the collected water.
+    intakeSeeds.forEach(([a, sx, sy], i) => {
+      const f = calm ? a : (a + t * 0.22) % 1;
+      const spread = 1 - f;
+      dummy.position.set(-20.4 + sx * 5 * spread, 1.6 + sy * 3.4 * spread, -5.9 + 6 * spread);
+      dummy.scale.setScalar(0.6 + 0.6 * spread);
+      dummy.updateMatrix();
+      intakeDrops.setMatrixAt(i, dummy.matrix);
+    });
+    dummy.scale.setScalar(1);
+    intakeDrops.instanceMatrix.needsUpdate = true;
+  }
+  const spill = (key === "roof" || key === "store") && wx.event.overflowL > 0 && wx.weather.useRain && weatherMode === "rain";
+  overflowDrops.visible = spill;
+  if (spill) {
+    for (let i = 0; i < 10; i += 1) {
+      const f = calm ? i / 10 : (i / 10 + t * 0.9) % 1;
+      dummy.position.set(-2.4 + (i % 3) * 0.12, 2.8 - 2.6 * f * f, 7.5 + ((i % 5) - 2) * 0.28);
+      dummy.updateMatrix();
+      overflowDrops.setMatrixAt(i, dummy.matrix);
+    }
+    overflowDrops.instanceMatrix.needsUpdate = true;
+  }
+  if (pool.visible) {
+    ripples.forEach((ring, i) => {
+      const f = calm ? 0.35 + i * 0.4 : (t * 0.45 + i * 0.5) % 1;
+      ring.scale.setScalar(pool.userData.radius * (0.55 + 0.6 * f));
+      ring.material.opacity = 0.65 * (1 - f);
+    });
+    holdMark.rotation.y = calm ? 0 : t * 0.6;
+  }
+
+  impeller.rotation.y = t * (key === "mix" || key === "check" ? 10 : 1.5);
+  const fanSpeed = summary.available > 0 ? (key === "gen" ? 11 : 4) : 0.4;
+  fans.forEach((fan, i) => { fan.rotation.y = (i ? -1 : 1) * t * fanSpeed; });
   gauges[0].rotation.z = -(ASSUMED.pumpBar - 2) * 1.2;
   gauges[1].rotation.z = -(ASSUMED.pumpBar - ASSUMED.filterLossBar - 2) * 1.2;
   const air = vapour.geometry.attributes.position;
   vapourSeeds.forEach(([offset, sx, sy], i) => {
-    const t = (offset + time * 0.25) % 1;
-    const spread = 1 - t * 0.7;
-    air.setXYZ(i, -20.4 + sx * 4.5 * spread, 1.6 + sy * 3 * spread, -1.8 - t * 3.9);
+    const f = (offset + t * 0.25) % 1;
+    const spread = 1 - f * 0.7;
+    air.setXYZ(i, -20.4 + sx * 4.5 * spread, 1.6 + sy * 3 * spread, -1.8 - f * 3.9);
   });
   air.needsUpdate = true;
 }
@@ -725,6 +909,12 @@ function setMode(next) {
   farmOnly.forEach((object) => { object.visible = mode === "farm"; });
   allocGroup.visible = mode === "alloc";
   Object.values(allocTags).forEach((tag) => { tag.object.visible = false; });
+  Object.values(wxTags).forEach((tag) => { tag.object.visible = false; });
+  if (mode === "farm") {
+    wxGroup.visible = rainDrops.visible = intakeDrops.visible = overflowDrops.visible = false;
+    arrowsOff(arrowsRoof, arrowsRain);
+    applyTheme("farm");
+  }
   streams.air.count = streams.fresh.count = streams.well.count = streams.pump.count = streams.branch.count = streams.drip.count = 0;
   if (mode === "farm") {
     sizeTags(1);
@@ -738,6 +928,9 @@ function setMode(next) {
   camera.far = 220;
   camera.updateProjectionMatrix();
   journey.dataset.mode = mode;
+  host.setAttribute("aria-label", mode === "alloc"
+    ? "Animated 3D scene of Ma Hawa water, stored rain and well water shared across 25 plots. The result line and step text above and beside it give the same numbers."
+    : "Animated 3D walkthrough of water travelling through a farm's pipes to six areas");
   document.querySelectorAll("[data-journey-mode]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.journeyMode === mode)));
   alloc.ui?.setActive(mode === "alloc");
   if (mode === "alloc") alloc.shown = alloc.ui.state().plan.summary.available;

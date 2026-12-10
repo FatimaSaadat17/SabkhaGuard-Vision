@@ -1,5 +1,6 @@
 import data from "../dashboard/data/allocation-farms.json" with { type: "json" };
 import { calculateWaterPlan, DEFAULT_SCENARIO, validateScenario } from "../dashboard/water-allocation.mjs";
+import { validateWeather, weatherFacts, weatherPlan } from "../dashboard/weather-model.mjs";
 import { askGroq, GROQ_MODEL } from "../server/groq.mjs";
 
 const GUIDE = `You are Sabkha Guide, a conversational AI guide to the SabkhaGuard Liwa farm-water prototype.
@@ -7,6 +8,7 @@ Reply to the visitor's actual question in plain English. If they say hello, repl
 Stay on the project. Use one short paragraph or up to three short bullets. Explain any unit you use.
 The map screens farms for stress using Sentinel-2 and U-Net. It was evaluated against older EAD soil-map labels, with 81 of 82 matches and two of three high-risk squares found. The groundwater overlay shortlisted 25 plots for field checks. These are screening results, and current soil and well measurements are still needed.
 The water calculator shows how fresh water from a Ma Hawa machine can dilute salty well water at fixed daily irrigation. The 25-plot example uses mock well readings, crop targets and daily demand. The optimizer shares water by priority and freshwater need. It supplies the authoritative volumes. Quote only numbers supported by the supplied facts. If the question is about a browser upload, explain the walkthrough and ask the visitor to read the on-screen results.
+When weather facts are supplied, they describe an illustrative weather example for the selected plot: rain is collected from a roof into a tank (litres per event), Ma Hawa output is litres per day, and the optimizer shares Ma Hawa water across plots. Stored rain is used first on irrigation days. A hold means the visitor chose not to irrigate the waterlogged example area. "Well water displaced" and "irrigation held" are different results, so keep them apart. Standing water needs a drainage inspection and a soil-moisture check before the next irrigation, and stored rain needs a quality check. Never present these weather values as measurements.
 Use any supplied scenario only when relevant, clearly label it mock, and distinguish required fresh water from allocated fresh water. When a plot is missing from the plan, say so. Use conceptual explanations when no plan facts are present.`;
 
 const TOPICS = {
@@ -22,10 +24,14 @@ function json(value, status = 200) {
   return Response.json(value, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-function planFacts(question, topic, scenario, selectedPlot) {
+function planFacts(question, topic, scenario, selectedPlot, weather) {
   const explicitPlot = question.match(/\b(?:plot|farm)(?:\s+id)?\s*#?\s*(\d{4,9})\b/i)?.[1];
   const barePlot = question.match(/\b\d{6}\b/)?.[0];
   const plotId = explicitPlot ?? (data.farms.some(({ id }) => id === barePlot) ? barePlot : selectedPlot);
+  if (weather && plotId) {
+    const result = weatherPlan(data, scenario, weather, plotId);
+    return ` The weather example was calculated on this server for this question. Use these facts when relevant: ${JSON.stringify({ ...weatherFacts(result), summary: result.plan.summary })}`;
+  }
   if (topic !== "allocation" && !plotId && !/\ballocat\w*|\bwater plan\b|\bavailable (?:water|freshwater|supply)\b/i.test(question)) return "";
 
   const plan = calculateWaterPlan(data, scenario);
@@ -51,7 +57,7 @@ export function GET() {
 }
 
 export async function POST(request) {
-  let question, topic, scenario, plotId;
+  let question, topic, scenario, plotId, weather;
   try {
     if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return json({ error: "Send a JSON question." }, 415);
     if (Number(request.headers.get("content-length")) > 4096) return json({ error: "Request is too large." }, 413);
@@ -63,13 +69,14 @@ export async function POST(request) {
     topic = typeof input.topic === "string" && Object.hasOwn(TOPICS, input.topic) ? input.topic : "";
     scenario = input.scenario === undefined ? DEFAULT_SCENARIO : validateScenario(input.scenario);
     plotId = typeof input.plotId === "string" && /^\d{4,9}$/.test(input.plotId) ? input.plotId : undefined;
+    weather = input.weather === undefined ? undefined : validateWeather(input.weather);
   } catch {
     return json({ error: "Check the question and allocation scenario." }, 400);
   }
 
   const key = process.env.GROQ_API_KEY?.trim();
   if (!key) return json({ error: "Live guide is not configured." }, 503);
-  const context = (TOPICS[topic] ?? "") + planFacts(question, topic, scenario, plotId);
+  const context = (TOPICS[topic] ?? "") + planFacts(question, topic, scenario, plotId, weather);
   try {
     const message = await askGroq(key, {
       messages: [{ role: "system", content: `${GUIDE}\n\n${context}` }, { role: "user", content: question }],
