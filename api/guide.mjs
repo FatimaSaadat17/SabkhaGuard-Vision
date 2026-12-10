@@ -1,0 +1,85 @@
+import data from "../dashboard/data/allocation-farms.json" with { type: "json" };
+import { calculateWaterPlan, DEFAULT_SCENARIO, validateScenario } from "../dashboard/water-allocation.mjs";
+import { askGroq, GROQ_MODEL } from "../server/groq.mjs";
+
+const GUIDE = `You are Sabkha Guide, a conversational AI guide to the SabkhaGuard Liwa farm-water prototype.
+Reply to the visitor's actual question in plain English. If they say hello, reply with a short greeting.
+Stay on the project. Use one short paragraph or up to three short bullets. Explain any unit you use.
+The map screens farms for stress using Sentinel-2 and U-Net. It was evaluated against older EAD soil-map labels, with 81 of 82 matches and two of three high-risk squares found. The groundwater overlay shortlisted 25 plots for field checks. These are screening results, and current soil and well measurements are still needed.
+The water calculator shows how fresh water from a Ma Hawa machine can dilute salty well water at fixed daily irrigation. The 25-plot example uses mock well readings, crop targets and daily demand. The optimizer shares water by priority and freshwater need. It supplies the authoritative volumes. Quote only numbers supported by the supplied facts. If the question is about a browser upload, explain the walkthrough and ask the visitor to read the on-screen results.
+Use any supplied scenario only when relevant, clearly label it mock, and distinguish required fresh water from allocated fresh water. When a plot is missing from the plan, say so. Use conceptual explanations when no plan facts are present.`;
+
+const TOPICS = {
+  environment: "The environment card covers salt buildup, crop stress and possible groundwater savings.",
+  mahawa: "Ma Hawa GEN-L is rated for 3,300 L/day at 26.6°C and 60% RH and up to 6,000 L/day. Business projections are examples before costs.",
+  community: "The community card proposes repeat orders and farm visits after the festival, with roles for local youth. These are proposed benefits.",
+  technical: "The technical card explains U-Net screening, held-out historical labels and the deterministic optimizer.",
+  walkthrough: "The visitor is on the sample-farm walkthrough. Its image and uploaded data stay in the browser.",
+  allocation: "The visitor is on the 25-plot allocation and 3D mix page. The model shows two water sources blending in a tank using the currently allocated amounts.",
+};
+
+function json(value, status = 200) {
+  return Response.json(value, { status, headers: { "Cache-Control": "no-store" } });
+}
+
+function planFacts(question, topic, scenario, selectedPlot) {
+  const explicitPlot = question.match(/\b(?:plot|farm)(?:\s+id)?\s*#?\s*(\d{4,9})\b/i)?.[1];
+  const barePlot = question.match(/\b\d{6}\b/)?.[0];
+  const plotId = explicitPlot ?? (data.farms.some(({ id }) => id === barePlot) ? barePlot : selectedPlot);
+  if (topic !== "allocation" && !plotId && !/\ballocat\w*|\bwater plan\b|\bavailable (?:water|freshwater|supply)\b/i.test(question)) return "";
+
+  const plan = calculateWaterPlan(data, scenario);
+  const farm = plan.rows.find((row) => row.id === plotId);
+  const facts = { scenario: plan.scenario, example: "mock", summary: plan.summary };
+  if (farm) {
+    facts.plot = {
+      id: farm.id, priorityRank: farm.rank, mapOverlapPct: farm.overlapPct,
+      irrigationLitresPerDay: farm.demand, freshwaterRequiredLitresPerDay: farm.required,
+      freshwaterAllocatedLitresPerDay: farm.given, wellWaterLitresPerDay: farm.groundwater,
+      freshSharePct: Math.round(farm.given * 10000 / farm.demand) / 100,
+      mixedEcwDsM: Math.round(farm.mixedEcw * 1000) / 1000, targetEcwDsM: farm.targetEcw,
+      result: farm.status,
+    };
+  } else if (plotId) {
+    facts.missingPlot = plotId;
+  }
+  return ` The mock allocation was calculated on this server for this question. Use these facts when relevant: ${JSON.stringify(facts)}`;
+}
+
+export function GET() {
+  return json({ status: "ok", agentConfigured: Boolean(process.env.GROQ_API_KEY?.trim()), model: GROQ_MODEL });
+}
+
+export async function POST(request) {
+  let question, topic, scenario, plotId;
+  try {
+    if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return json({ error: "Send a JSON question." }, 415);
+    if (Number(request.headers.get("content-length")) > 4096) return json({ error: "Request is too large." }, 413);
+    const text = await request.text();
+    if (text.length > 4096) return json({ error: "Request is too large." }, 413);
+    const input = JSON.parse(text);
+    question = typeof input.question === "string" ? input.question.trim() : "";
+    if (!question || question.length > 500) return json({ error: "Enter a question of up to 500 characters." }, 400);
+    topic = typeof input.topic === "string" && Object.hasOwn(TOPICS, input.topic) ? input.topic : "";
+    scenario = input.scenario === undefined ? DEFAULT_SCENARIO : validateScenario(input.scenario);
+    plotId = typeof input.plotId === "string" && /^\d{4,9}$/.test(input.plotId) ? input.plotId : undefined;
+  } catch {
+    return json({ error: "Check the question and allocation scenario." }, 400);
+  }
+
+  const key = process.env.GROQ_API_KEY?.trim();
+  if (!key) return json({ error: "Live guide is not configured." }, 503);
+  const context = (TOPICS[topic] ?? "") + planFacts(question, topic, scenario, plotId);
+  try {
+    const message = await askGroq(key, {
+      messages: [{ role: "system", content: `${GUIDE}\n\n${context}` }, { role: "user", content: question }],
+      max_completion_tokens: 350,
+    }, AbortSignal.timeout(10000));
+    const answer = typeof message.content === "string" ? message.content.trim() : "";
+    if (!answer) return json({ error: "The guide returned no answer." }, 502);
+    return json({ answer });
+  } catch (error) {
+    return error.status === 429 ? json({ error: "The live guide is busy." }, 429) :
+      json({ error: "The live guide is temporarily unavailable." }, 502);
+  }
+}
