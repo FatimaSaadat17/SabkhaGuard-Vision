@@ -334,7 +334,7 @@ function advance(direction) {
 
 function setPlaying(value) {
   playing = value;
-  panel.play.textContent = value ? "❚❚ Pause" : "▶ Play";
+  panel.play.textContent = value ? "Pause" : "Play";
 }
 panel.play.addEventListener("click", () => setPlaying(!playing));
 $("journey-next").addEventListener("click", () => advance(1));

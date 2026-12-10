@@ -31,11 +31,16 @@ If port 8000 is already in use, replace `8000` with `3000` in both the command a
 
 ## What to try
 
-- **How it works** runs the U-Net model in your browser. Pick a sample and click **Run the analysis**, then follow the steps from the satellite image to an example water plan.
-- **3D water lab** lets you change the amount and salt level of the water, see the mix update, and follow the water from the machine and well to the farm.
-- **Environment**, **Ma Hawa**, **Community**, and **Technical** show why salt matters, who could benefit, and how the model performed against the older soil map.
+The main page reads top to bottom as a story. The menu jumps to each part.
 
-Sabkha Guide has built-in explanations. For live Qwen answers, the dashboard needs the allocation API as well as Ollama. Use the instructions below to check the connection.
+- **How it works** sums up the three steps. **Follow one sample farm step by step** opens the walkthrough page, which runs the U-Net model in your browser. Pick a sample and click **Run the analysis**.
+- **Map** shows the Liwa Crescent in 3D. Switch between the old salt survey, the areas the AI flags and plant greenness, and click a dot to see a farm on the list.
+- **Farms to check** lists the 25 shortlisted farms. Click one for details, or download the visit worksheet.
+- **Water calculator** mixes Ma Hawa water with salty well water. Salt levels are labelled from low to severe risk, and the 3D scenes below show the mix and follow the water through one farm.
+- **Who it helps** has four topics: Environment, Ma Hawa, Farmers and community, and How accurate is it?
+- **For experts** at the bottom opens the full model results and the next steps.
+
+**Ask the guide** (top right, or the round button in the corner) opens Sabkha Guide. It explains the topic open in "Who it helps".
 
 ## Share the dashboard on Vercel
 
