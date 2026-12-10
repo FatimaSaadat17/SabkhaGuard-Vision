@@ -52,6 +52,9 @@ The maps, sample walkthrough, 3D scenes and built-in guide run in the browser. S
 
 ### Get live Qwen replies
 
+- **The guide always answers.** Typed questions get a built-in answer straight away (`dashboard/local-guide.js`, using the current example's numbers). If Qwen is reachable, its reply replaces that answer. If not, the built-in answer stays and the status reads "Built-in guide".
+- **New tunnel address, no redeploy.** Quick tunnels change every restart. Open the site once with `?agent=https://your-new-address.trycloudflare.com` to use it in that browser, or `?agent=reset` to go back to the default in `agent-client.js`.
+
 - **On your computer.** The frontend uses `http://127.0.0.1:8080` for the allocation API. If [the API check](http://127.0.0.1:8080/health) fails, start the agent from a checkout of the `ai` branch with `docker compose -f compose.ai.yml up --build`. Then ask the guide “Explain plot 341792.” The API check confirms the server is reachable. A reply confirms Qwen is working.
 - **On the public demo.** The built-in guide works immediately. For live replies from Ollama on your Mac, use the temporary tunnel setup below. If you deploy the allocation API to an HTTPS backend, set `hostedBaseUrl` in [the agent client](dashboard/agent-client.js) to that API URL and add the Vercel site origin to `SABKHAGUARD_CORS_ORIGINS` on the backend. Use `hostedProvider = "qwen"` for the API's cloud Qwen mode. Keep service credentials on the backend.
 

@@ -274,40 +274,37 @@
     setConnection(apiOnline ? "online" : "offline", apiOnline ? "Live AI answers on" : "Built-in answers");
   }
 
-  async function askAgent(question, topic) {
+  async function askAgent(question, topic, useCardGuide = false) {
     const cleanQuestion = String(question || "").trim();
     if (!cleanQuestion || submitButton.disabled) return;
+    // The built-in answer appears straight away, so the box never sits empty.
+    const local = window.sabkhaLocalGuide.answer(cleanQuestion, { blend: window.sabkhaInputs });
+    const builtIn = builtInAnswers[topic] || (useCardGuide && !local.matched ? guideContent[currentCard].fallback : local.lines);
     const showBuiltInAnswer = (message) => {
-      if (builtInAnswers[topic]) renderAnswer(builtInAnswers[topic], "Built-in guide");
-      else updateGuide();
+      renderAnswer(builtIn, "Built-in answer");
       if (message) {
         const note = document.createElement("p");
+        note.className = "agent-note";
         note.textContent = message;
         answer.append(note);
       }
     };
-    if (!agent?.configured) {
-      showBuiltInAnswer("Live AI answers aren't available on this site, so here is the built-in answer. Try a suggested question.");
-      return;
-    }
+    showBuiltInAnswer();
+    if (!agent?.configured) return;
     const revision = guideRevision;
     const context = guideContent[currentCard].context;
     submitButton.disabled = true;
     if (!apiOnline) await checkAgent();
-    if (revision !== guideRevision) {
-      submitButton.disabled = false;
-      return;
-    }
-    if (!apiOnline) {
-      showBuiltInAnswer("Live AI answers are off right now, so here is the built-in answer. Try a suggested question or ask again in a moment.");
+    if (revision !== guideRevision || !apiOnline) {
+      if (revision === guideRevision && !apiOnline) showBuiltInAnswer("Live AI answers are off right now, so this is the built-in answer. Try again in a moment.");
       submitButton.disabled = false;
       return;
     }
 
     answer.classList.add("loading");
-    renderAnswer(["The AI is looking up the example water plan. The first answer can take up to a minute."], "Thinking");
+    showBuiltInAnswer("The AI is looking up the example water plan. This can take up to a minute.");
     try {
-      const reply = await agent.ask(`Reply in plain English for a first-time visitor, in up to three short bullets. Explain any essential units. ${context}\n\nVisitor question: ${cleanQuestion}`);
+      const reply = await agent.ask(`Reply in plain English for a first-time visitor, in up to three short bullets. Explain any essential units. ${context}\n\nVisitor question: ${cleanQuestion.slice(0, 300)}`);
       setConnection("online", "Live AI answers on");
       if (revision === guideRevision) {
         renderAnswer(reply, "Live AI answer");
@@ -315,17 +312,15 @@
       }
     } catch (error) {
       if (error.status === 429) {
-        if (revision === guideRevision) {
-          renderAnswer(["The AI is busy with another question. Wait a few seconds, then ask again."], "Busy");
-        }
+        if (revision === guideRevision) showBuiltInAnswer("The AI is busy with another question, so this is the built-in answer. Ask again in a few seconds.");
         return;
       }
       apiOnline = false;
-      setConnection("offline", "Live AI didn't answer");
+      setConnection("offline", "Built-in answers");
       if (revision === guideRevision) {
         showBuiltInAnswer(error.name === "AbortError"
-          ? "The AI took too long to answer. You can ask again."
-          : "The AI couldn't answer that question. You can ask again.");
+          ? "The AI took too long, so this is the built-in answer."
+          : "The AI couldn't answer, so this is the built-in answer.");
       }
     } finally {
       answer.classList.remove("loading");
@@ -366,7 +361,7 @@
   window.addEventListener("sabkha:blend", (event) => updateFarmerWater(event.detail));
 
   document.querySelectorAll("[data-agent-prompt]").forEach((button) => {
-    button.addEventListener("click", () => askAgent(button.dataset.agentPrompt, button.dataset.guideTopic));
+    button.addEventListener("click", () => askAgent(button.dataset.agentPrompt, button.dataset.guideTopic, true));
   });
   questionForm?.addEventListener("submit", (event) => {
     event.preventDefault();

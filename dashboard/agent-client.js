@@ -14,7 +14,20 @@
       // Browsers can disable storage. The default local API still works.
     }
   }
+  // A quick tunnel gets a new address every restart. Open the site once with ?agent=https://new-address
+  // to use it without redeploying, or ?agent=reset to go back to the default.
+  try {
+    const wanted = new URLSearchParams(window.location.search).get("agent");
+    if (wanted === "reset") window.localStorage.removeItem("sabkhaguardAgentOverride");
+    else if (wanted && /^(https:\/\/[\w.-]+(:\d+)?|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)\/?$/.test(wanted)) {
+      window.localStorage.setItem("sabkhaguardAgentOverride", wanted);
+    }
+    baseUrl = window.localStorage.getItem("sabkhaguardAgentOverride") || baseUrl;
+  } catch {
+    // Storage or the URL may be unavailable. The default address still works.
+  }
   baseUrl = baseUrl.replace(/\/+$/, "");
+  let healthy = { at: 0, ok: false };
 
   async function request(path, timeoutMs, options) {
     if (!baseUrl) throw new Error("The hosted agent is not configured.");
@@ -35,9 +48,17 @@
 
   window.sabkhaAgent = Object.freeze({
     configured: Boolean(baseUrl),
+    baseUrl,
     async health() {
-      const data = await request("/health", 3200);
-      return data.status === "ok";
+      // Remember the last check for 15 seconds so typing questions does not repeat it.
+      if (Date.now() - healthy.at < 15_000) return healthy.ok;
+      let ok = false;
+      try {
+        ok = (await request("/health", 4500)).status === "ok";
+      } finally {
+        healthy = { at: Date.now(), ok };
+      }
+      return ok;
     },
     async ask(question) {
       const data = await request("/agent/query", 75_000, {

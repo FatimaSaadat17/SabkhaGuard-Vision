@@ -637,26 +637,23 @@
     const clean = String(question || "").trim();
     const button = $("pipeline-agent-form").querySelector("button");
     if (!clean || button.disabled) return;
-    if (!agent?.configured) {
-      say("Live chat unavailable", "Try one of the suggested questions for this step.");
-      return;
-    }
     const revision = guideRevision;
     const phase = PHASES[state.phase];
-    button.disabled = true;
     say("You", clean, true);
+    // Built-in answer first, using this run's numbers, so the box always replies.
+    const farm = state.run?.farms.selected[state.farm];
+    const extra = state.run ? [`In your run: ${n0(state.run.high)} high-risk pixels, ${state.run.farms.selected.length} farms near them, and ${state.units} machine(s) in the sharing step.`] : [];
+    const local = window.sabkhaLocalGuide.answer(clean, { blend: farm && { well: farm.well, target: farm.target, awg: farm.awg, demand: farm.demand }, extra });
+    local.lines.forEach((line, i) => say(i ? "" : "Built-in answer", line));
+    if (!agent?.configured) return;
+    button.disabled = true;
     if (!agentOnline) await checkAgent();
-    if (revision !== guideRevision) {
-      button.disabled = false;
-      return;
-    }
-    if (!agentOnline) {
-      say("Live AI is off", "Live AI answers are off right now. Try a suggested question for this step or ask again in a moment.");
+    if (revision !== guideRevision || !agentOnline) {
       button.disabled = false;
       return;
     }
     const prompt = [
-      `Visitor question: ${clean.slice(0, 500)}`,
+      `Visitor question: ${clean.slice(0, 300)}`,
       `Browser walkthrough phase: ${phase.short}.`,
       "You can access the saved allocation plan only. The browser demo uses a separate priority-first calculation and its current results and uploads are local to the browser. Keep saved-plan quantities separate."
     ].join("\n");
@@ -671,14 +668,14 @@
     } catch (error) {
       if (error.status === 429) {
         if (revision === guideRevision) {
-          say("Busy", "The AI is busy with another question. Wait a few seconds, then ask again.");
+say("Busy", "The AI is busy with another question. The built-in answer is above. Ask again in a few seconds.");
         }
         return;
       }
       if (revision === guideRevision) {
-        say("No answer", error.name === "AbortError" ? "The AI took too long to answer. The built-in explanation for this step is above." : "The AI couldn't answer that question. You can ask again.");
+        say("No answer", error.name === "AbortError" ? "The AI took too long. The built-in answer above still applies." : "The AI couldn't answer that question. The built-in answer above still applies.");
       }
-      setAgentStatus("offline", "Live AI didn't answer");
+      setAgentStatus("offline", "Built-in answers");
       agentOnline = false;
     } finally {
       waiting.remove();

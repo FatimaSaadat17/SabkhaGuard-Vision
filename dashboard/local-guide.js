@@ -1,0 +1,99 @@
+"use strict";
+
+// Answers typed questions on the device, so the guide still works when Qwen is offline.
+(() => {
+  const AWG_L_PER_UNIT = 6000; // Ma Hawa GEN-L datasheet, litres per day
+  const AWG_WH_PER_L = 350;
+  const n = (x) => Math.round(x).toLocaleString("en-US");
+
+  function mix(b) {
+    if (!b || !(b.demand > 0) || !(b.well > b.awg)) return null;
+    const share = Math.max(0, Math.min(1, (b.well - b.target) / (b.well - b.awg)));
+    const fresh = b.demand * share;
+    return { share, fresh, well: b.demand - fresh, kwh: fresh * AWG_WH_PER_L / 1000, units: Math.max(1, Math.ceil(fresh / AWG_L_PER_UNIT)), b };
+  }
+
+  const TOPICS = [
+    { keys: ["why salt", "salt build", "salty soil", "sabkha", "problem", "evaporat", "roots", "what is the point", "why does"],
+      say: () => ["Well water carries some salt. In desert heat the water evaporates and the salt stays in the soil.", "Roots then find it harder to take up water, so crops grow less."] },
+    { keys: ["ndvi", "green"],
+      say: () => ["NDVI compares near-infrared and red light. Healthy leaves reflect a lot of near-infrared, so greener plants score higher.", "Low NDVI means weak or missing plants. Salt is only one possible cause."] },
+    { keys: ["si1", "brightness", "bright", "salinity index"],
+      say: () => ["SI1 is the square root of blue times red reflectance. Salt crust makes ground brighter, so a higher SI1 is a clue.", "Bare sand is bright too, so SI1 alone cannot prove salt."] },
+    { keys: ["ndmi", "moisture", "swir", "nir", "infrared"],
+      say: () => ["NDMI compares near-infrared with shortwave infrared. Wetter plants and soil score higher.", "These are light bands our eyes cannot see, which is why an ordinary photo will not work."] },
+    { keys: ["u-net", "unet", "model", "neural", "learn", "train", "predict", "ai "],
+      say: () => ["A U-Net is an image model. It looks at each pixel together with its neighbours and marks it low or high risk.", "It learned from Environment Agency historical soil maps laid over ten years of Sentinel-2 images.", "It outputs a screening map, not a salinity measurement."] },
+    { keys: ["accura", "trust", "98", "f1", "recall", "reliab", "valid", "correct", "good is"],
+      say: () => ["On areas held back from training it matched the old soil map in 81 of 82 squares, with a balanced score (macro F1) of 0.897.", "Only 3 of those squares were high risk and it found 2. Guessing 'low' everywhere would score about 96%, so treat the headline number with care.", "It was checked against an old map, not new soil samples."] },
+    { keys: ["random forest", "baseline", "compare", "better than"],
+      say: () => ["We also tried a Random Forest on the same data. On unseen areas it scored 0.491 macro F1 against 0.897 for the U-Net, and it missed all three high-risk squares."] },
+    { keys: ["ds/m", "dsm", "unit", "ec ", "conductiv", "salinity of water", "how salty"],
+      say: () => ["dS/m measures how well water conducts electricity, which rises with salt. Fresh water is near 0.", "Higher means saltier. The samples use 3 dS/m as a prototype crop target."] },
+    { keys: ["mix", "blend", "formula", "ratio", "dilut", "target", "recipe", "how much fresh", "how much water"],
+      say: (f) => {
+        const m = mix(f.blend);
+        const lines = ["Clean share = (well − target) ÷ (well − clean). Demand stays fixed, so the clean water replaces well water."];
+        if (m) lines.push(`With a well at ${m.b.well} dS/m, a target of ${m.b.target} and clean water at ${m.b.awg}, that is ${Math.round(m.share * 100)}%: ${n(m.fresh)} L from Ma Hawa and ${n(m.well)} L from the well each day.`);
+        return lines;
+      } },
+    { keys: ["save", "replace", "groundwater", "pump"],
+      say: (f) => {
+        const m = mix(f.blend);
+        const lines = ["Each litre of Ma Hawa water replaces a litre the farm would have pumped, because total irrigation stays the same."];
+        if (m) lines.push(`In the current example that is ${n(m.fresh)} L a day less well water.`);
+        lines.push("It is a scenario from mock values, not a measured saving.");
+        return lines;
+      } },
+    { keys: ["energy", "electric", "kwh", "power", "cost to run", "running cost"],
+      say: (f) => {
+        const m = mix(f.blend);
+        const lines = ["The datasheet figure is 350 Wh per litre, far more than pumping or treating groundwater. Energy is the main limit."];
+        if (m) lines.push(`At that rate, ${n(m.fresh)} L a day needs about ${n(m.kwh)} kWh a day.`);
+        return lines;
+      } },
+    { keys: ["machine", "ma hawa", "awg", "gen-l", "generator", "output", "6000", "6,000", "air to water", "from air"],
+      say: (f) => {
+        const m = mix(f.blend);
+        const lines = ["Ma Hawa builds atmospheric water generators that condense water out of the air. The largest unit is rated up to 6,000 L a day.", "Real output in dry Liwa air may be lower and has not been measured here."];
+        if (m) lines.push(`The current example needs about ${m.units} machine${m.units > 1 ? "s" : ""} at full rating.`);
+        return lines;
+      } },
+    { keys: ["priority", "rank", "alloc", "fair", "order", "who gets", "limited", "share the", "slider", "supply"],
+      say: (f) => ["Farms are ranked by how many high-risk pixels sit near them, then by how salty their well is. Water goes to the top farm first until its need is met, then the next, until supply runs out.", "That fixed rule means you can always check why a farm got what it got."].concat(f.extra || []) },
+    { keys: ["mock", "fake", "real", "real data", "real or", "limit", "caveat", "honest", "assum", "demand"],
+      say: () => ["The satellite and soil-map parts use real data. Well salinity, the 3 dS/m target and the 12,500 L/day demand in the samples are mock values.", "No farm has had all three field checks yet (water source, well salinity, soil sample)."] },
+    { keys: ["next", "field", "verify", "visit", "sample soil", "soil sample", "test"],
+      say: () => ["Next is a farm visit: confirm the water source, test the well, and send a soil sample to a lab.", "Those results would show how well the satellite screen holds up today."] },
+    { keys: ["farmland", "mask", "landcover", "land cover", "worldcover", "pixel"],
+      say: () => ["Each pixel is a 60 m square. We keep only pixels the ESA WorldCover map calls cropland or tree cover, so dunes and buildings are ignored.", "That map is from 2021, so newer or removed fields can be wrong."] },
+    { keys: ["upload", "file", "geotiff", "tif", "csv", "format", "own data", "my own"],
+      say: () => ["Upload a Sentinel-2 GeoTIFF with 6 bands (B2, B3, B4, B8, B11, B12) and an optional land-cover band, at 60 m in UTM zone 39N, plus a farm CSV.", "The CSV needs plot_id, longitude, latitude, well_ecw_ds_m and irrigation_l_per_day. The sample files show the layout."] },
+    { keys: ["money", "business", "price", "sales", "revenue", "profit", "sell"],
+      say: () => ["The business sliders are an example: machine sales plus yearly upkeep fees, shown before costs.", "Prices, output and demand still need real measurements."] },
+    { keys: ["festival", "community", "youth", "dates", "customer"],
+      say: () => ["The idea is that festival visitors scan a pack to meet the family behind it and reorder directly. Local youth could run farm tours, film stories and handle orders.", "It is a proposal, not a measured result."] },
+    { keys: ["red", "high risk", "high-risk", "risk map", "flag"],
+      say: () => ["Red marks pixels the model calls high risk: places worth a soil test.", "It is a screening result, not proof of salty soil."] },
+    { keys: ["3d", "journey", "valve", "pressure", "pipe", "ndvi ratio"],
+      say: () => ["The 3D journey follows water from machine to roots. Greener zones get more litres, and brighter soil gets a less salty mix.", "Pressures, pipes and valve times are assumed for the demo."] },
+  ];
+
+  const SUGGESTIONS = "the salt problem, the satellite clues, the model and how far to trust it, the water mix, Ma Hawa machines and energy, sharing water, and what is still mock";
+
+  function answer(question, facts = {}) {
+    const q = ` ${String(question || "").toLowerCase()} `;
+    let best = null;
+    let score = 0;
+    TOPICS.forEach((topic) => {
+      const s = topic.keys.reduce((sum, key) => sum + (q.includes(key) ? (key.length > 4 ? 2 : 1) : 0), 0);
+      if (s > score) { best = topic; score = s; }
+    });
+    if (!best) return { matched: false, lines: [`I can answer questions about ${SUGGESTIONS}. Try one of those.`] };
+    return { matched: true, lines: best.say(facts) };
+  }
+
+  const api = Object.freeze({ answer, mix });
+  if (typeof module !== "undefined") module.exports = api;
+  else window.sabkhaLocalGuide = api;
+})();
