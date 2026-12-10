@@ -14,6 +14,10 @@
   }
 
   const TOPICS = [
+    { keys: ["this plot", "selected plot", "that plot", "the plot", "reach its", "reach the target", "reach target", "this blend", "the blend for plot", "plot's"],
+      say: (f) => f.allocation
+        ? [f.allocation.summaryLine, "The water readings, targets and demand are mock values, and the optimizer calculated these volumes."]
+        : ["Open “Share water across 25 plots” in the 3D section, choose a plot, and I can explain whether its blend reaches the salt target."] },
     { keys: ["why salt", "salt build", "salty soil", "sabkha", "problem", "evaporat", "roots", "what is the point", "why does"],
       say: () => ["Well water carries some salt. In desert heat the water evaporates and the salt stays in the soil.", "Roots then find it harder to take up water, so crops grow less."] },
     { keys: ["ndvi", "green"],

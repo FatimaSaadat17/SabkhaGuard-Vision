@@ -263,7 +263,9 @@
   async function askAgent(question, topic, suggested = false) {
     const cleanQuestion = String(question || "").trim();
     if (!cleanQuestion || submitButton.disabled) return;
-    const local = window.sabkhaLocalGuide.answer(cleanQuestion, { blend: window.sabkhaInputs });
+    // While the allocation view is open, the guide describes the same plot and scenario the visitor sees in 3D.
+    const view = window.sabkhaAllocationState;
+    const local = window.sabkhaLocalGuide.answer(cleanQuestion, { blend: window.sabkhaInputs, allocation: view?.facts });
     const builtIn = builtInAnswers[topic] ?? (suggested && !local.matched ? guideContent[currentCard].fallback : local.lines);
     const showBuiltInAnswer = (message) => {
       renderAnswer(builtIn, "Built-in answer");
@@ -280,7 +282,7 @@
     submitButton.disabled = true;
     submitButton.textContent = "Waiting…";
     try {
-      const reply = await agent.ask(cleanQuestion, { topic: currentCard });
+      const reply = await agent.ask(cleanQuestion, view ? { topic: currentCard, scenario: view.scenario, plotId: view.plotId } : { topic: currentCard });
       setConnection("online", "Live AI answers on");
       if (revision === guideRevision) {
         renderAnswer(reply, "Live AI answer");

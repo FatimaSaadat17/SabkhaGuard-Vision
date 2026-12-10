@@ -9,7 +9,7 @@ git switch -c polish-allocation-demo
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000/dashboard/`. The allocation page is at `/dashboard/water-plan.html`. The live Vercel project loads static pages from `dashboard/` and runs the two routes in `api/` on the same origin. `GROQ_API_KEY` belongs in the Vercel project settings. The static preview can use the calculator, 3D scene and built-in guide with no key.
+Open `http://127.0.0.1:8000/dashboard/`. The allocation demo is inside the 3D **Follow the water** section at `/dashboard/index.html#allocation`. The old `water-plan.html` page is retired and redirects there on Vercel. The live Vercel project loads static pages from `dashboard/` and runs the two routes in `api/` on the same origin. `GROQ_API_KEY` belongs in the Vercel project settings. The static preview can use the calculator, 3D scene and built-in guide with no key.
 
 ## Copy this brief into Claude
 
@@ -24,12 +24,12 @@ Open `http://127.0.0.1:8000/dashboard/`. The allocation page is at `/dashboard/w
 ## Where to make changes
 
 - `dashboard/index.html`, `site.css`, `experience.js` and `local-guide.js` contain the redesigned homepage and the guide drawer. The built-in guide uses the fallback your frontend branch introduced.
-- `dashboard/water-plan.html`, `water-plan.js` and `water-plan.css` contain the 25-farm demo. Choosing a plot or changing supply updates the `sabkha:allocation` event. `water3d.js` renders the same original scene in both the calculator and the allocation page.
+- `dashboard/journey3d.js` holds the "Follow the water" scene. Its second mode (`setMode("alloc")`) adds the shared supply, the 25 plot tiles, the moving arrows and the labels. `allocation-story.mjs` turns the optimizer plan into the panel text and 3D labels, so everything reads one plan. `allocation-ui.js` owns the fleet form, plot picker, **Run pipeline agent**, the 25-row table and the CSV. It also sets `window.sabkhaAllocationState` so the guide drawer answers about the same plot and scenario. `water3d.js` still renders the calculator diorama; its `sabkha:allocation` listener is no longer fired by anything.
 - `dashboard/water-allocation.mjs` is the shared optimizer. The 3D view and CSV read its output. `dashboard/data/allocation-farms.json` can be regenerated with `python3 tools/build_allocation_inputs.py`.
 - `api/guide.mjs` serves the chatbot. `api/allocation-plan.mjs` serves the pipeline review. `server/groq.mjs` shares the provider connection.
 
 ## Check the handoff
 
 - Ask “Hi” on the homepage. On Vercel with the key configured, the reply is marked **Live AI answer**. In the static preview, the built-in answer stays visible.
-- Choose plot `341792` under **See a farm’s mix in 3D**, then set machines to zero and to a positive value. Confirm the 3D labels, selected plot summary and table show the same allocated water. Ask the chatbot whether the blend reaches its target.
+- Open `#allocation`, keep plot `341792` selected, then set machines to zero and to a positive value. Confirm the 3D labels, selected plot summary and table show the same allocated water. Ask the chatbot whether the blend reaches its target.
 - Click **Run pipeline agent** on Vercel and look for **Qwen review complete**. Download the CSV and confirm it has all 25 plots.

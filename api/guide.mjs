@@ -15,7 +15,7 @@ const TOPICS = {
   community: "The community card proposes repeat orders and farm visits after the festival, with roles for local youth. These are proposed benefits.",
   technical: "The technical card explains U-Net screening, held-out historical labels and the deterministic optimizer.",
   walkthrough: "The visitor is on the sample-farm walkthrough. Its image and uploaded data stay in the browser.",
-  allocation: "The visitor is on the 25-plot allocation and 3D mix page. The model shows two water sources blending in a tank using the currently allocated amounts.",
+  allocation: "The visitor is using the allocation view of the 3D Follow the water section. It shows Ma Hawa machines filling a shared supply, the optimizer sharing it across 25 plots, the selected plot's Ma Hawa and well water blending in a tank, and a check of the mix against the mock target.",
 };
 
 function json(value, status = 200) {
