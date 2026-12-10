@@ -17,7 +17,7 @@ Clone the repository using Git or extract the source ZIP from the release page. 
 python -m sabkhaguard.download_data
 ```
 
-The archive places files in the folders already expected by the code. Open `dashboard/index.html` to view the existing results. To install dependencies and regenerate the dashboard assets, use the commands below.
+The archive places files in the folders already expected by the code. Follow the [dashboard quick start](../README.md#start-the-dashboard) to view the results in your browser. To install dependencies and regenerate the dashboard assets, use the commands below.
 
 ```bash
 python -m venv .venv
