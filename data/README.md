@@ -26,7 +26,7 @@ python -m pip install -r requirements.txt
 python -m sabkhaguard.dashboard
 ```
 
-On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`. To rerun preprocessing, training or the label coverage audit, use the commands in the [project README](../README.md).
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`. The [technical guide](../docs/technical-guide.md#reproduce-step-1) includes the preprocessing, training and label coverage audit commands.
 
 For standalone files, run `shasum -a 256 training_features.npz` on macOS or `Get-FileHash training_features.npz -Algorithm SHA256` in PowerShell and compare the result with `SHA256SUMS.txt`.
 
