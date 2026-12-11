@@ -18,6 +18,9 @@
       say: (f) => f.allocation
         ? [f.allocation.summaryLine, "The water readings, targets and demand are mock values, and the optimizer calculated these volumes."]
         : ["Open “Share water across 25 plots” in the 3D section, choose a plot, and I can explain whether its blend reaches the salt target."] },
+    { keys: ["runoff", "pesticide", "fertiliz", "eutroph", "algal bloom", "buffer", "biodiversity"],
+      say: () => ["Fertilizer can add nitrogen and phosphorus to water. Those nutrients can feed algal blooms that lower oxygen and harm aquatic life.",
+        "Pesticides can also wash into nearby water and harm aquatic species. Ground cover and vegetated buffers can slow runoff. Keep roof collection separate from field drainage."] },
     { keys: ["rain", "storm", "drain", "pooling", "pool ", "waterlog", "standing water", "hold irrigation", "overflow", "humid", "dry spell", "weather", "stored rain", "standby", "stand by", "droplet"],
       say: (f) => {
         const w = f.allocation?.weather;
@@ -25,13 +28,16 @@
         const s = w.sourcesLitresPerDay;
         const lines = [f.allocation.weatherSummary];
         if (w.weather === "rain") {
-          lines.push(`Rain on the roof gives ${n(w.rain.potentialL)} L before storage. The tank has room for ${n(w.rain.storedL)} L, so ${n(w.rain.overflowL)} L overflows. Stored rain is used first, Ma Hawa tops up, and the well covers the rest: ${n(s.storedRain)} + ${n(s.maHawa)} + ${n(s.well)} L/day.`);
-          lines.push("Standing water in the low area is a drainage question, not a water supply. Inspect where water stands, check soil moisture before the next irrigation, check stored rainwater quality, and recheck soil salinity afterwards.");
-          lines.push(w.waterloggedAreaIrrigationHeld ? `Irrigation is held on the waterlogged area, which leaves ${n(f.allocation.weather.irrigationHeldL)} L/day unapplied. That is separate from the ${n(w.wellWaterDisplacedL)} L/day of well water the stored rain and Ma Hawa displace.` : "Holding irrigation on the waterlogged area is off in this example. Switch it on to see how much irrigation is held.");
+          lines.push(w.rain.used
+            ? `Of the ${n(w.rain.potentialL)} L that can reach storage, ${n(w.rain.storedL)} L fits in the tank. Check stored water quality before using it for irrigation.`
+            : `Roof collection could supply up to ${n(w.rain.potentialL)} L in this example. Stored rain is switched off.`);
+          lines.push("Check soil moisture and where water drains before irrigating again. Keep field runoff away from the roof tank and slow it at the field edge with ground cover or a vegetated buffer.");
+          if (w.waterloggedAreaIrrigationHeld) lines.push(`The irrigation hold leaves ${n(w.irrigationHeldL)} L/day unapplied. Stored rain and Ma Hawa displace ${n(w.wellWaterDisplacedL)} L/day of well water for the irrigation that still runs.`);
         } else if (w.weather === "humid") {
-          lines.push("Small droplets entering the machine are moisture from the air. The output you chose per machine is an assumption you set, not a forecast.");
+          lines.push("Compare the published maximum and reference condition with the same fleet. Measure actual production and energy at the farm alongside temperature and humidity.");
         } else {
           lines.push(`Sources for this plot: Ma Hawa ${n(s.maHawa)}, stored rain ${n(s.storedRain)}, well ${n(s.well)} L/day.`);
+          lines.push(`The dry-spell scenario avoids an assumed ${n(w.avoidableIrrigationLitresPerDay ?? 0)} L/day of irrigation losses. Check root-zone moisture and salt before changing a drip schedule.`);
         }
         lines.push("Weather values and water inputs are examples. Real rainfall, tank levels and soil readings need to be measured.");
         return lines;

@@ -74,6 +74,32 @@ test("holding irrigation on the waterlogged area lowers demand, and the saving i
   assert.equal(open.heldIrrigationL, 0);
 });
 
+test("dry-spell conservation changes only the selected farm and is separate from source substitution", () => {
+  const dry = { ...DEFAULT_WEATHER, conservationPct: 10, hold: true };
+  const result = weatherPlan(data, ten, dry, PLOT);
+  const unadjusted = weatherPlan(data, ten, DEFAULT_WEATHER, PLOT);
+  assert.equal(result.baselineIrrigationL, 12500);
+  assert.equal(result.conservedIrrigationL, 1250);
+  assert.equal(result.sources.total, 11250);
+  assert.equal(result.heldIrrigationL, 0);
+  assert.equal(result.wellDisplacedL, result.row.given + result.row.rain);
+  assert.equal(weatherFacts(result).avoidableIrrigationLitresPerDay, 1250);
+  for (const row of unadjusted.plan.rows.filter(({ id }) => id !== PLOT)) {
+    assert.equal(result.plan.rows.find(({ id }) => id === row.id).demand, row.demand);
+  }
+  assert.equal(weatherPlan(data, ten, storm({ conservationPct: 10 }), PLOT).conservedIrrigationL, 0);
+  assert.throws(() => validateWeather({ conservationPct: 31 }), RangeError);
+});
+
+test("runoff protection is illustrative and leaves rain volumes and the allocation unchanged", () => {
+  const bare = weatherPlan(data, ten, storm(), PLOT);
+  const protectedField = weatherPlan(data, ten, storm({ runoffProtection: true }), PLOT);
+  assert.deepEqual(protectedField.event, bare.event);
+  assert.deepEqual(protectedField.plan, bare.plan);
+  assert.deepEqual(weatherFacts(protectedField).runoff, { protectionShown: true, diagramOnly: true });
+  assert.throws(() => validateWeather({ runoffProtection: "true" }), RangeError);
+});
+
 test("the Ma Hawa machine is on standby when stored rain covers the need or nothing is irrigated", () => {
   const covered = weatherPlan(data, ten, storm({ day: 2, tankFreeL: 90000, roofM2: 5000, rainMm: 100 }), PLOT);
   assert.equal(covered.row.given, 0);

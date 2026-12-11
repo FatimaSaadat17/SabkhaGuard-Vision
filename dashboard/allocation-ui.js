@@ -1,9 +1,9 @@
 // Controls beside the 3D model: fleet size, plot picker, "Run pipeline agent", the 25-plot table and CSV.
 // All volumes come from calculateWaterPlan() in water-allocation.mjs. This file only wires the page.
-import { calculateWaterPlan, DEFAULT_SCENARIO, MAX_UNITS, planNotes } from "./water-allocation.mjs";
+import { DEFAULT_SCENARIO, MAX_UNITS } from "./water-allocation.mjs";
 import { plotFacts } from "./allocation-story.mjs";
-import { DEFAULT_DAY, DEFAULT_WEATHER, weatherFacts, weatherPlan } from "./weather-model.mjs";
-import { weatherStory } from "./weather-story.mjs";
+import { DEFAULT_DAY, DEFAULT_WEATHER, weatherFacts, weatherPlan } from "./weather-model.mjs?v=20261211-farm-actions";
+import { weatherStory } from "./weather-story.mjs?v=20261211-farm-actions";
 
 const byId = (id) => document.getElementById(id);
 const n0 = (value) => Math.round(value).toLocaleString("en-US");
@@ -30,8 +30,10 @@ export async function createAllocationUI({ onChange }) {
   const custom = byId("alloc-custom");
   const wx = {
     modes: [...document.querySelectorAll("[data-weather-mode]")],
+    ratings: [...document.querySelectorAll("[data-wx-basis]")],
     day: byId("wx-day"), rain: byId("wx-rain"), roof: byId("wx-roof"), capture: byId("wx-capture"), tank: byId("wx-tank"),
     use: byId("wx-use"), pool: byId("wx-pool"), hold: byId("wx-hold"), error: byId("wx-error"),
+    conserve: byId("wx-conserve"), runoff: byId("wx-runoff"),
   };
 
   units.max = MAX_UNITS;
@@ -40,6 +42,7 @@ export async function createAllocationUI({ onChange }) {
   net.value = DEFAULT_SCENARIO.netPercent;
 
   let data;
+  let scenario = DEFAULT_SCENARIO;
   let plan;
   let weather = { ...DEFAULT_WEATHER };
   let result; // weatherPlan(): the optimizer plan plus the rain tank for the selected plot
@@ -48,7 +51,7 @@ export async function createAllocationUI({ onChange }) {
   let active = false;
   let pending = null;
 
-  const state = () => ({ plan, plotId, scenario: plan?.scenario, weather: result?.weather, result, story });
+  const state = () => ({ plan, plotId, scenario, weather: result?.weather, result, story });
 
   // Humid days have no rain event, so the stored-rain ledger is switched off for that scenario.
   const effectiveWeather = () => (weather.mode === "humid" ? { ...weather, useRain: false } : weather);
@@ -63,6 +66,14 @@ export async function createAllocationUI({ onChange }) {
 
   function setText(id, text) { byId(id).textContent = text; }
 
+  function renderDescriptions(id, entries) {
+    byId(id).replaceChildren(...entries.map(([name, description]) => {
+      const wrap = document.createElement("div");
+      wrap.append(Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: description }));
+      return wrap;
+    }));
+  }
+
   // Words around the 3D scene. They come from weatherStory(), so the panel, the labels and the table agree.
   function renderWeather() {
     journey.dataset.weather = weather.mode;
@@ -73,19 +84,38 @@ export async function createAllocationUI({ onChange }) {
     setText("wx-plot", plotId);
     setText("wx-day-text", story.dayText);
     setText("wx-pool-value", `${weather.poolPct}%`);
+    setText("wx-conserve-value", `${weather.conservationPct}%`);
+    setText("wx-conserve-result", `${n0(result.baselineIrrigationL)} → ${n0(result.sources.total)} L/day applied in this example. Check crop moisture and salt before changing the schedule.`);
+    if (story.outputComparison) {
+      setText("wx-supply-reference", `${n0(story.outputComparison.reference)} L/day`);
+      setText("wx-supply-maximum", `${n0(story.outputComparison.maximum)} L/day`);
+      setText("wx-humid-result", `Current setting shares ${n0(plan.summary.allocated)} L/day of Ma Hawa water. ${n0(story.outputComparison.unused)} L/day remains unallocated.`);
+      wx.ratings.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.wxBasis === scenario.basis)));
+    }
+    if (weather.mode === "rain") {
+      const route = byId("wx-runoff-route");
+      route.dataset.protected = String(weather.runoffProtection);
+      const stops = weather.runoffProtection ? ["Field runoff", "Vegetated buffer", "Inspect the outlet"] :
+        ["Bare field", "Runoff and sediment", "Nearby water"];
+      route.replaceChildren(...stops.map((label, i) => {
+        const item = document.createElement("li");
+        if (i > 0) item.append(Object.assign(document.createElement("i"), { textContent: "→", ariaHidden: "true" }));
+        item.append(Object.assign(document.createElement("span"), { textContent: label }));
+        return item;
+      }));
+      setText("wx-runoff-note", weather.runoffProtection ? "A buffer may slow runoff and trap sediment. Open Pooling in the walkthrough to see the illustrative path." :
+        "Open Pooling in the walkthrough to see the flow. Try adding a buffer to see where runoff could be slowed.");
+    }
     byId("wx-checklist").replaceChildren(...items(story.checklist));
+    renderDescriptions("wx-responses", story.responses);
     setText("wx-who", story.who);
-    byId("wx-pilot").replaceChildren(...story.pilot.map(([name, how]) => {
-      const wrap = document.createElement("div");
-      wrap.append(Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: how }));
-      return wrap;
-    }));
+    renderDescriptions("wx-pilot", story.pilot);
     byId("wx-provenance").replaceChildren(...story.provenance.map(({ label, detail }) => Object.assign(document.createElement("li"), { textContent: label, title: detail })));
     byId("journey").setAttribute("data-wx-summary", story.summaryText);
   }
 
   function recompute() {
-    result = weatherPlan(data, plan.scenario, effectiveWeather(), plotId);
+    result = weatherPlan(data, scenario, effectiveWeather(), plotId);
     plan = result.plan;
     story = weatherStory(result);
   }
@@ -103,7 +133,7 @@ export async function createAllocationUI({ onChange }) {
       tr.dataset.plot = row.id;
       tr.tabIndex = 0;
       tr.setAttribute("aria-selected", String(row.id === plotId));
-      const cells = [row.rank, row.id, `${n2(row.overlapPct)}%`, n0(row.required), n0(row.given), n0(row.groundwater), n2(row.mixedEcw), row.status];
+      const cells = [row.rank, row.id, `${n2(row.overlapPct)}%`, n0(row.required), n0(row.given), n0(row.rain), n0(row.groundwater), n2(row.mixedEcw), row.status];
       tr.append(...cells.map((text) => Object.assign(document.createElement("td"), { textContent: text })));
       const pick = () => select(row.id);
       tr.addEventListener("click", pick);
@@ -119,12 +149,17 @@ export async function createAllocationUI({ onChange }) {
   }
 
   function changed() {
+    pending?.abort();
+    pending = null;
     recompute();
     renderTable();
     renderWeather();
     plots.value = plotId;
     rows.querySelectorAll("tr").forEach((tr) => tr.setAttribute("aria-selected", String(tr.dataset.plot === plotId)));
     publish();
+    const valid = form.checkValidity() && wx.error.hidden;
+    run.disabled = download.disabled = ask.disabled = !valid;
+    showRecs([], "Run the pipeline agent to review this plot and weather scenario.");
     onChange(state());
   }
 
@@ -138,8 +173,7 @@ export async function createAllocationUI({ onChange }) {
     const valid = form.checkValidity();
     error.hidden = valid;
     error.textContent = valid ? "" : `Enter a whole number of machines from 0 to ${MAX_UNITS}${basis.value === "custom" ? " and an output from 0 to 6,000 L/day" : ""}.`;
-    run.disabled = !valid;
-    download.disabled = !valid;
+    run.disabled = download.disabled = ask.disabled = !valid || !wx.error.hidden;
     return valid ? { units: units.valueAsNumber, basis: basis.value, netPercent: net.valueAsNumber, ...(basis.value === "custom" ? { outputPerUnit: custom.valueAsNumber } : {}) } : null;
   }
 
@@ -148,37 +182,43 @@ export async function createAllocationUI({ onChange }) {
     byId("alloc-custom-wrap").hidden = basis.value !== "custom";
     pending?.abort();
     pending = null;
-    const scenario = readScenario();
-    if (!scenario || !data) return;
-    plan = calculateWaterPlan(data, scenario);
-    showRecs(planNotes(plan), "Calculated in your browser. Run the pipeline agent to have Qwen review this scenario.");
+    const nextScenario = readScenario();
+    if (!nextScenario || !data) return;
+    scenario = nextScenario;
     changed();
   }
 
   // Weather controls: validate in the browser with the same limits the server enforces.
   function readWeather() {
-    const next = {
-      ...weather, day: wx.day.valueAsNumber, rainMm: wx.rain.valueAsNumber, roofM2: wx.roof.valueAsNumber, capturePct: wx.capture.valueAsNumber,
-      tankFreeL: wx.tank.valueAsNumber, useRain: wx.use.checked, poolPct: wx.pool.valueAsNumber, hold: wx.hold.checked,
-    };
-    const valid = [wx.rain, wx.roof, wx.capture, wx.tank].every((input) => input.checkValidity() && input.value !== "");
+    const rainy = weather.mode === "rain";
+    const valid = !rainy || [wx.rain, wx.roof, wx.capture, wx.tank].every((input) => input.checkValidity() && input.value !== "");
     wx.error.hidden = valid;
     wx.error.textContent = valid ? "" : "Rain 0–200 mm, roof 0–5,000 m², capture 0–100% (whole number), free tank space 0–100,000 L.";
-    if (!valid) return;
-    weather = next;
-    pending?.abort();
-    pending = null;
+    if (!valid) {
+      pending?.abort();
+      pending = null;
+      run.disabled = download.disabled = ask.disabled = true;
+      return;
+    }
+    weather = { ...weather, day: wx.day.valueAsNumber, useRain: wx.use.checked, conservationPct: wx.conserve.valueAsNumber,
+      ...(rainy ? { rainMm: wx.rain.valueAsNumber, roofM2: wx.roof.valueAsNumber, capturePct: wx.capture.valueAsNumber,
+        tankFreeL: wx.tank.valueAsNumber, poolPct: wx.pool.valueAsNumber, hold: wx.hold.checked, runoffProtection: wx.runoff.checked } : {}) };
+    if (!data) return;
     changed();
   }
 
   function setWeatherMode(mode) {
     if (!["dry", "humid", "rain"].includes(mode) || mode === weather.mode) return;
     weather = { ...weather, mode, day: DEFAULT_DAY[mode], hold: mode === "rain" ? weather.hold : false };
+    if (mode === "rain") {
+      wx.rain.value = weather.rainMm;
+      wx.roof.value = weather.roofM2;
+      wx.capture.value = weather.capturePct;
+      wx.tank.value = weather.tankFreeL;
+    }
     wx.day.value = weather.day;
     wx.hold.checked = weather.hold;
-    pending?.abort();
-    pending = null;
-    changed();
+    readWeather();
   }
 
   async function review() {
@@ -191,7 +231,7 @@ export async function createAllocationUI({ onChange }) {
     try {
       const response = await fetch("/api/allocation-plan", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...plan.scenario, weather: effectiveWeather(), plotId }), signal: request.signal,
+        body: JSON.stringify({ ...scenario, weather: result.weather, plotId }), signal: request.signal,
       });
       if (!response.ok) throw new Error("Pipeline API unavailable.");
       const result = await response.json();
@@ -206,19 +246,19 @@ export async function createAllocationUI({ onChange }) {
       };
       showRecs(result.recommendations, messages[result.agent] ?? messages.unavailable, steps);
     } catch {
-      if (pending === request) showRecs(planNotes(plan), "The hosted review could not run. The browser calculation is ready. Use the Vercel deployment to try Qwen.");
+      if (pending === request) showRecs(story.checklist, "The hosted review could not run. The browser’s calculation and field checks are ready.");
     } finally {
       clearTimeout(timer);
       if (pending === request) {
         pending = null;
-        run.disabled = !form.checkValidity();
+        run.disabled = !form.checkValidity() || !wx.error.hidden;
       }
     }
   }
 
   function saveCsv() {
-    const lines = [["data_status", "priority_rank", "plot_id", "community", "map_overlap_pct", "freshwater_needed_l_day", "freshwater_allocated_l_day", "well_water_l_day", "mix_ecw_ds_m", "target_ecw_ds_m", "result"]];
-    for (const row of plan.rows) lines.push([plan.dataStatus, row.rank, row.id, row.community, row.overlapPct, row.required, row.given, row.groundwater.toFixed(2), row.mixedEcw.toFixed(3), row.targetEcw, row.status]);
+    const lines = [["data_status", "priority_rank", "plot_id", "community", "map_overlap_pct", "freshwater_needed_l_day", "freshwater_allocated_l_day", "well_water_l_day", "mix_ecw_ds_m", "target_ecw_ds_m", "result", "stored_rain_l_day", "applied_irrigation_l_day", "weather_example"]];
+    for (const row of plan.rows) lines.push([plan.dataStatus, row.rank, row.id, row.community, row.overlapPct, row.required, row.given, row.groundwater.toFixed(2), row.mixedEcw.toFixed(3), row.targetEcw, row.status, row.rain, row.demand, weather.mode]);
     const csv = lines.map((line) => line.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     Object.assign(document.createElement("a"), { href: url, download: "sabkhaguard-mock-allocation.csv" }).click();
@@ -230,14 +270,22 @@ export async function createAllocationUI({ onChange }) {
     const opener = document.querySelector("[data-guide-open]");
     if (byId("agent-guide")?.dataset.open !== "true") opener?.click();
     const input = byId("agent-question");
-    input.value = `Does the blend for plot ${plotId} reach its salt target, and why?`;
+    input.value = {
+      dry: `How could plot ${plotId} avoid wasting irrigation water during this dry spell while managing salt?`,
+      humid: `During this humid spell, what does the selected rating mean for plot ${plotId}, and what should we measure?`,
+      rain: `What should we check first on plot ${plotId} after rain to protect crops and nearby water?`,
+    }[weather.mode];
     byId("agent-form")?.requestSubmit();
   }
 
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("input", update);
   wx.modes.forEach((button) => button.addEventListener("click", () => setWeatherMode(button.dataset.weatherMode)));
-  [wx.day, wx.rain, wx.roof, wx.capture, wx.tank, wx.use, wx.pool, wx.hold].forEach((input) => input.addEventListener("input", readWeather));
+  wx.ratings.forEach((button) => button.addEventListener("click", () => {
+    basis.value = button.dataset.wxBasis;
+    update();
+  }));
+  [wx.day, wx.rain, wx.roof, wx.capture, wx.tank, wx.use, wx.pool, wx.hold, wx.conserve, wx.runoff].forEach((input) => input.addEventListener("input", readWeather));
   plots.addEventListener("change", () => select(plots.value));
   run.addEventListener("click", review);
   download.addEventListener("click", saveCsv);
@@ -246,13 +294,12 @@ export async function createAllocationUI({ onChange }) {
   const response = await fetch("data/allocation-farms.json");
   if (!response.ok) throw new Error("Allocation inputs could not be loaded.");
   data = await response.json();
-  plan = calculateWaterPlan(data, DEFAULT_SCENARIO);
-  if (!plan.rows.some((row) => row.id === plotId)) plotId = plan.rows[0].id;
-  fillPicker();
   recompute();
+  plotId = result.plotId;
+  fillPicker();
   renderTable();
   renderWeather();
-  showRecs(planNotes(plan), "Calculated in your browser. Run the pipeline agent to have Qwen review this scenario.");
+  showRecs([], "Run the pipeline agent to review this plot and weather scenario.");
 
   return {
     state,

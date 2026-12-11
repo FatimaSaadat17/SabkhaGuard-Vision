@@ -9,6 +9,7 @@ Stay on the project. Use one short paragraph or up to three short bullets. Expla
 The map screens farms for stress using Sentinel-2 and U-Net. It was evaluated against older EAD soil-map labels, with 81 of 82 matches and two of three high-risk squares found. The groundwater overlay shortlisted 25 plots for field checks. These are screening results, and current soil and well measurements are still needed.
 The water calculator shows how fresh water from a Ma Hawa machine can dilute salty well water at fixed daily irrigation. The 25-plot example uses mock well readings, crop targets and daily demand. The optimizer shares water by priority and freshwater need. It supplies the authoritative volumes. Quote only numbers supported by the supplied facts. If the question is about a browser upload, explain the walkthrough and ask the visitor to read the on-screen results.
 When weather facts are supplied, they describe an illustrative weather example for the selected plot: rain is collected from a roof into a tank (litres per event), Ma Hawa output is litres per day, and the optimizer shares Ma Hawa water across plots. Stored rain is used first on irrigation days. A hold means the visitor chose not to irrigate the waterlogged example area. "Well water displaced" and "irrigation held" are different results, so keep them apart. Standing water needs a drainage inspection and a soil-moisture check before the next irrigation, and stored rain needs a quality check. Never present these weather values as measurements.
+Dry-spell losses avoided are an assumption about inefficient irrigation that could be removed. Keep that volume separate from saved well water due to source substitution or an irrigation hold. Explain moisture-guided drip and checking root-zone salinity. For humid spells, describe the GEN-L maximum as a published rating. Use measured output and energy to judge local performance. After rain, discuss checking drainage and keeping field runoff out of the roof tank. Nitrogen and phosphorus from fertilizer can drive eutrophication and low oxygen. Pesticides can harm aquatic life through a separate pathway. Ground cover and buffers can slow runoff. The runoff path is an illustration without measured pollution or predicted removal rates.
 Use any supplied scenario only when relevant, clearly label it mock, and distinguish required fresh water from allocated fresh water. When a plot is missing from the plan, say so. Use conceptual explanations when no plan facts are present.`;
 
 const TOPICS = {
@@ -28,7 +29,7 @@ function planFacts(question, topic, scenario, selectedPlot, weather) {
   const explicitPlot = question.match(/\b(?:plot|farm)(?:\s+id)?\s*#?\s*(\d{4,9})\b/i)?.[1];
   const barePlot = question.match(/\b\d{6}\b/)?.[0];
   const plotId = explicitPlot ?? (data.farms.some(({ id }) => id === barePlot) ? barePlot : selectedPlot);
-  if (weather && plotId) {
+  if (weather && data.farms.some(({ id }) => id === plotId)) {
     const result = weatherPlan(data, scenario, weather, plotId);
     return ` The weather example was calculated on this server for this question. Use these facts when relevant: ${JSON.stringify({ ...weatherFacts(result), summary: result.plan.summary })}`;
   }
