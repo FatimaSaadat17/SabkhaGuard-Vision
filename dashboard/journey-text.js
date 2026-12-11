@@ -1,5 +1,5 @@
 // Text-only version of the allocation walkthrough, for browsers without WebGL.
-import { createAllocationUI } from "./allocation-ui.js?v=20261211-farm-actions";
+import { createAllocationUI } from "./allocation-ui.js?v=20261211-site-weather";
 
 const $ = (id) => document.getElementById(id);
 const journey = $("journey");

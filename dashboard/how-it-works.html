@@ -6,11 +6,13 @@
   <title>SabkhaGuard · Follow one sample farm</title>
   <link rel="icon" href="data:,">
   <link rel="preload" href="assets/fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="pipeline.css?v=20261210-redesign">
+  <link rel="stylesheet" href="pipeline.css?v=20261211-site-weather">
+  <link rel="stylesheet" href="site-weather.css?v=20261211-site-weather">
   <script src="vendor/geotiff.js" defer></script>
   <script src="local-guide.js?v=20261210-groq" defer></script>
   <script src="agent-client.js?v=20261210-groq" defer></script>
   <script src="pipeline.js?v=20261210-groq" defer></script>
+  <script type="module" src="site-weather.js?v=20261211-site-weather"></script>
 </head>
 <body>
   <header class="top">
@@ -21,6 +23,22 @@
       <a class="pill" href="index.html">Back to the main page</a>
     </div>
   </header>
+
+  <div class="weather-bar">
+    <div class="weather-bar-inner">
+      <label for="site-weather">Weather demo</label>
+      <div class="weather-picker">
+        <input id="site-weather" type="range" min="0" max="2" value="0" aria-valuetext="Dry spell">
+        <div class="weather-stops" role="group" aria-label="Choose weather directly">
+          <button type="button" data-weather-stop="dry" aria-pressed="true">Dry</button>
+          <button type="button" data-weather-stop="humid" aria-pressed="false">Humid</button>
+          <button type="button" data-weather-stop="rain" aria-pressed="false">Rainy</button>
+        </div>
+      </div>
+      <p class="weather-brief" id="site-weather-preview">Save water with moisture-guided drip irrigation.</p>
+      <a class="weather-jump" href="index.html#allocation">3D demo <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
 
   <nav class="rail" id="rail" aria-label="Steps"></nav>
 
