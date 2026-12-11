@@ -1,6 +1,7 @@
 import data from "../dashboard/data/allocation-farms.json" with { type: "json" };
 import { calculateWaterPlan, planNotes, validateScenario } from "../dashboard/water-allocation.mjs";
 import { validateWeather, weatherFacts, weatherPlan } from "../dashboard/weather-model.mjs";
+import { weatherStory } from "../dashboard/weather-story.mjs";
 import { askGroq, GROQ_MODEL } from "../server/groq.mjs";
 
 const TOOL = {
@@ -31,7 +32,7 @@ function toolResult(plan, weather) {
 async function runAgent(key, scenario, getPlan, getWeather) {
   const signal = AbortSignal.timeout(12000);
   const messages = [
-    { role: "system", content: "You coordinate a mock Liwa farm-water planning demo. Call the allocation tool for the selected scenario. The tool alone calculates quantities. After the tool returns, reply in valid JSON with a bullets array of exactly three brief strings. Cover who to check first, how the available water affects target attainment, and which field measurements to collect. Use the returned scenario and results. Leave out all numbers and plot IDs because the dashboard shows the exact figures. Treat the plan as an example and use plain English. If a weatherExample is returned, tie the advice to it: after rain, mention the waterlogged example area and a drainage check before irrigating, a soil-moisture check, checking stored rainwater quality before use, and rechecking soil salinity afterwards. Explain a Ma Hawa machine on standby when stored rain covers the need, and keep irrigation held and well water displaced as separate ideas. Weather values are illustrations, not measurements." },
+    { role: "system", content: "You coordinate a mock Liwa farm-water planning demo. Call the allocation tool for the selected scenario. The tool alone calculates quantities. Reply in valid JSON with a bullets array of exactly three brief strings. Explain the farm action, the effect on the water plan, and what to measure. Use plain English and leave out numbers because the dashboard supplies them. For rain, check soil moisture and drainage, keep roof water and field runoff separate, and explain a runoff protection option. Fertilizer nutrients can cause algal blooms. Pesticides pose a separate water-quality risk. The runoff diagram has no pollutant measurements. In dry mode, discuss root-zone moisture and drip scheduling, and keep assumed losses avoided separate from well water displaced by alternate sources. In humid mode, compare the chosen output with logged temperature, humidity, energy and delivered water. The manufacturer's maximum is a rating. Treat all weather results as examples." },
     { role: "user", content: `Run the mock allocation and recommend next checks for this demo scenario: ${JSON.stringify(scenario)}` },
   ];
   const choice = await askGroq(key, {
@@ -93,5 +94,7 @@ export async function POST(request) {
     }
   }
   const calculated = getPlan();
-  return json({ plan: calculated, recommendations: planNotes(calculated), agent: key ? "unavailable" : "not-configured", ...(weather ? { weather: weatherFacts(getWeather()) } : {}) });
+  const weatherRun = getWeather();
+  const recommendations = weatherRun ? weatherStory(weatherRun).checklist : planNotes(calculated);
+  return json({ plan: calculated, recommendations, agent: key ? "unavailable" : "not-configured", ...(weatherRun ? { weather: weatherFacts(weatherRun) } : {}) });
 }

@@ -9,8 +9,8 @@ const canDraw = (() => {
   }
 })();
 if (canDraw && !new URLSearchParams(location.search).has("nowebgl")) {
-  import("./journey3d.js?v=20261211-weather");
+  import("./journey3d.js?v=20261211-farm-actions");
 } else {
   document.getElementById("journey-fallback")?.removeAttribute("hidden");
-  import("./journey-text.js?v=20261211-weather");
+  import("./journey-text.js?v=20261211-farm-actions");
 }

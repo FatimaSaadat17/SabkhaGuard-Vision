@@ -1,11 +1,10 @@
-// Weather scenarios for one selected plot. Every figure for the shared Ma Hawa supply comes from
-// calculateWaterPlan() in water-allocation.mjs. This file only adds three explicit, labelled inputs
-// the visitor controls: stored rainwater, a hold on irrigating a waterlogged area, and the day of the example.
-// All rain, tank, roof and pooling values are examples, not measurements.
+// Weather scenarios for one selected plot. The shared optimizer distributes Ma Hawa water after
+// accounting for mock storage, irrigation holds and avoidable irrigation losses.
 import { calculateWaterPlan } from "./water-allocation.mjs";
 
 export const WEATHER_MODES = Object.freeze(["dry", "humid", "rain"]);
 export const MAX_DAY = 7;
+export const MAX_CONSERVATION_PCT = 30;
 // Day 1 is the storm. After a storm the soil is checked first, so irrigation resumes on day 2.
 export const FIRST_IRRIGATION_DAY = 2;
 
@@ -19,6 +18,8 @@ export const DEFAULT_WEATHER = Object.freeze({
   useRain: true,
   poolPct: 20,
   hold: false,
+  conservationPct: 0,
+  runoffProtection: false,
 });
 
 // Each scenario opens on the day that tells its story.
@@ -34,7 +35,7 @@ const bound = (value, min, max, name, integer = false) => {
 export function validateWeather(input = {}) {
   const w = { ...DEFAULT_WEATHER, ...(input ?? {}) };
   if (!WEATHER_MODES.includes(w.mode)) throw new RangeError("Choose dry, humid or rain.");
-  if (typeof w.useRain !== "boolean" || typeof w.hold !== "boolean") throw new RangeError("Switches must be true or false.");
+  if ([w.useRain, w.hold, w.runoffProtection].some((value) => typeof value !== "boolean")) throw new RangeError("Switches must be true or false.");
   return {
     mode: w.mode,
     day: bound(w.day, 1, MAX_DAY, "Day", true),
@@ -45,6 +46,8 @@ export function validateWeather(input = {}) {
     useRain: w.useRain,
     poolPct: bound(w.poolPct, 0, 90, "Waterlogged share", true),
     hold: w.hold,
+    conservationPct: bound(w.conservationPct, 0, MAX_CONSERVATION_PCT, "Avoidable irrigation share", true),
+    runoffProtection: w.runoffProtection,
   };
 }
 
@@ -78,10 +81,12 @@ export function rainLedger(weather, needL) {
 export function weatherPlan(data, scenario, weatherInput, plotId) {
   const weather = validateWeather(weatherInput);
   const farm = data.farms.find(({ id }) => id === plotId) ?? data.farms[0];
-  const heldShare = weather.hold ? weather.poolPct / 100 : 0;
-  // A hold is an explicit choice by the visitor: the waterlogged part of the plot is not irrigated.
-  const adjusted = heldShare > 0
-    ? { ...data, farms: data.farms.map((item) => (item.id === farm.id ? { ...item, demand: Math.round(item.demand * (1 - heldShare) * 100) / 100 } : item)) }
+  const heldShare = weather.mode === "rain" && weather.hold ? weather.poolPct / 100 : 0;
+  const conservedShare = weather.mode === "dry" ? weather.conservationPct / 100 : 0;
+  const heldIrrigationL = round2(farm.demand * heldShare);
+  const conservedIrrigationL = round2(farm.demand * conservedShare);
+  const adjusted = heldIrrigationL + conservedIrrigationL > 0
+    ? { ...data, farms: data.farms.map((item) => item.id === farm.id ? { ...item, demand: round2(farm.demand - heldIrrigationL - conservedIrrigationL) } : item) }
     : data;
   const baseline = calculateWaterPlan(adjusted, scenario);
   const base = baseline.rows.find(({ id }) => id === farm.id);
@@ -93,8 +98,6 @@ export function weatherPlan(data, scenario, weatherInput, plotId) {
   const rainForPlan = preview ? Math.min(today.endL, need) : today.withdrawnL;
   const plan = calculateWaterPlan(adjusted, scenario, { prefilled: { [farm.id]: rainForPlan } });
   const row = plan.rows.find(({ id }) => id === farm.id);
-  const heldIrrigationL = round2(farm.demand * heldShare);
-
   const covered = row.fullRequired > 0 && row.fullRequired - row.rain <= 0.005;
   const standby = row.alreadyMeetsTarget ? { state: "standby", reason: "no-need" }
     : row.given > 0.005 ? { state: "active", reason: "supplying" }
@@ -108,7 +111,7 @@ export function weatherPlan(data, scenario, weatherInput, plotId) {
     sources: { mahawa: row.given, rain: row.rain, well: row.groundwater, total: round2(row.demand) },
     // Compared with supplying the same irrigation entirely from the well.
     wellDisplacedL: round2(row.given + row.rain),
-    heldIrrigationL, standby,
+    baselineIrrigationL: farm.demand, conservedIrrigationL, heldIrrigationL, standby,
     // With a hold, the waterlogged area takes no irrigation at all, so nothing is drawn from any source for it.
     areaStandby: heldShare > 0,
   };
@@ -127,8 +130,11 @@ export function weatherFacts(result) {
     tank: { startL: ledger.startL, addedL: ledger.addedL, withdrawnL: ledger.withdrawnL, remainingL: ledger.endL },
     sourcesLitresPerDay: { maHawa: sources.mahawa, storedRain: sources.rain, well: round2(sources.well) },
     wellWaterDisplacedL: result.wellDisplacedL,
+    baselineIrrigationLitresPerDay: result.baselineIrrigationL,
+    avoidableIrrigationLitresPerDay: result.conservedIrrigationL,
     irrigationHeldL: result.heldIrrigationL,
-    poolingArea: { exampleSharePct: weather.poolPct, irrigationHeld: weather.hold, needsDrainageCheck: weather.mode === "rain" },
+    poolingArea: { exampleSharePct: weather.poolPct, irrigationHeld: result.areaStandby, needsDrainageCheck: weather.mode === "rain" && weather.poolPct > 0 },
+    runoff: { protectionShown: weather.mode === "rain" && weather.runoffProtection, diagramOnly: true },
     maHawaMachine: result.standby, waterloggedAreaIrrigationHeld: result.areaStandby,
   };
 }

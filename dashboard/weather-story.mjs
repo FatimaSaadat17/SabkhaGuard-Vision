@@ -2,7 +2,7 @@
 // weatherPlan() result (and through it the optimizer), so the panel, the 3D labels, the table and
 // the agents agree. The weather itself is an illustrative example, not a measurement.
 import { allocationStory } from "./allocation-story.mjs";
-import { outputPerMachine } from "./water-allocation.mjs";
+import { outputPerMachine, SUPPLY_BASES } from "./water-allocation.mjs";
 
 export const MODE_NAMES = { dry: "Dry spell", humid: "Warm, humid day", rain: "After heavy rain" };
 
@@ -16,6 +16,33 @@ export const STEP_KEYS = {
 const n0 = (value) => Math.round(value).toLocaleString("en-US");
 const n2 = (value) => (Math.round(value * 100) / 100).toFixed(2);
 const litres = (value, unit = "L") => `${n0(value)} ${unit}`;
+
+const FARM_RESPONSES = {
+  dry: [
+    ["Water when roots need it", "Check soil moisture by zone, then schedule drip irrigation around crop needs. Repair leaks and blocked emitters so each zone gets the intended amount."],
+    ["Keep water in the soil", "Use suitable mulch to slow evaporation. Track root-zone salt as well as moisture so efficiency changes still leave enough water to manage salt."],
+    ["Save roof rain for later", "Store clean roof runoff in a covered tank and reserve it for a nursery or young palms when rain is scarce. Check water quality and size storage against measured rainfall."],
+  ],
+  humid: [
+    ["Use suitable operating hours", "Log temperature, humidity, litres produced and electricity together. Use measured output to identify the hours when the machine is most useful."],
+    ["Compare the two ratings", "Try the published maximum and the reference condition with the same fleet. Compare how much reaches priority plots and how much remains in the supply."],
+    ["Match output to farm needs", "Store usable water during productive hours. Prioritize young palms or nursery stock when spreading the available water across every crop would leave the target unmet."],
+  ],
+  rain: [
+    ["Protect roots from standing water", "Mark the areas that stay wet and check soil moisture before restarting irrigation there. Arrange a field drainage check and recheck soil salt after the event."],
+    ["Collect roof water separately", "Screen gutters for debris, divert the first dirty roof runoff, and use a covered tank with an overflow route. Test the stored water before using it on crops."],
+    ["Slow runoff at the field edge", "Consider ground cover and a vegetated buffer at the field edge. Plan fertilizer and pesticide applications around rain forecasts and applicable label directions."],
+  ],
+};
+
+const PILOT_CHECKS = {
+  dry: [["Water applied by zone", "Compare flow-meter readings for the same crop and weather."],
+    ["Crop and soil response", "Track root-zone moisture, crop condition and soil salt during the trial."]],
+  humid: [["Litres and energy", "Log actual output and electricity alongside temperature and humidity."],
+    ["Well water used", "Compare well meter readings for an equivalent irrigation plan."]],
+  rain: [["Litres collected", "Read the roof-water tank after the storm and record overflow."],
+    ["Pooling and runoff", "Record how long water stands and where it leaves the plot. Arrange water tests where an outlet could affect shared water."]],
+};
 
 export function weatherStory(result) {
   const { weather, row, plan, sources, ledger, event, standby, preview, irrigationDay } = result;
@@ -34,6 +61,7 @@ export function weatherStory(result) {
   const tankBefore = ledger.startL;
   const stormStored = weather.useRain ? event.storedL : 0;
   const stormDay = result.history[0];
+  const pooledArea = weather.poolPct > 0;
   const labels = {
     ...base.labels,
     fresh: ["Ma Hawa", `${n0(sources.mahawa)} L/day`],
@@ -45,7 +73,7 @@ export function weatherStory(result) {
     stored: ["Stored", `+${n0(stormStored)} L`],
     overflow: ["Overflow", `${n0(weather.useRain ? event.overflowL : 0)} L`],
     rainOut: ["Stored rain", `${n0(sources.rain)} L used`],
-    pool: weather.hold ? ["4 · Irrigation held", `${weather.poolPct}% of plot`] : ["4 · Standing water", "needs a drainage check"],
+    pool: result.areaStandby ? ["4 · Irrigation held", `${weather.poolPct}% of plot`] : ["4 · Standing water", pooledArea ? "needs a drainage check" : "none in this example"],
     air: ["Air moisture", `${n0(plan.summary.available)} L/day`],
     check: [`${mode === "rain" ? 5 : 4} · Mix ${n2(row.mixedEcw)} dS/m`, `target ${n2(row.targetEcw)} · ${base.result.short}`],
     standby: standby.state === "standby",
@@ -73,17 +101,23 @@ export function weatherStory(result) {
     base.result.text,
     "Well displaced is measured against supplying the same irrigation entirely from the well.",
   ];
+  if (mode === "dry") {
+    checkData.push(["Avoidable irrigation (example)", litres(result.conservedIrrigationL, "L/day")]);
+    checkPoints.push("The dry-spell control represents avoidable losses. A pilot would check crop moisture and salt before reducing irrigation.");
+  }
   const heldLine = result.heldIrrigationL > 0 ? `Irrigation held on the waterlogged area: ${litres(result.heldIrrigationL, "L/day")} not applied. This is a separate saving.` : null;
   if (heldLine) checkPoints.push(heldLine);
 
   const poolPoints = [
-    `In this example ${weather.poolPct}% of plot ${row.id} is a low area where rain stands. It is an illustration, not a surveyed spot.`,
+    pooledArea ? `In this example ${weather.poolPct}% of plot ${row.id} is a low area where rain stands. It is an illustration, not a surveyed spot.` :
+      `This example shows no standing water on plot ${row.id}. Check the field after a real storm.`,
     "Roots struggle when soil stays saturated. Good drainage can also wash salts below the root zone, so the same storm affects parts of a farm differently.",
     "The pooled field water stays out of the clean-water tank. It is a drainage question, not a supply.",
+    weather.runoffProtection ? "The example shows runoff passing through a vegetated buffer. Inspect where it exits and test the receiving water in a pilot." : "Runoff leaving the plot can carry sediment, fertilizer nutrients and pesticides into nearby water.",
   ];
   const poolData = [
     ["Low area (example)", `${weather.poolPct}% of plot`],
-    ["Irrigation", weather.hold ? "Held on this area" : "Not held"],
+    ["Irrigation", result.areaStandby ? "Held on this area" : "Not held"],
     ["Held irrigation", litres(result.heldIrrigationL, "L/day")],
     ["Next step", "Drainage check"],
   ];
@@ -106,14 +140,14 @@ export function weatherStory(result) {
         "Real output depends on temperature, humidity and operating conditions. The datasheet lists 3,300 L/day at 26.6°C and 60% humidity and a published maximum of 6,000 L/day. Liwa output still needs measuring.",
       ],
       data: [["Output assumption", scenario.basis === "custom" ? "Your example" : scenario.basis === "maximum" ? "Published maximum" : "Datasheet reference"],
-        ["Per machine", `${n0(perMachine)} L/day`], ["Reaches the tank", litres(plan.summary.available, "L/day")], ["Well still needed", litres(plan.summary.requested > 0 ? Math.max(0, row.demand - sources.mahawa - sources.rain) : row.demand, "L/day")]],
+        ["Per machine", `${n0(perMachine)} L/day`], ["Reaches the tank", litres(plan.summary.available, "L/day")], ["Well still needed", litres(sources.well, "L/day")]],
     } : { ...base.steps[0], short: "Generate", title: "1 · Generate water" },
     roof: {
       short: "Roof", title: "1 · Catch the rain on the roof",
       points: [
         `${weather.rainMm} mm of rain on a ${n0(weather.roofM2)} m² roof is ${n0(weather.rainMm * weather.roofM2)} L, before losses.`,
         `At an assumed ${weather.capturePct}% capture, up to ${n0(event.potentialL)} L can reach the storage route.`,
-        "Millimetres of rain on one square metre is one litre. These are example values, not a rainfall record.",
+        "Screens and first-flush diversion can help keep debris and the first dirty roof runoff out of storage. The capture rate is an example assumption.",
       ],
       data: [["Rain (example)", `${weather.rainMm} mm`], ["Roof area", `${n0(weather.roofM2)} m²`], ["Capture rate", `${weather.capturePct}%`], ["Can reach storage", litres(event.potentialL)]],
     },
@@ -140,36 +174,36 @@ export function weatherStory(result) {
   // Rain mode folds the blend into the result step, so show where the water came from there too.
   if (mode === "rain") list[list.length - 1] = { ...steps.check, points: [mixPoints[0], ...checkPoints], data: [...mixData.slice(0, 3), ...checkData.slice(0, 1), ...checkData.slice(1, 3)] };
 
-  const areaText = weather.hold ? "irrigation held on the low area" : "one area needs a drainage check";
+  const areaText = result.areaStandby ? "irrigation held on the low area" : pooledArea ? "one area needs a drainage check" : "no pooling shown";
   const result_ = mode === "rain"
     ? (weather.day <= 1
       ? `${n0(stormStored)} L added to storage${weather.useRain && event.overflowL > 0 ? ` · ${n0(event.overflowL)} L overflow` : ""} · ${areaText} · next irrigation could replace ${n0(result.wellDisplacedL)} L/day of well water`
       : `${n0(stormDay.addedL)} L stored on the storm day · ${n0(ledger.endL)} L left in the tank · ${n0(ledger.withdrawnL)} L used today · ${areaText} · ${n0(result.wellDisplacedL)} L/day of well water replaced`)
     : mode === "humid"
       ? `${n0(plan.summary.available)} L/day reaches the tank · plot gets ${n0(sources.mahawa)} L/day · well still supplies ${n0(sources.well)} L/day`
-      : `Ma Hawa replaces ${n0(sources.mahawa + sources.rain)} L/day of well water · mix ${n2(row.mixedEcw)} dS/m vs ${n2(row.targetEcw)} target · ${base.result.short}`;
+      : `Irrigation ${n0(sources.total)} L/day · ${n0(result.conservedIrrigationL)} L/day in assumed losses avoided · fresh sources replace ${n0(result.wellDisplacedL)} L/day of well water`;
 
   const headline = {
-    dry: "Dry spell: the farm still needs irrigation",
-    humid: "Warm, humid day: moisture in the air becomes water",
-    rain: "After heavy rain: catch it, drain it, then irrigate less",
+    dry: "Stretch the farm’s water through a dry spell",
+    humid: "Make the most of a humid spell",
+    rain: "After heavy rain, protect roots and nearby water",
   }[mode];
   const intro = {
-    dry: "Salty well water keeps supplying irrigation, and salt can build up over time. Fresh water from Ma Hawa (and any rainwater left in the tank) replaces some of it.",
-    humid: "Humid air holds moisture a Ma Hawa machine can collect. The output you pick below is an assumption, and it stays the same when you change the weather.",
-    rain: "Some rain can be saved from a roof. Rain can also pool in low parts of a plot, which is a drainage problem rather than a water supply.",
+    dry: "Use soil-moisture checks and targeted drip irrigation to avoid wasting water. Then see how stored rain or Ma Hawa water could replace some of the salty well water still needed.",
+    humid: "Compare Ma Hawa’s two published output figures and see what the extra water could cover. Weather sets the scene. The selected output is a scenario input.",
+    rain: "Catch water from the farm roof. Keep field runoff on a separate route, check low areas for pooling, and adjust irrigation when the soil is ready.",
   }[mode];
 
   const checklist = {
-    dry: ["Test the supplying well and record its salt level.", "Measure how much water a machine really makes in Liwa heat.", "Start with a small trial on the highest-priority plots.", "Take a soil sample before and after changing the blend."],
-    humid: ["Record temperature and humidity next to each day's machine output.", "Compare measured output with the datasheet figures.", "Check tank storage and the machine's air intake and filters.", "Log how much less well water the pump uses."],
-    rain: ["See where water is standing and flag that area for a drainage inspection.", "Check soil moisture before scheduling the next irrigation. Hold irrigation for the waterlogged area if it is still saturated.", "Check stored rainwater quality before treating it as suitable for irrigation.", "Recheck soil salinity after the event if you want to know how the rain affected the root zone."],
+    dry: ["Take a root-zone moisture reading before running the drippers.", "Check flow for leaks and make sure all crop zones receive water.", "Test the well and soil before changing how much water is applied."],
+    humid: ["Record temperature and humidity next to each day's machine output.", "Check tank capacity and measure energy per litre delivered.", "Reserve the available supply for the plots and crops that can use it."],
+    rain: ["Check where water stands and test soil moisture before restarting irrigation in that area.", "Inspect gutters, the tank, its overflow and the field drainage outlet.", "Test collected roof water and check root-zone salinity after the event."],
   }[mode];
 
   const who = {
-    dry: "Liwa growers can see where a limited supply of fresh water could replace some salty well water, and which priority plots still fall short.",
-    humid: "Irrigation technicians and nurseries could log machine output against weather on real days, to replace the datasheet assumption with Liwa data.",
-    rain: "Growers and farm workers can decide where to inspect first, which small plantings might use stored roof water (nursery seedlings, young offshoots, greenhouse crops), and where a drainage check comes before the next irrigation.",
+    dry: "Liwa growers can compare irrigation schedules and reduce avoidable pumping. Soil and crop checks help them protect the palms as they change how water is applied.",
+    humid: "Growers, nurseries and local technicians can test when Ma Hawa production is worth running and reserve the limited supply for vulnerable crops.",
+    rain: "Farm workers can spot areas that need inspection. Managing runoff could also help protect aquatic life and people who depend on receiving waters, where the plot drains to shared water.",
   }[mode];
 
   const provenance = [
@@ -178,14 +212,14 @@ export function weatherStory(result) {
     { label: "Future field check", detail: "Measured rainfall, tank levels, well salinity and soil readings. Not collected yet." },
   ];
 
-  const pilot = [
-    ["Litres collected", "Tank meter readings after each storm"],
-    ["Well water avoided", "Well pump meter before and after"],
-    ["Time water stays pooled", "Photos and a stick or sensor in the low area"],
-    ["Soil readings", "Lab EC of samples before and after storms"],
-  ];
+  const pilot = PILOT_CHECKS[mode];
+  const usableAt = (basis) => scenario.units * SUPPLY_BASES[basis] * scenario.netPercent / 100;
+  const outputComparison = mode === "humid" ? {
+    reference: usableAt("reference"), maximum: usableAt("maximum"), unused: plan.summary.unused,
+  } : null;
 
   const summaryText = `${MODE_NAMES[mode]} · ${dayText} · plot ${row.id}. ${result_}. ${machineText}`;
 
-  return { mode, row, keys, steps: list, labels, headline, intro, result: result_, checklist, who, provenance, pilot, dayText, machineText, summaryText, outcome: base.result, tankBefore };
+  return { mode, row, keys, steps: list, labels, headline, intro, result: result_, responses: FARM_RESPONSES[mode], outputComparison,
+    checklist, who, provenance, pilot, dayText, machineText, summaryText, outcome: base.result, tankBefore };
 }

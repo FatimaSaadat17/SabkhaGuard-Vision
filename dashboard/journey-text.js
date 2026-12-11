@@ -1,14 +1,19 @@
 // Text-only version of the allocation walkthrough, for browsers without WebGL.
-import { createAllocationUI } from "./allocation-ui.js";
+import { createAllocationUI } from "./allocation-ui.js?v=20261211-farm-actions";
 
 const $ = (id) => document.getElementById(id);
 const journey = $("journey");
 let stage = 0;
+let weatherMode;
 let ui;
 const stepList = () => ui.state().story.steps;
 
 function render() {
-  const { story, plotId } = ui.state();
+  const { story, plotId, weather } = ui.state();
+  if (weatherMode !== weather.mode) {
+    weatherMode = weather.mode;
+    stage = 0;
+  }
   stage = Math.min(stage, story.steps.length - 1);
   const step = story.steps[stage];
   $("journey-step").textContent = `Step ${stage + 1} of ${story.steps.length} · Plot ${plotId}`;

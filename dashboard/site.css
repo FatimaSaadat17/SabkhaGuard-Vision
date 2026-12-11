@@ -600,5 +600,26 @@ ol.alloc-status { padding-left: 18px; }
 @media (max-width: 960px) { .weather-panel { grid-template-columns: 1fr; } }
 
 .weather-result .wx-result { color: var(--palm); }
+.wx-action-bar { margin-bottom: 14px; }
+.wx-action { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: center; padding: clamp(16px, 3vw, 24px); background: #071b2652; border: 1px solid #ffffff45; border-radius: var(--radius); }
+.wx-action > div { display: grid; gap: 8px; min-width: 0; }
+.wx-action h4 { margin: 0; font-size: 1.13rem; }
+.wx-action p { margin: 0; color: #edf6f5; font-size: .9rem; }
+.wx-action label { font-size: .88rem; font-weight: 600; }
+.wx-action output { color: var(--spring-light); font-variant-numeric: tabular-nums; }
+.wx-action input[type="range"] { width: 100%; accent-color: var(--spring-light); }
+.wx-action .wx-check { display: flex; gap: 8px; align-items: center; }
+.wx-basis-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wx-basis-options button { min-height: 48px; padding: 8px 10px; color: var(--white); text-align: left; font-size: .84rem; background: transparent; border: 1px solid #ffffff55; border-radius: var(--radius-small); cursor: pointer; }
+.wx-basis-options button strong { display: block; }
+.wx-basis-options button[aria-pressed="true"] { color: var(--palm); background: var(--spring-light); border-color: var(--spring-light); }
+.wx-runoff-route { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; padding: 0; list-style: none; }
+.wx-runoff-route li { display: inline-flex; gap: 6px; align-items: center; font-size: .85rem; }
+.wx-runoff-route span { padding: 4px 8px; color: #132b45; background: #bce3ff; border-radius: 6px; }
+.wx-runoff-route[data-protected="true"] li:nth-child(2) span { background: #cef4c9; }
+.wx-field-checks summary { color: var(--spring-light); font-size: .9rem; font-weight: 600; cursor: pointer; }
+.wx-field-checks .wx-list { margin-top: 8px; }
+.journey:not([data-weather="dry"]) .wx-dry-only, .journey:not([data-weather="humid"]) .wx-humid-only { display: none; }
+@media (max-width: 760px) { .wx-action { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 .scene-fallback { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; color: #e3ece6; text-align: center; }
 .scene-fallback[hidden] { display: none; }

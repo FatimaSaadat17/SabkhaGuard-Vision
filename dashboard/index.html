@@ -8,7 +8,7 @@
   <title>SabkhaGuard · Finding salty soil on Liwa farms</title>
   <link rel="preload" href="assets/fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="site.css?v=20261210-redesign">
+  <link rel="stylesheet" href="site.css?v=20261211-farm-actions">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
   <script src="map3d.js?v=20261207-3d7" defer></script>
@@ -17,12 +17,12 @@
   <script src="data/model-data.js?v=20261207-3d7" defer></script>
   <script src="data/evidence.js?v=20261207-3d7" defer></script>
   <script src="dashboard.js?v=20261210-redesign" defer></script>
-  <script src="local-guide.js?v=20261210-groq" defer></script>
+  <script src="local-guide.js?v=20261211-farm-actions" defer></script>
   <script src="agent-client.js?v=20261210-groq" defer></script>
   <script src="experience.js?v=20261210-groq" defer></script>
   <script src="site.js?v=20261210-redesign" defer></script>
   <script type="module" src="water3d.js?v=20261210-allocation"></script>
-  <script type="module" src="journey-gate.js?v=20261211-weather"></script>
+  <script type="module" src="journey-gate.js?v=20261211-farm-actions"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -97,7 +97,7 @@
             <a href="#blend">Try the calculator</a>
           </li>
         </ol>
-        <a class="text-link" href="#allocation">Try the 25-farm freshwater allocation demo</a>
+        <a class="text-link" href="#allocation">Try dry, humid and rainy farm scenarios in 3D</a>
         <div class="different">
           <h3>What's new about SabkhaGuard</h3>
           <dl class="compare">
@@ -280,7 +280,7 @@
           <div class="journey-head">
             <h3>Follow the water</h3>
             <p class="farm-only">Step from the machine and the well to the palm roots, across six areas of one Liwa farm. The satellite readings are real. The water tests, pipes and settings are examples.</p>
-            <p class="alloc-only">Set how many Ma Hawa machines make water, then watch the supply shared across the 25 shortlisted plots. Pick a plot to see its mix and whether it reaches the salt target. The water inputs are mock values. The risk map is a historical screening result.</p>
+            <p class="alloc-only">Pick one of 25 Liwa plots and try a dry spell, a humid day or heavy rain. Change the water plan and follow it in 3D. The farm water inputs are mock values and the risk map comes from historical screening.</p>
             <div class="journey-modes" id="allocation" role="group" aria-label="Choose a walkthrough">
               <button type="button" data-journey-mode="farm" aria-pressed="true">Follow one farm</button>
               <button type="button" data-journey-mode="alloc" aria-pressed="false" disabled>Share water across 25 plots</button>
@@ -297,6 +297,43 @@
             <p id="wx-intro"></p>
             <p class="wx-result" id="wx-result" role="status" aria-live="polite"></p>
           </div>
+          <section class="wx-action-bar alloc-only" aria-label="Try a farm response">
+            <div class="wx-action wx-dry-only">
+              <div>
+                <h4>Cut avoidable irrigation losses</h4>
+                <p>Try a moisture-guided drip schedule. The slider represents example losses avoided through better timing or leak repair.</p>
+              </div>
+              <div>
+                <label for="wx-conserve">Assumed losses avoided <output id="wx-conserve-value" for="wx-conserve">0%</output></label>
+                <input id="wx-conserve" type="range" min="0" max="30" step="1" value="0" aria-describedby="wx-conserve-result">
+                <p id="wx-conserve-result" class="wx-action-result"></p>
+              </div>
+            </div>
+            <div class="wx-action wx-humid-only">
+              <div>
+                <h4>Try the GEN-L’s published maximum</h4>
+                <p>Compare daily supply with the same fleet and usable share. Actual output depends on temperature, humidity and operating conditions.</p>
+              </div>
+              <div>
+                <div class="wx-basis-options" role="group" aria-label="Compare Ma Hawa output assumptions">
+                  <button type="button" data-wx-basis="reference" aria-pressed="true">Reference <strong id="wx-supply-reference"></strong></button>
+                  <button type="button" data-wx-basis="maximum" aria-pressed="false">Published maximum <strong id="wx-supply-maximum"></strong></button>
+                </div>
+                <p id="wx-humid-result" class="wx-action-result"></p>
+              </div>
+            </div>
+            <div class="wx-action wx-rain-only">
+              <div>
+                <h4>Keep field runoff away from shared water</h4>
+                <p>Fertilizer nutrients can fuel algal blooms and leave less oxygen for fish, a process called eutrophication. Pesticides can wash into the same water, harm wildlife and affect water people use.</p>
+              </div>
+              <div>
+                <label class="wx-check" for="wx-runoff"><input id="wx-runoff" type="checkbox"> Show a vegetated buffer at the field edge</label>
+                <ol id="wx-runoff-route" class="wx-runoff-route" aria-label="Illustrative field runoff path"></ol>
+                <p id="wx-runoff-note" class="wx-action-result"></p>
+              </div>
+            </div>
+          </section>
           <div class="journey-body">
             <div class="journey-scene" id="journey-scene" role="img" aria-label="Animated 3D walkthrough of water travelling through a farm's pipes to six areas"><p class="scene-fallback" id="journey-fallback" hidden>The 3D view needs WebGL, which is not available here. The step text, numbers and table beside it show the same results.</p></div>
             <div class="journey-panel">
@@ -317,7 +354,7 @@
             <section class="alloc-col wx-controls" aria-labelledby="wx-controls-title">
               <h4 id="wx-controls-title">Weather example for plot <span id="wx-plot">341792</span></h4>
               <p class="alloc-status wx-day-line"><output id="wx-day-text" for="wx-day"></output></p>
-              <label for="wx-day" class="wx-dry-rain">Day
+              <label for="wx-day" class="wx-dry-rain">Day relative to the example storm
                 <input id="wx-day" type="range" min="1" max="7" step="1" value="3">
               </label>
               <div class="wx-rain-only wx-fields">
@@ -335,16 +372,22 @@
               <p class="alloc-note"><strong>Illustrative weather scenarios.</strong> Rain, roof, tank and low area are examples to explore, not measurements. <strong>Mock water inputs.</strong> <strong>Historical screening</strong> from the U-Net map.</p>
             </section>
             <section class="alloc-col" aria-labelledby="wx-check-title">
-              <h4 id="wx-check-title">What to check on the farm</h4>
-              <ol id="wx-checklist" class="wx-list"></ol>
-              <h4>Who this helps in Liwa and Al Dhafra</h4>
-              <p id="wx-who" class="wx-who"></p>
+              <h4 id="wx-check-title">What farmers can do</h4>
+              <dl id="wx-responses" class="wx-pilot"></dl>
+              <details class="wx-field-checks">
+                <summary>Field checks before a trial</summary>
+                <ol id="wx-checklist" class="wx-list"></ol>
+              </details>
             </section>
             <section class="alloc-col" aria-labelledby="wx-pilot-title">
-              <h4 id="wx-pilot-title">Pilot scorecard</h4>
+              <h4 id="wx-pilot-title">Who this helps in Liwa and Al Dhafra</h4>
+              <p id="wx-who" class="wx-who"></p>
+              <h4>What to measure in a pilot</h4>
               <dl id="wx-pilot" class="wx-pilot"></dl>
               <ul id="wx-provenance" class="wx-chips"></ul>
-              <p class="alloc-note">Sources: <a href="https://mahawa.ae/docs/GEN_L/GEN_L.pdf" rel="noopener">Ma Hawa GEN-L</a> · <a href="https://www.fao.org/4/r4082e/r4082e07.htm" rel="noopener">FAO drainage</a> · <a href="https://www.fao.org/4/t0234e/t0234e03.htm" rel="noopener">FAO salinity</a></p>
+              <p class="alloc-note wx-dry-only"><a href="https://www.nrcs.usda.gov/sites/default/files/2022-11/WA-Irrigation-Guide_4.pdf#page=315">USDA irrigation scheduling</a> · <a href="https://www.fao.org/4/t0234e/t0234e03.htm">FAO salinity guidance</a></p>
+              <p class="alloc-note wx-humid-only"><a href="https://mahawa.ae/docs/GEN_L/GEN_L_Specs.pdf#page=1">Ma Hawa GEN-L specifications</a> · <a href="https://www.mahawa.ae/en/technology">How Ma Hawa output varies</a></p>
+              <p class="alloc-note wx-rain-only"><a href="https://www.fao.org/4/r4082e/r4082e07.htm">FAO drainage</a> · <a href="https://www.cdc.gov/drinking-water/about/collecting-rainwater-and-your-health-an-overview.html">Roof collection</a> · <a href="https://www.epa.gov/nutrientpollution/sources-and-solutions-agriculture">Nutrient runoff</a> · <a href="https://www.epa.gov/nps/nonpoint-source-agriculture">Pesticide runoff</a></p>
             </section>
           </div>
           <div class="alloc-controls alloc-only">
@@ -394,7 +437,7 @@
             <div class="table-scroll" tabindex="0" role="region" aria-label="Scroll the plot allocation table">
               <table>
                 <caption>Mock freshwater allocation, highest priority first. Select a row to follow that plot.</caption>
-                <thead><tr><th scope="col">Priority</th><th scope="col">Plot</th><th scope="col">Map overlap</th><th scope="col">Needs L/day</th><th scope="col">Gets L/day</th><th scope="col">Well L/day</th><th scope="col">Mix dS/m</th><th scope="col">Result</th></tr></thead>
+                <thead><tr><th scope="col">Priority</th><th scope="col">Plot</th><th scope="col">Map overlap</th><th scope="col">Ma Hawa requested (L/day)</th><th scope="col">Ma Hawa assigned (L/day)</th><th scope="col">Stored rain (L/day)</th><th scope="col">Well (L/day)</th><th scope="col">Mix dS/m</th><th scope="col">Result</th></tr></thead>
                 <tbody id="alloc-rows"></tbody>
               </table>
             </div>

@@ -1,7 +1,7 @@
 // "Follow the water": a camera tour from the air-to-water unit to the palm roots, zone by zone.
 import * as THREE from "./vendor/three.module.js";
 import { allocationStory } from "./allocation-story.mjs";
-import { createAllocationUI } from "./allocation-ui.js";
+import { createAllocationUI } from "./allocation-ui.js?v=20261211-farm-actions";
 
 const $ = (id) => document.getElementById(id);
 const host = $("journey-scene");
@@ -320,6 +320,7 @@ const arrowsWell = arrowSet(16, 0xe0ac3a);
 const arrowsMix = arrowSet(22, 0xffffff);
 const arrowsRoof = arrowSet(12, 0x4aa8ff);
 const arrowsRain = arrowSet(18, 0x4aa8ff);
+const arrowsRunoff = arrowSet(7, 0xe6ad72);
 const genPath = pathThrough([v(-18.7, 2.3, -7), v(-16.9, 2.3, -7)]);
 const upAxis = v(0, 1, 0);
 const heading = v(0, 0, 0);
@@ -369,6 +370,16 @@ const ripples = [0, 1].map(() => {
 const holdMark = new THREE.Group();
 for (const turn of [Math.PI / 4, -Math.PI / 4]) box(0.14, 1.1, 0.14, new THREE.MeshBasicMaterial({ color: 0xff6a4d, toneMapped: false }), 0, 0.9, 0, holdMark).rotation.z = turn;
 pool.add(holdMark);
+const runoff = new THREE.Group();
+const buffer = new THREE.Group();
+runoff.add(arrowsRunoff, buffer);
+for (let i = 0; i < 9; i += 1) {
+  box(0.19, 0.28 + (i % 3) * 0.08, 0.26, mat(0x456b33), 2.1, 0.22, -0.9 + i * 0.33, buffer);
+}
+const runoffPath = new THREE.LineCurve3(v(0.45, 0.3, 0.15), v(3.5, 0.29, 1.35));
+const bufferPath = new THREE.LineCurve3(v(0.45, 0.3, 0.15), v(2.04, 0.29, 0.85));
+runoff.visible = false;
+pool.add(runoff);
 pool.visible = false;
 wxGroup.add(pool);
 
@@ -554,13 +565,15 @@ function renderAlloc() {
   const state = alloc.ui.state();
   alloc.story = state.story;
   const { row, steps, labels, outcome, keys } = alloc.story;
-  if (navKey !== keys.join()) {
-    navKey = keys.join();
-    stage = Math.min(stage, keys.length - 1);
+  if (navKey !== alloc.story.mode) {
+    navKey = alloc.story.mode;
+    stage = 0;
+    clock = 0;
     buildNav();
   }
   const key = keys[stage];
   const weatherMode = alloc.story.mode;
+  const showBlend = key === "mix" || (weatherMode === "rain" && key === "check");
   applyTheme(weatherMode);
   panel.step.textContent = `Step ${stage + 1} of ${keys.length} · Plot ${row.id}`;
   fillPanel(steps[stage].title, steps[stage].points, steps[stage].data);
@@ -575,9 +588,9 @@ function renderAlloc() {
   allocTags.supply(labels.supply[0], live.textContent, early);
   allocTags.field("25 shortlisted plots", "ranked 1 to 25 by priority", key === "share");
   allocTags.plot(...(key === "check" ? labels.check : labels.plot), key === "share" || key === "check" || key === "pool");
-  allocTags.fresh(...labels.fresh, key === "mix");
-  staticTags.well(...labels.well, key === "mix");
-  staticTags.tank(...labels.tank, key === "mix");
+  allocTags.fresh(...labels.fresh, showBlend);
+  staticTags.well(...labels.well, showBlend);
+  staticTags.tank(...labels.tank, showBlend);
   staticTags.pump(...labels.crops, false);
   wxTags.roof(...labels.roof, key === "roof");
   wxTags.rainTank(...labels.rainTank, key === "store");
@@ -586,11 +599,11 @@ function renderAlloc() {
   wxTags.intake(...labels.intake, false);
   wxTags.rainIn(...labels.rainIn, false);
   allocTags.field.object.visible = key === "share";
-  allocTags.fresh.object.visible = key === "mix";
+  allocTags.fresh.object.visible = showBlend;
   allocTags.plot.object.visible = key === "share" || key === "mix" || key === "check";
   allocTags.supply.object.visible = key === "gen" || key === "share" || key === "mix";
-  staticTags.well.object.visible = key === "mix";
-  staticTags.tank.object.visible = key === "mix";
+  staticTags.well.object.visible = showBlend;
+  staticTags.tank.object.visible = showBlend;
   staticTags.pump.object.visible = key === "mix" || key === "check";
   staticTags.air.object.visible = early;
   wxTags.roof.object.visible = key === "roof";
@@ -599,7 +612,7 @@ function renderAlloc() {
   wxTags.overflow.object.visible = (key === "roof" || key === "store") && alloc.story.labels.overflow[1] !== "0 L";
   wxTags.pool.object.visible = key === "pool" || (key === "check" && weatherMode === "rain");
   wxTags.intake.object.visible = weatherMode === "humid" && key === "gen";
-  wxTags.rainIn.object.visible = (key === "store" || key === "mix") && row.rain > 0;
+  wxTags.rainIn.object.visible = (key === "store" || showBlend) && row.rain > 0;
   allocTags.plot.object.userData.w = key === "share" ? 6.2 : key === "check" ? 3.4 : 4.2;
   allocTags.field.object.userData.w = 5.4;
 
@@ -634,8 +647,10 @@ function renderAlloc() {
   const level = Math.min(1, wx.ledger.endL / capacity);
   rainTankLiquid.body.scale.y = Math.max(0.02, level);
   rainTankLiquid.body.position.y = 0.1 + 0.95 * Math.max(0.02, level);
-  pool.visible = weatherMode === "rain";
-  holdMark.visible = wx.weather.hold;
+  pool.visible = weatherMode === "rain" && wx.weather.poolPct > 0;
+  holdMark.visible = wx.areaStandby;
+  runoff.visible = pool.visible && key === "pool" && wx.weather.rainMm > 0;
+  buffer.visible = wx.weather.runoffProtection;
   const radius = 0.35 + 1.05 * Math.sqrt(wx.weather.poolPct / 90);
   poolDisc.scale.setScalar(radius);
   poolDisc.material.color.set(wx.weather.hold ? 0x6aa9d8 : 0x3a8be0);
@@ -759,7 +774,8 @@ function frameAlloc(time, delta) {
 
   // Mix: Ma Hawa, stored rain and well water meet in the blend tank; the blend then runs on to the crops.
   const fraction = (litres) => (litres > 0 && row.demand > 0 ? Math.max(3, Math.round((14 * litres) / row.demand)) : 0);
-  if (key === "mix") {
+  const showBlend = key === "mix" || (weatherMode === "rain" && key === "check");
+  if (showBlend) {
     arrowFlow(arrowsFresh, legs.fresh, fraction(row.given), t, 0.13, 1);
     arrowFlow(arrowsWell, legs.well, fraction(row.groundwater), t, 0.1, 1);
   } else arrowsOff(arrowsFresh, arrowsWell);
@@ -770,11 +786,15 @@ function frameAlloc(time, delta) {
   // Rain: roof to storage on the storm, then storage to the blend tank. Zero litres show no arrows.
   const rainRoofCount = (key === "roof" || key === "store") && wx.weather.useRain && wx.event.storedL > 0 ? 10 : 0;
   arrowFlow(arrowsRoof, rainPaths.roof, weatherMode === "rain" ? rainRoofCount : 0, t, 0.2, 0.9);
-  const rainOut = (key === "store" || key === "mix") ? fraction(row.rain) : 0;
+  const rainOut = (key === "store" || showBlend) ? fraction(row.rain) : 0;
   arrowFlow(arrowsRain, rainPaths.out, rainOut, t, 0.1, 1);
+  if (runoff.visible) {
+    const protectedOutlet = wx.weather.runoffProtection;
+    arrowFlow(arrowsRunoff, protectedOutlet ? bufferPath : runoffPath, 5, t, protectedOutlet ? 0.16 : 0.32, 0.6);
+  }
 
   // Scenery by scenario.
-  rainDrops.visible = weatherMode === "rain";
+  rainDrops.visible = weatherMode === "rain" && wx.weather.rainMm > 0;
   if (rainDrops.visible) {
     rainSeeds.forEach(([a, b, c], i) => {
       const fall = calm ? a : (a + t * (0.28 + c * 0.12)) % 1;
