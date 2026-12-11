@@ -1,7 +1,7 @@
 // "Follow the water": a camera tour from the air-to-water unit to the palm roots, zone by zone.
 import * as THREE from "./vendor/three.module.js";
 import { allocationStory } from "./allocation-story.mjs";
-import { createAllocationUI } from "./allocation-ui.js?v=20261211-farm-actions";
+import { createAllocationUI } from "./allocation-ui.js?v=20261211-site-weather";
 
 const $ = (id) => document.getElementById(id);
 const host = $("journey-scene");

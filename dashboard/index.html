@@ -8,7 +8,8 @@
   <title>SabkhaGuard · Finding salty soil on Liwa farms</title>
   <link rel="preload" href="assets/fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="site.css?v=20261211-farm-actions">
+  <link rel="stylesheet" href="site.css?v=20261211-site-weather">
+  <link rel="stylesheet" href="site-weather.css?v=20261211-site-weather">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
   <script src="map3d.js?v=20261207-3d7" defer></script>
@@ -22,26 +23,44 @@
   <script src="experience.js?v=20261210-groq" defer></script>
   <script src="site.js?v=20261210-redesign" defer></script>
   <script type="module" src="water3d.js?v=20261210-allocation"></script>
-  <script type="module" src="journey-gate.js?v=20261211-farm-actions"></script>
+  <script type="module" src="site-weather.js?v=20261211-site-weather"></script>
+  <script type="module" src="journey-gate.js?v=20261211-site-weather"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="reading-progress" aria-hidden="true"><i id="reading-progress"></i></div>
 
   <header class="site-header" id="site-header">
-    <a class="wordmark" href="#home" aria-label="SabkhaGuard home">
-      <svg class="wordmark-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22c4-3 7-3 10 0s6 3 9 0 5-3 7-1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 4c3.2 4.2 4.8 7.2 4.8 9.4a4.8 4.8 0 0 1-9.6 0C11.2 11.2 12.8 8.2 16 4z" fill="currentColor"/></svg>
-      <span>SabkhaGuard</span>
-    </a>
-    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav class="site-nav" id="site-nav" aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="#map">Map</a>
-      <a href="#farms">Farms to check</a>
-      <a href="#blend">Water calculator</a>
-      <a href="#benefits">Who it helps</a>
-    </nav>
-    <button class="guide-open header-guide" type="button" data-guide-open aria-controls="agent-guide" aria-expanded="false">Ask the AI Guide</button>
+    <div class="site-header-inner">
+      <a class="wordmark" href="#home" aria-label="SabkhaGuard home">
+        <svg class="wordmark-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22c4-3 7-3 10 0s6 3 9 0 5-3 7-1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 4c3.2 4.2 4.8 7.2 4.8 9.4a4.8 4.8 0 0 1-9.6 0C11.2 11.2 12.8 8.2 16 4z" fill="currentColor"/></svg>
+        <span>SabkhaGuard</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#map">Map</a>
+        <a href="#farms">Farms to check</a>
+        <a href="#blend">Water calculator</a>
+        <a href="#benefits">Who it helps</a>
+      </nav>
+      <button class="guide-open header-guide" type="button" data-guide-open aria-controls="agent-guide" aria-expanded="false">Ask the AI Guide</button>
+    </div>
+    <div class="weather-bar">
+      <div class="weather-bar-inner">
+        <label for="site-weather">Weather demo</label>
+        <div class="weather-picker">
+          <input id="site-weather" type="range" min="0" max="2" value="0" aria-valuetext="Dry spell">
+          <div class="weather-stops" role="group" aria-label="Choose weather directly">
+            <button type="button" data-weather-stop="dry" aria-pressed="true">Dry</button>
+            <button type="button" data-weather-stop="humid" aria-pressed="false">Humid</button>
+            <button type="button" data-weather-stop="rain" aria-pressed="false">Rainy</button>
+          </div>
+        </div>
+        <p class="weather-brief" id="site-weather-preview">Save water with moisture-guided drip irrigation.</p>
+        <a class="weather-jump" href="#allocation">3D demo <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
   </header>
 
   <main id="main">

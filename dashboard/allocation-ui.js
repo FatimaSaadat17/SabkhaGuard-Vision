@@ -4,6 +4,7 @@ import { DEFAULT_SCENARIO, MAX_UNITS } from "./water-allocation.mjs";
 import { plotFacts } from "./allocation-story.mjs";
 import { DEFAULT_DAY, DEFAULT_WEATHER, weatherFacts, weatherPlan } from "./weather-model.mjs?v=20261211-farm-actions";
 import { weatherStory } from "./weather-story.mjs?v=20261211-farm-actions";
+import { getSiteWeather, setSiteWeather, SITE_WEATHER_CHANGE } from "./site-weather.js?v=20261211-site-weather";
 
 const byId = (id) => document.getElementById(id);
 const n0 = (value) => Math.round(value).toLocaleString("en-US");
@@ -44,7 +45,9 @@ export async function createAllocationUI({ onChange }) {
   let data;
   let scenario = DEFAULT_SCENARIO;
   let plan;
-  let weather = { ...DEFAULT_WEATHER };
+  const initialWeather = getSiteWeather();
+  let weather = { ...DEFAULT_WEATHER, mode: initialWeather, day: DEFAULT_DAY[initialWeather] };
+  wx.day.value = weather.day;
   let result; // weatherPlan(): the optimizer plan plus the rain tank for the selected plot
   let story;
   let plotId = DEFAULT_PLOT;
@@ -208,7 +211,6 @@ export async function createAllocationUI({ onChange }) {
   }
 
   function setWeatherMode(mode) {
-    if (!["dry", "humid", "rain"].includes(mode) || mode === weather.mode) return;
     weather = { ...weather, mode, day: DEFAULT_DAY[mode], hold: mode === "rain" ? weather.hold : false };
     if (mode === "rain") {
       wx.rain.value = weather.rainMm;
@@ -280,7 +282,8 @@ export async function createAllocationUI({ onChange }) {
 
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("input", update);
-  wx.modes.forEach((button) => button.addEventListener("click", () => setWeatherMode(button.dataset.weatherMode)));
+  wx.modes.forEach((button) => button.addEventListener("click", () => setSiteWeather(button.dataset.weatherMode)));
+  window.addEventListener(SITE_WEATHER_CHANGE, (event) => setWeatherMode(event.detail));
   wx.ratings.forEach((button) => button.addEventListener("click", () => {
     basis.value = button.dataset.wxBasis;
     update();
