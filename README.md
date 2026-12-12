@@ -12,6 +12,8 @@ SabkhaGuard is a Ma Hawa Environment Award prototype for farms in Liwa, Abu Dhab
 
 Use the **Weather demo** slider in the header to switch the whole site between Dry, Humid and Rainy. Open **3D demo** to try the selected scenario. **Ask the AI Guide** explains the water plan and field checks.
 
+Open **Farm plan** to see the actions before, during and after each weather scenario. In **Rainy**, play the side-by-side storm to see how soil cover and a buffer can change erosion and the risk of algal growth. The [Liwa field pilot plan](docs/liwa-weather-pilot.md) covers the trial, measurements and criteria for expansion.
+
 ## What the results show
 
 The model matched **81 of 82 squares** on a historical EAD soil map in areas held back from training. It flagged **two of the three high-risk squares**. Field validation still requires a confirmed irrigation source, a current well-water test, and a lab soil sample for each shortlisted plot.
