@@ -1,4 +1,4 @@
-import { getSiteWeather, setSiteWeather, SITE_WEATHER_CHANGE } from "./site-weather.js?v=20261214-cards";
+import { getSiteWeather, setSiteWeather, SITE_WEATHER_CHANGE } from "./site-weather.js?v=20261211-site-weather";
 
 const plans = {
   "dry": {

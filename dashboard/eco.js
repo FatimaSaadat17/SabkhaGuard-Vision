@@ -1,46 +1,37 @@
 "use strict";
-
-// Page motion for the redesign: one entrance for the opening view, and the salt steps that
-// follow the 3D animation beside them.
 (() => {
-  const opening = document.querySelector(".oasis");
-  const view = opening.querySelector(".oasis-view");
-  const survey = opening.querySelector(".survey");
-  const intro = opening.querySelectorAll(".oasis-copy, .oasis-foot");
-  const staticLayout = matchMedia("(prefers-reduced-motion: reduce), (max-height: 480px)");
-  const clamp = (value) => Math.max(0, Math.min(1, value));
-  let pending = false;
-
-  function updateOpening() {
-    pending = false;
-    const fixed = staticLayout.matches;
-    const distance = Math.max(1, opening.offsetHeight - view.offsetHeight);
-    const progress = fixed ? 0 : clamp(-opening.getBoundingClientRect().top / distance);
-    const showingMap = progress >= .45;
-    view.style.setProperty("--magnify", 1 + progress * .19);
-    view.style.setProperty("--opening", 1 - clamp((progress - .08) / .37));
-    view.style.setProperty("--survey", clamp((progress - .36) / .4));
-    view.style.setProperty("--lift", -progress * 130 + "px");
-    view.style.setProperty("--rise", (1 - clamp(progress / .8)) * 90 + "px");
-    view.classList.toggle("show-survey", showingMap);
-    survey.inert = !fixed && !showingMap;
-    intro.forEach((element) => { element.inert = showingMap; });
+  const story = document.querySelector('[data-page="story"]');
+  const descent = document.querySelector(".descent");
+  const cover = document.querySelector(".cover");
+  const orbit = document.querySelector(".orbit");
+  const still = matchMedia("(prefers-reduced-motion: reduce), (max-height:500px)");
+  const clamp = value => Math.min(1, Math.max(0, value));
+  let frame;
+  function draw() {
+    frame = null;
+    if (story.hidden) return;
+    const box = descent.getBoundingClientRect();
+    const flight = orbit.getBoundingClientRect();
+    const progress = still.matches ? 0 : clamp(-box.top / Math.max(1, innerHeight * .83));
+    const zoom = still.matches ? 0 : clamp((innerHeight * .28 - flight.top) / Math.max(1, flight.height - innerHeight));
+    cover.inert = progress > .51;
+    descent.style.setProperty("--zoom", 1 + progress ** 2 * 2.5);
+    descent.style.setProperty("--fall", progress);
+    descent.style.setProperty("--fade", clamp(1 - progress * 1.9));
+    descent.style.setProperty("--ground", clamp((progress - .35) / .65));
+    orbit.style.setProperty("--earth-scale", 1 + zoom ** 2 * 2);
+    orbit.style.setProperty("--map", clamp((zoom - .46) * 3.8));
   }
-
-  function scheduleOpening() {
-    if (!pending) requestAnimationFrame(updateOpening);
-    pending = true;
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
   }
-  window.addEventListener("scroll", scheduleOpening, { passive: true });
-  window.addEventListener("resize", scheduleOpening);
-  staticLayout.addEventListener("change", scheduleOpening);
-  updateOpening();
+  window.addEventListener("scroll", schedule, {passive: true});
+  window.addEventListener("resize", schedule);
+  still.addEventListener("change", schedule);
+  draw();
 
-  const steps = [...document.querySelectorAll(".salt-cycle li")];
-  const scene = document.querySelector('.eco-scene[data-scene="salt"]');
-  if (!scene || !steps.length) return;
-  scene.addEventListener("eco:phase", (event) => {
-    steps[0].parentElement.classList.add("is-synced");
+  const steps = document.querySelectorAll(".salt-cycle li");
+  document.querySelector('[data-scene="salt"]').addEventListener("eco:phase", event => {
     steps.forEach((step, index) => step.classList.toggle("is-active", index === event.detail));
   });
 })();
