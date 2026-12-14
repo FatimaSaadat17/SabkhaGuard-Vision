@@ -2,7 +2,7 @@ import { getSiteWeather, setSiteWeather, SITE_WEATHER_CHANGE } from "./site-weat
 
 const plans = {
   dry: {
-    hero: ["Keep Liwa farms growing through dry spells", "Find where salt and crop stress may be building up, then test a better irrigation schedule. Use moisture readings and working drippers to stretch water without letting salt build up around the roots."],
+    hero: ["Keep Liwa farms growing through dry spells", "Find which farms to test first, then pick the cheapest fix that works, starting with a better irrigation schedule. Use moisture readings and working drippers to stretch water without letting salt build up around the roots."],
     heading: "Use less well water while keeping roots healthy",
     summary: "Trial a moisture-guided drip schedule in one zone and keep a similar zone on its usual schedule for comparison.",
     stages: [
@@ -87,6 +87,7 @@ function render(mode) {
 const openRunoffFromLink = () => {
   if (location.hash !== "#runoff-demo") return;
   setSiteWeather("rain");
+  $("runoff-demo").querySelector("details").open = true;
   requestAnimationFrame(() => $("runoff-demo").scrollIntoView({ behavior: "instant" }));
 };
 openRunoffFromLink();

@@ -8,9 +8,9 @@
   <title>SabkhaGuard · Finding salty soil on Liwa farms</title>
   <link rel="preload" href="assets/fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="site.css?v=20261211-site-weather">
+  <link rel="stylesheet" href="site.css?v=20261214-judge-fixes">
   <link rel="stylesheet" href="site-weather.css?v=20261211-site-weather">
-  <link rel="stylesheet" href="farm-plan.css?v=20261212-liwa-pilot">
+  <link rel="stylesheet" href="farm-plan.css?v=20261214-judge-fixes">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
   <script src="map3d.js?v=20261207-3d7" defer></script>
@@ -19,14 +19,14 @@
   <script src="data/model-data.js?v=20261207-3d7" defer></script>
   <script src="data/evidence.js?v=20261207-3d7" defer></script>
   <script src="dashboard.js?v=20261210-redesign" defer></script>
-  <script src="local-guide.js?v=20261211-farm-actions" defer></script>
+  <script src="local-guide.js?v=20261214-judge-fixes" defer></script>
   <script src="agent-client.js?v=20261210-groq" defer></script>
-  <script src="experience.js?v=20261210-groq" defer></script>
+  <script src="experience.js?v=20261214-judge-fixes" defer></script>
   <script src="site.js?v=20261210-redesign" defer></script>
   <script type="module" src="water3d.js?v=20261210-allocation"></script>
   <script type="module" src="site-weather.js?v=20261211-site-weather"></script>
-  <script type="module" src="journey-gate.js?v=20261211-site-weather"></script>
-  <script type="module" src="farm-plan.js?v=20261212-liwa-pilot"></script>
+  <script type="module" src="journey-gate.js?v=20261214-judge-fixes"></script>
+  <script type="module" src="farm-plan.js?v=20261214-judge-fixes"></script>
   <script src="runoff-demo.js?v=20261212-liwa-pilot" defer></script>
 </head>
 <body>
@@ -73,7 +73,7 @@
         <div class="hero-copy">
           <p class="hero-place">Liwa Crescent, Al Dhafra</p>
           <h1 id="hero-title">Find the Liwa farms where salt is building up</h1>
-          <p class="hero-intro" id="farm-hero-intro">When salty well water dries in the desert heat, it leaves salt in the soil and crops struggle. SabkhaGuard uses satellite images to find farms that may be affected, lists the ones to visit first, and works out how much fresh water from Ma Hawa machines would bring the salt down.</p>
+          <p class="hero-intro" id="farm-hero-intro">When salty well water dries in the desert heat, it leaves salt in the soil and crops struggle. SabkhaGuard uses satellite images to find farms that may be affected, lists the ones to visit first, then helps choose the cheapest fix that works, from leak repair to fresh water made from air.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#farm-plan">See the farm plan</a>
             <a class="button button-quiet" href="#blend">Try the water calculator</a>
@@ -138,6 +138,8 @@
             <h3 id="runoff-title">One storm, two fields</h3>
             <p>Watch what happens to soil and fertilizer nutrients when rain crosses a bare field or a field with ground cover and a vegetated buffer.</p>
           </div>
+          <details class="runoff-more">
+          <summary>Compare one storm on two fields</summary>
           <div class="runoff-controls">
             <button class="button button-primary" id="runoff-play" type="button">Play storm</button>
             <label for="runoff-time">Storm timeline <input type="range" id="runoff-time" min="0" max="100" value="100" aria-valuetext="After the storm"></label>
@@ -165,6 +167,7 @@
           <p class="runoff-stage-note" id="runoff-stage-note" aria-live="polite">Excess nutrients can lead to eutrophication. Algae can bloom and reduce oxygen as they decay, harming aquatic life.</p>
           <p class="farm-plan-note">Illustrative comparison. The animation compresses time and shows possible pathways. Field tests are needed to measure runoff, erosion or algal changes in Liwa. Pesticides can harm wildlife through a separate pathway.</p>
           <a class="text-link" href="#allocation">See roof collection and wet soil in 3D</a>
+          </details>
         </section>
       </div>
     </section>
@@ -201,7 +204,7 @@
           <dl class="compare">
             <div><dt>EAD</dt><dd>Monitors soil salt across the whole emirate with satellites, drones and AI, to guide policy.</dd></div>
             <div><dt>ADAFSA</dt><dd>Offers an online irrigation calculator that tells farmers how much water their crops need.</dd></div>
-            <div class="compare-us"><dt>SabkhaGuard</dt><dd>Joins the two at farm level: it picks which Liwa farms to check first, then works out how much fresh water from Ma Hawa each one would need to bring the salt down.</dd></div>
+            <div class="compare-us"><dt>SabkhaGuard</dt><dd>Joins the two at farm level: it picks which Liwa farms to test first, then compares fixes for each, keeping Ma Hawa water for the small jobs it can finish.</dd></div>
           </dl>
         </div>
         <p class="how-tour">Want a guided tour? <a href="how-it-works.html">Follow one sample farm step by step</a>. The AI model runs in your browser.</p>
@@ -358,6 +361,13 @@
             <div><dt>Electricity per day</dt><dd id="energy-needed">3,631</dd><small>kWh, at 350 Wh per litre</small></div>
             <div><dt>What one machine covers</dt><dd id="unit-covers">58%</dd><small>of the fresh water needed, at most</small></div>
           </dl>
+          <h3>Compare these first</h3>
+          <ul class="fix-list">
+            <li><strong>Fix leaks and time the drippers.</strong> Usually the first thing to try, with soil moisture and salt checks.</li>
+            <li><strong>Salt-tolerant crops or varieties.</strong> Ask an agronomist what suits the measured water.</li>
+            <li><strong>Desalination (reverse osmosis).</strong> Seawater plants use about <a href="https://www.frontiersin.org/articles/10.3389/frsc.2020.00009/pdf">3.5 to 4.5 kWh per 1,000 litres</a>. Water from air at 350 Wh per litre uses 350 kWh. Small farm units may use more than large plants, and the salty brine needs safe disposal.</li>
+            <li><strong>Water from air.</strong> No brine and no well needed, so keep it for small, high-value jobs.</li>
+          </ul>
           <p class="scale-note"><strong>Where this makes sense:</strong> as the numbers above show, making fresh water for a whole farm takes several machines and a lot of electricity. Ma Hawa water makes most sense where a little goes a long way: young palm offshoots, nursery seedlings and greenhouse crops.</p>
           <p class="source-note">Machine ratings come from the <a href="https://mahawa.ae/docs/GEN_L/GEN_L.pdf">Ma Hawa GEN-L datasheet</a>. Real output in dry desert air may be lower.</p>
         </div>
@@ -657,7 +667,7 @@
             <h4>Historical map agreement</h4>
             <p>We tested the AI on areas it had never seen. It agreed with the older soil map on 81 of 82 squares and found 2 of the 3 high-salt squares. Current soil readings are still needed.</p>
             <dl class="kpis">
-              <div><dt>Agreed with the old map</dt><dd>98.8%</dd><small>81 of 82 test squares</small></div>
+              <div><dt>Agreed with the old map</dt><dd>98.8%</dd><small>81 of 82 test squares. Always answering "low" gets 79, and these squares also chose the model.</small></div>
               <div><dt>Balanced score</dt><dd>89.7%</dd><small>Weighs low and high salt equally (macro F1)</small></div>
               <div><dt>Map overlap</dt><dd>82.7%</dd><small>How well the shapes line up (macro IoU)</small></div>
               <div><dt>High-salt squares found</dt><dd>2 of 3</dd><small>In the test areas</small></div>
@@ -665,7 +675,7 @@
             <div class="three-col">
               <section><h4>How it spots risk</h4><p>The AI (a U-Net model) looks at six kinds of light the satellite records, plus three clues about greenness, moisture and brightness.</p></section>
               <section><h4>How it works out the mix</h4><p>It compares how salty the well water is with the goal and with the fresh water, then splits the daily litres between the two.</p></section>
-              <section><h4>How it shares water</h4><p>In the example plan, a farm's priority depends on how much of its land is flagged (65%) and how much of its water needs to be fresh (35%).</p></section>
+              <section><h4>How it shares water</h4><p>In the example plan, a farm gets all the fresh water it needs or none. The smallest needs are served first so the most farms reach the salt target, and priority (65% flagged land, 35% fresh share) breaks ties.</p></section>
             </div>
             <div class="chart-pair">
               <figure class="mini-chart"><figcaption>How agreement changed during training</figcaption><img src="assets/model/unet-accuracy.png" loading="lazy" alt="Line chart of training and test agreement with the older EAD soil map"></figure>

@@ -48,7 +48,8 @@
       label: "How accurate is it?",
       title: "How much can we learn from an older map?",
       fallback: [
-        "The model matched 81 of 82 squares on an older soil map. It spotted two of the three high-risk squares.",
+        "It spotted two of the three high-risk squares on an older soil map. That is a very small test.",
+        "It matched 81 of 82 squares, but always answering low would match 79, and the same squares were used to choose the model.",
         "Current soil and water tests would show how well those results apply today.",
         "The water calculator works out a mix. The saved plan uses a fixed rule to share water, and the AI explains that plan."
       ]

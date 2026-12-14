@@ -40,28 +40,18 @@ function claimFor(farm, prefilledLitres = 0) {
   };
 }
 
-// Water-fill by priority × claim. Caps are settled before sharing the remaining supply.
-// Allocate in hundredths of a litre so the displayed volumes add up without rounding overspend.
+// A plot gets its whole claim or nothing: a blend that stops short of the salt target is not a result.
+// Smallest claim first brings the most plots to target, and priority breaks ties. Water that cannot
+// finish another claim stays spare for a small job such as a nursery or young palms.
+// Amounts are in hundredths of a litre so the displayed volumes add up without rounding overspend.
 function fill(rows, supply) {
-  let remaining = Math.min(supply, rows.reduce((sum, row) => sum + row.claim, 0));
-  let active = rows.filter((row) => row.claim > 0);
-  while (remaining > 0 && active.length) {
-    const totalWeight = active.reduce((sum, row) => sum + row.claim * row.priority, 0);
-    const proposals = active.map((row) => ({ row, amount: remaining * (row.claim * row.priority / totalWeight) }));
-    const capped = proposals.filter(({ row, amount }) => amount >= row.claim);
-    if (capped.length) {
-      for (const { row } of capped) {
-        row.allocated = Math.min(row.claim, remaining);
-        remaining -= row.allocated;
-      }
-      active = active.filter((row) => row.allocated === 0);
-      continue;
-    }
-    for (const { row, amount } of proposals) row.allocated = Math.floor(amount);
-    const centsLeft = remaining - active.reduce((sum, row) => sum + row.allocated, 0);
-    proposals.sort((a, b) => (b.amount - b.row.allocated) - (a.amount - a.row.allocated));
-    for (const { row } of proposals.slice(0, centsLeft)) row.allocated += 1;
-    break;
+  let remaining = supply;
+  const queue = rows.filter((row) => row.claim > 0)
+    .sort((a, b) => a.claim - b.claim || b.priority - a.priority || a.id.localeCompare(b.id));
+  for (const row of queue) {
+    if (row.claim > remaining) break;
+    row.allocated = row.claim;
+    remaining -= row.claim;
   }
 }
 
@@ -106,7 +96,7 @@ export function calculateWaterPlan(data, input, options = {}) {
 export function planNotes({ scenario, summary }) {
   return [
     summary.available === 0 ? "Set a positive output scenario to see how freshwater could be shared." :
-      summary.unmet > 0 ? "Start with a small trial on priority plots. Check which blends still miss their salt targets." :
+      summary.unmet > 0 ? "Trial only the plots this supply can bring fully to target, and use spare water on a nursery or young palms." :
         "This scenario supplies all reachable freshwater claims. Check the field inputs before selecting a pilot.",
     scenario.basis === "maximum" ? "Use the reference case for comparison and measure output under local temperature and humidity." :
       "Measure usable Ma Hawa output in Liwa and record downtime, storage and water reserved for other uses.",

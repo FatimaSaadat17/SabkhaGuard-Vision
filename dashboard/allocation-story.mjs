@@ -21,7 +21,7 @@ function outcome(row) {
     case "Partial supply":
       return { ok: false, short: "short", text: `The mix is still saltier than the target. It needs about ${n0(extra)} L/day more Ma Hawa water.` };
     default:
-      return { ok: false, short: "no supply", text: "No Ma Hawa water reaches this plot, so the crops get well water at its full salt level." };
+      return { ok: false, short: "no supply", text: `No Ma Hawa water reaches this plot. It needs ${n0(row.required)} L/day to reach the target, and water goes only to plots it can bring all the way there.` };
   }
 }
 
@@ -72,8 +72,8 @@ export function allocationStory(plan, plotId) {
       short: STEP_SHORT[1],
       title: "2 · Share the supply",
       points: [
-        `The optimizer ranks the ${summary.farms} shortlisted plots by mapped salt risk (65%) and how much fresh water each needs (35%).`,
-        "A plot never gets more than it needs. Anything above that is passed on to the plots still waiting.",
+        `The optimizer serves the ${summary.farms} shortlisted plots from the smallest fresh-water need upward, so as many as possible reach their salt target.`,
+        "A plot gets its full need or nothing. Water too small to finish another plot stays spare, for example for a nursery or young palms.",
         `Plot ${row.id} ranks ${row.rank} of ${summary.farms}: ${n2(row.overlapPct)}% of it overlaps the mapped risk, it needs ${n0(row.required)} L/day and receives ${n0(row.given)} L/day.`,
       ],
       data: [
@@ -83,6 +83,8 @@ export function allocationStory(plan, plotId) {
         ["Share of the supply", `${n2(sharePct)}%`],
         ["Shared in total", `${n0(summary.allocated)} of ${n0(summary.available)}`],
         summary.unmet > 0 ? ["Still short, all plots", `${n0(summary.unmet)} L/day`] : ["Left unused", `${n0(summary.unused)} L/day`],
+        ["Plots at target", `${summary.targetsMet} of ${summary.farms}`],
+        ["Spare water", `${n0(summary.unused)} L/day`],
       ],
     },
     {
