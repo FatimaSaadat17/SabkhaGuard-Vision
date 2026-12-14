@@ -629,8 +629,12 @@ function islandScene(scene, camera) {
   return {
     still: 1.2,
     update(time) {
-      world.rotation.y = Math.sin(time * 0.12) * 0.35;
-      world.position.y = Math.sin(time * 0.6) * 0.08;
+      // Scrolling away tilts the piece of Liwa towards the viewer and lets it sink and shrink.
+      const away = calm ? 0 : clamp01(window.scrollY / Math.max(1, innerHeight));
+      world.rotation.y = Math.sin(time * 0.12) * 0.35 + away * 0.6;
+      world.rotation.x = away * 0.55;
+      world.position.y = Math.sin(time * 0.6) * 0.08 - away * 1.6;
+      world.scale.setScalar(1 - away * 0.22);
       scans.forEach((ring) => {
         const k = (time * 0.45 + ring.userData.offset) % 1;
         ring.scale.setScalar(1 + k * 3.2);
