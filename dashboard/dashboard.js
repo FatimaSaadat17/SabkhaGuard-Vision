@@ -144,7 +144,6 @@ function setupMap() {
   $("tour").addEventListener("click", () => maps.toggleTour());
   $("top-down").addEventListener("click", () => maps.topDown());
   $("reset").addEventListener("click", () => maps.home());
-  $("opacity").addEventListener("input", (event) => maps.setOpacity(Number(event.target.value)));
 }
 
 function renderFarms() {
@@ -379,6 +378,6 @@ setupPlotDialog();
 setupBlendLab();
 setupNavigation();
 setupReveal();
-setLayer("coverage");
+setLayer("unet");
 setupMap();
 document.querySelectorAll("[data-layer]").forEach((button) => button.addEventListener("click", () => setLayer(button.dataset.layer)));

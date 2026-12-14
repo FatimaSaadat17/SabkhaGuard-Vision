@@ -13,12 +13,12 @@
   <link rel="stylesheet" href="farm-plan.css?v=20261214-judge-fixes">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
-  <script src="map3d.js?v=20261214-hex" defer></script>
+  <script src="map3d.js?v=20261214-ai" defer></script>
   <script src="data/farm-zones.js?v=20261207-3d7" defer></script>
   <script src="allocation.js?v=20261207-3d7" defer></script>
   <script src="data/model-data.js?v=20261207-3d7" defer></script>
   <script src="data/evidence.js?v=20261207-3d7" defer></script>
-  <script src="dashboard.js?v=20261214-hex" defer></script>
+  <script src="dashboard.js?v=20261214-ai" defer></script>
   <script src="local-guide.js?v=20261214-judge-fixes" defer></script>
   <script src="agent-client.js?v=20261210-groq" defer></script>
   <script src="experience.js?v=20261214-judge-fixes" defer></script>
@@ -234,7 +234,7 @@
       <div class="shell">
         <div class="section-head">
           <h2 id="map-heading">Explore the map</h2>
-          <p>Switch between three views of the same farms. Drag to move, scroll or pinch to zoom, and click a dot to see a farm on our list.</p>
+          <p>Switch between two views of the same farms. Drag to move, scroll or pinch to zoom, and click a dot to see a farm on our list.</p>
         </div>
 
         <div class="map-stage">
@@ -244,8 +244,7 @@
               <small id="map-period">Loading satellite images…</small>
             </div>
             <div class="layer-switcher" role="group" aria-label="Choose a map view">
-              <button type="button" data-layer="coverage" aria-pressed="true">Old salt survey</button>
-              <button type="button" data-layer="unet" aria-pressed="false">Areas our AI flags</button>
+              <button type="button" data-layer="unet" aria-pressed="true">Areas our AI flags</button>
               <button type="button" data-layer="ndvi" aria-pressed="false">Plant greenness</button>
             </div>
           </div>
@@ -256,7 +255,6 @@
               <button id="tour" type="button" aria-pressed="false">Fly over the top 5</button>
               <button id="top-down" type="button">Switch 2D / 3D</button>
               <button id="reset" type="button">Reset view</button>
-              <label>Colour strength<input id="opacity" type="range" min="0" max="1" step="0.05" value="0.65"></label>
             </div>
             <div class="plot-card" id="plot-card" hidden>
               <span>Farm on our list, rank <b id="card-rank"></b></span>
@@ -267,15 +265,15 @@
             <div class="map-coordinate" id="map-coordinate" aria-hidden="true">23.13° N&nbsp;&nbsp;53.76° E</div>
             <aside class="map-legend" aria-live="polite">
               <p id="legend-kicker" class="visually-hidden">Map key</p>
-              <h3 id="legend-title">Salt levels from the older soil map</h3>
+              <h3 id="legend-title">Areas to check for stress</h3>
               <p id="legend-caption">Number of map squares in each group.</p>
               <ul id="legend"></ul>
             </aside>
           </div>
 
           <div class="map-meta">
-            <p><strong id="map-note">The older soil survey grouped areas by salt level.</strong> <span id="resolution">Each map square is 60 m wide</span>.</p>
-            <p>Red outlines mark areas to check. Dots mark farms on our list. Hexagon mounds mark the top 5: a taller mound means a higher rank, not a measured salt level.</p>
+            <p><strong id="map-note">The model flags areas where crops or soil may be under stress.</strong> <span id="resolution">Each map square is 60 m wide</span>.</p>
+            <p>Red outlines mark areas to check. Dots mark farms on our list. Raised red shading marks the top 5: taller means a higher rank, not a measured salt level.</p>
           </div>
         </div>
       </div>
