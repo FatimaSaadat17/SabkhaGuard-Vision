@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="SabkhaGuard finds the Liwa farms where salt may be building up in the soil, and shows how much fresh water from the air would bring the salt down.">
   <meta name="theme-color" content="#143a2b">
-  <title>SabkhaGuard · Finding salty soil on Liwa farms</title>
+  <title>SabkhaGuard · Sustainable farming in Liwa</title>
   <link rel="preload" href="assets/fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/liwa-oasis.webp">
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
   <link rel="stylesheet" href="site.css?v=20261214-cards">
   <link rel="stylesheet" href="site-weather.css?v=20261211-site-weather">
   <link rel="stylesheet" href="farm-plan.css?v=20261214-judge-fixes">
-  <link rel="stylesheet" href="theme.css?v=20261214-eco">
+  <link rel="stylesheet" href="theme.css?v=20261214-oasis">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
   <script src="map3d.js?v=20261214-ai" defer></script>
@@ -29,8 +30,8 @@
   <script type="module" src="journey-gate.js?v=20261214-judge-fixes"></script>
   <script type="module" src="farm-plan.js?v=20261214-cards"></script>
   <script src="runoff-demo.js?v=20261214-cards" defer></script>
-  <script type="module" src="eco3d.js?v=20261214-eco"></script>
-  <script src="eco.js?v=20261214-eco" defer></script>
+  <script type="module" src="eco3d.js?v=20261214-oasis"></script>
+  <script src="eco.js?v=20261214-oasis" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -39,46 +40,82 @@
   <header class="site-header" id="site-header">
     <div class="site-header-inner">
       <a class="wordmark" href="#home" aria-label="SabkhaGuard home">
-        <svg class="wordmark-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 22c4-3 7-3 10 0s6 3 9 0 5-3 7-1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 4c3.2 4.2 4.8 7.2 4.8 9.4a4.8 4.8 0 0 1-9.6 0C11.2 11.2 12.8 8.2 16 4z" fill="currentColor"/></svg>
+        <span class="frond" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         <span>SabkhaGuard</span>
       </a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Main">
-        <a href="#how">How it works</a>
-        <a href="#farm-plan">Farm plan</a>
-        <a href="#map">Map</a>
-        <a href="#farms">Farms to check</a>
-        <a href="#blend">Water calculator</a>
-        <a href="#benefits">Who it helps</a>
+        <a href="#how">Our approach</a>
+        <a href="#farm-plan">Farm plans</a>
+        <a href="#map">Risk map</a>
+        <a href="#allocation">Water in 3D</a>
+        <a href="#benefits">Impact</a>
       </nav>
-      <button class="guide-open header-guide" type="button" data-guide-open aria-controls="agent-guide" aria-expanded="false">Ask the AI Guide</button>
+      <button class="guide-open header-guide" type="button" data-guide-open aria-controls="agent-guide" aria-expanded="false">Ask the AI Guide <span aria-hidden="true">↗</span></button>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero" id="home" aria-labelledby="hero-title">
-      <div class="shell hero-grid">
-        <div class="hero-copy">
-          <p class="hero-place">Liwa Crescent, Al Dhafra</p>
-          <h1 id="hero-title">Keep Liwa farms growing through dry spells</h1>
-          <p class="hero-intro" id="farm-hero-intro">Find which farms to test first, then pick the cheapest fix that works.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#farm-plan">See the farm plan</a>
-            <a class="button button-quiet" href="#blend">Try the water calculator</a>
-          </div>
+    <section class="oasis" id="home" aria-labelledby="hero-title">
+      <div class="oasis-view">
+        <img class="oasis-photo" src="assets/liwa-oasis.webp" alt="" fetchpriority="high">
+        <div class="oasis-map" aria-hidden="true"><div id="hero-map"></div></div>
+        <div class="oasis-copy">
+          <p class="oasis-place"><i></i> Liwa Oasis, Abu Dhabi</p>
+          <h1 id="hero-title">A future for<br>Liwa’s <em>farms.</em></h1>
+          <p>We use satellite imagery to spot signs of soil stress and help growers make the most of limited fresh water.</p>
+          <a class="oasis-link" href="#map">Explore the map <span aria-hidden="true">↗</span></a>
         </div>
-        <ul class="hero-facts" aria-label="Project at a glance">
-            <li><strong id="hero-plot-count">25</strong> farms to check first</li>
-            <li><strong>10</strong> years of satellite images</li>
-            <li><strong>0 of 25</strong> farms visited and tested so far</li>
-          </ul>
-        <figure class="hero-visual">
-          <div class="hero-map-frame">
-            <div class="hero-image" aria-hidden="true"></div>
-            <div class="hero-map" id="hero-map" aria-hidden="true"></div>
-          </div>
-          <figcaption>Satellite view of the Liwa Crescent. Dots mark the farms on our list.</figcaption>
-        </figure>
+        <div class="oasis-foot">
+          <a href="#screening"><span aria-hidden="true">↓</span> Scroll to discover</a>
+          <span class="coordinates">23° 08′ N &nbsp; 53° 46′ E</span>
+        </div>
+        <div class="survey">
+          <p class="oasis-place"><i></i> Satellite screening</p>
+          <h2><span id="hero-plot-count">25</span> plots to visit first.</h2>
+          <p>Ten years of imagery helped us find signs of crop stress above historically salty groundwater. Each plot still needs a soil sample and a well test.</p>
+          <a class="oasis-link" href="#farms">View the shortlist <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div id="screening"></div>
+    </section>
+
+    <section class="section how" id="how" aria-labelledby="how-title">
+      <div class="shell">
+        <div class="section-head">
+          <h2 id="how-title">From satellite to soil</h2>
+          <p>Start with satellite images, work out a water mix for one farm, then see how a limited supply could be shared.</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <span class="step-number" aria-hidden="true">1</span>
+            <h3>Spot stress from space</h3>
+            <p>Satellite images show where crops look weaker or the ground looks salty.</p>
+            <a href="#map">Open the map</a>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">2</span>
+            <h3>Pick farms to visit</h3>
+            <p>We compare those areas with an older map of salty groundwater and list the farms worth checking first.</p>
+            <a href="#farms">See the list</a>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">3</span>
+            <h3>Mix in fresh water</h3>
+            <p>For a salty well, the calculator shows how much fresh water from the air would bring the salt down to a safer level.</p>
+            <a href="#blend">Try the calculator</a>
+          </li>
+        </ol>
+        <a class="text-link" href="#allocation">Try dry, humid and rainy scenarios in 3D</a>
+        <div class="different">
+          <h3>What's new about SabkhaGuard</h3>
+          <dl class="compare">
+            <div><dt>EAD</dt><dd>Monitors soil salt across the whole emirate with satellites, drones and AI, to guide policy.</dd></div>
+            <div><dt>ADAFSA</dt><dd>Offers an online irrigation calculator that tells farmers how much water their crops need.</dd></div>
+            <div class="compare-us"><dt>SabkhaGuard</dt><dd>Joins the two at farm level: it picks which Liwa farms to test first, then compares fixes for each, keeping Ma Hawa water for the small jobs it can finish.</dd></div>
+          </dl>
+        </div>
+        <p class="how-tour">Want a guided tour? <a href="how-it-works.html">Follow one sample farm step by step</a>. The AI model runs in your browser.</p>
       </div>
     </section>
 
@@ -162,45 +199,6 @@
           <a class="text-link" href="#allocation">See roof collection and wet soil in 3D</a>
           </details>
         </section>
-      </div>
-    </section>
-
-    <section class="section how" id="how" aria-labelledby="how-title">
-      <div class="shell">
-        <div class="section-head">
-          <h2 id="how-title">How it works</h2>
-          <p>Start with satellite images, work out a water mix for one farm, then see how a limited supply could be shared.</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <span class="step-number" aria-hidden="true">1</span>
-            <h3>Spot stress from space</h3>
-            <p>Satellite images show where crops look weaker or the ground looks salty.</p>
-            <a href="#map">Open the map</a>
-          </li>
-          <li>
-            <span class="step-number" aria-hidden="true">2</span>
-            <h3>Pick farms to visit</h3>
-            <p>We compare those areas with an older map of salty groundwater and list the farms worth checking first.</p>
-            <a href="#farms">See the list</a>
-          </li>
-          <li>
-            <span class="step-number" aria-hidden="true">3</span>
-            <h3>Mix in fresh water</h3>
-            <p>For a salty well, the calculator shows how much fresh water from the air would bring the salt down to a safer level.</p>
-            <a href="#blend">Try the calculator</a>
-          </li>
-        </ol>
-        <a class="text-link" href="#allocation">Try dry, humid and rainy scenarios in 3D</a>
-        <div class="different">
-          <h3>What's new about SabkhaGuard</h3>
-          <dl class="compare">
-            <div><dt>EAD</dt><dd>Monitors soil salt across the whole emirate with satellites, drones and AI, to guide policy.</dd></div>
-            <div><dt>ADAFSA</dt><dd>Offers an online irrigation calculator that tells farmers how much water their crops need.</dd></div>
-            <div class="compare-us"><dt>SabkhaGuard</dt><dd>Joins the two at farm level: it picks which Liwa farms to test first, then compares fixes for each, keeping Ma Hawa water for the small jobs it can finish.</dd></div>
-          </dl>
-        </div>
-        <p class="how-tour">Want a guided tour? <a href="how-it-works.html">Follow one sample farm step by step</a>. The AI model runs in your browser.</p>
       </div>
     </section>
 
