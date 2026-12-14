@@ -10,9 +10,9 @@ SabkhaGuard is a Ma Hawa Environment Award prototype for farms in Liwa, Abu Dhab
 2. **Follow one sample farm.** Run the U-Net model in your browser and see how a satellite image becomes a risk map and a water-mixing example. [Open the walkthrough](https://sabkha-guard-vision.vercel.app/how-it-works.html)
 3. **Share limited fresh water.** Change the number of Ma Hawa machines and see the water each plot receives. Select a plot to watch the mix in 3D. **Run pipeline agent** explains the allocation and suggests field checks. [Open freshwater allocation](https://sabkha-guard-vision.vercel.app/#allocation)
 
-Use the **Weather demo** slider in the header to switch the whole site between Dry, Humid and Rainy. Open **3D demo** to try the selected scenario. **Ask the AI Guide** explains the water plan and field checks.
+The site assumes Liwa's usual dry weather. **Ask the AI Guide** explains the water plan and field checks.
 
-Open **Farm plan** to see the actions before, during and after each weather scenario. In **Rainy**, play the side-by-side storm to see how soil cover and a buffer can change erosion and the risk of algal growth. The [Liwa field pilot plan](docs/liwa-weather-pilot.md) covers the trial, measurements and criteria for expansion.
+**Farm plan** shows the actions before, during and after a trial. The [Liwa field pilot plan](docs/liwa-weather-pilot.md) covers the trial, measurements and criteria for expansion.
 
 ## What the results show
 
