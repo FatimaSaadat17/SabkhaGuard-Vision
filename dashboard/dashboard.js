@@ -126,7 +126,9 @@ function setupMap() {
     $("map3d").textContent = "The map needs WebGL, which this browser has turned off. Try another browser or turn on hardware acceleration.";
     return;
   }
-  try { maps.hero($("hero-map")); } catch (error) { console.warn("Hero map unavailable:", error); }
+  if ($("hero-map")) {
+    try { maps.hero($("hero-map")); } catch (error) { console.warn("Hero map unavailable:", error); }
+  }
 
   maps.on("select", (plot) => {
     $("plot-card").hidden = !plot;
