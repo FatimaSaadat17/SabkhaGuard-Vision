@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="site.css?v=20261214-cards">
   <link rel="stylesheet" href="site-weather.css?v=20261211-site-weather">
   <link rel="stylesheet" href="farm-plan.css?v=20261214-judge-fixes">
+  <link rel="stylesheet" href="theme.css?v=20261214-eco">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
   <script src="map3d.js?v=20261214-ai" defer></script>
@@ -28,6 +29,8 @@
   <script type="module" src="journey-gate.js?v=20261214-judge-fixes"></script>
   <script type="module" src="farm-plan.js?v=20261214-cards"></script>
   <script src="runoff-demo.js?v=20261214-cards" defer></script>
+  <script type="module" src="eco3d.js?v=20261214-eco"></script>
+  <script src="eco.js?v=20261214-eco" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -63,12 +66,12 @@
             <a class="button button-primary" href="#farm-plan">See the farm plan</a>
             <a class="button button-quiet" href="#blend">Try the water calculator</a>
           </div>
-          <ul class="hero-facts" aria-label="Project at a glance">
+        </div>
+        <ul class="hero-facts" aria-label="Project at a glance">
             <li><strong id="hero-plot-count">25</strong> farms to check first</li>
             <li><strong>10</strong> years of satellite images</li>
             <li><strong>0 of 25</strong> farms visited and tested so far</li>
           </ul>
-        </div>
         <figure class="hero-visual">
           <div class="hero-map-frame">
             <div class="hero-image" aria-hidden="true"></div>
@@ -207,12 +210,26 @@
           <h2 id="problem-title">Why salt is a problem in Liwa</h2>
           <p class="problem-stat"><strong>About 60%</strong> of topsoil samples in an Al Dhafra survey had very high salt levels. The survey was carried out by the Environment Agency – Abu Dhabi (EAD).</p>
         </div>
+        <figure class="eco-figure eco-salt">
+          <div class="eco-scene" data-scene="salt" role="img" aria-label="3D animation: drip water soaks into sandy soil, dries in the heat, leaves white salt around the palm's roots, and the palm's fronds turn yellow"></div>
+          <figcaption>How salt builds up, year after year. Steps below follow the animation.</figcaption>
+        </figure>
         <ol class="salt-cycle" aria-label="How salt builds up">
           <li><strong>Farms water their crops</strong><span>Many Liwa farms use wells, and some of that water is naturally salty.</span></li>
           <li><strong>The water dries up</strong><span>In the desert heat, water evaporates and leaves its salt behind.</span></li>
           <li><strong>Salt builds up</strong><span>Year after year, more salt collects around the roots.</span></li>
           <li><strong>Crops struggle</strong><span>Roots find it harder to take in water. Harvests shrink, and wildlife loses food and shelter.</span></li>
         </ol>
+        <div class="eco-risks" aria-label="What heavy rain can do">
+          <figure class="eco-figure">
+            <div class="eco-scene" data-scene="erosion" role="img" aria-label="3D animation: rain falls on two slopes. Soil washes off the bare slope; the slope with ground cover and a vegetated buffer keeps most of it"></div>
+            <figcaption><h3>Erosion</h3><p>More exposed soil can wash away. Ground cover protects soil. A vegetated buffer can slow runoff and catch some sediment.</p></figcaption>
+          </figure>
+          <figure class="eco-figure">
+            <div class="eco-scene" data-scene="eutrophication" role="img" aria-label="3D animation: fertilizer nutrients wash from a field into a pond, algae spreads across the water and oxygen bubbles fade"></div>
+            <figcaption><h3>Eutrophication</h3><p>Excess nutrients can lead to eutrophication. Algae can bloom and reduce oxygen as they decay, harming aquatic life.</p></figcaption>
+          </figure>
+        </div>
         <aside class="honest-note">
           <h3>What we don't know yet</h3>
           <p>Our results come from satellites and older maps. Only a farm visit can confirm where a farm gets its water and how salty its water and soil are today.</p>
@@ -296,9 +313,15 @@
 
     <section class="section blend-section" id="blend" aria-labelledby="blend-heading">
       <div class="shell">
+        <div class="blend-intro">
         <div class="section-head">
           <h2 id="blend-heading">Water calculator</h2>
           <p>Mix fresh water from a Ma Hawa machine with salty well water and see how much of each you need. The crops still get the same amount of water each day. The numbers are examples, not measurements from a real farm.</p>
+        </div>
+        <figure class="eco-figure eco-air">
+          <div class="eco-scene" data-scene="air" role="img" aria-label="3D animation: a water-from-air machine draws in moist air with its fans and fills a tank that drips onto a young palm"></div>
+          <figcaption>Ma Hawa makes machines that collect water from the air. Real output in dry desert air may be lower.</figcaption>
+        </figure>
         </div>
 
         <p class="salt-scale"><strong>Reading salt levels:</strong> salt in water is measured in dS/m. Higher means saltier. Under 0.75 is fine for most crops, 0.75 to 3 can harm sensitive crops, and above 3 is severe.</p>
