@@ -145,7 +145,6 @@ function setupMap() {
   $("top-down").addEventListener("click", () => maps.topDown());
   $("reset").addEventListener("click", () => maps.home());
   $("opacity").addEventListener("input", (event) => maps.setOpacity(Number(event.target.value)));
-  $("relief").addEventListener("input", (event) => maps.setExaggeration(Number(event.target.value)));
 }
 
 function renderFarms() {

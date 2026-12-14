@@ -15,21 +15,47 @@ window.sabkhaMaps = (() => {
   let wantedLayer = "coverage";
   const listeners = { select: () => {}, tour: () => {} };
 
-  function circle([lon, lat], metres) {
-    const ring = [];
-    for (let i = 0; i <= 24; i += 1) {
-      const a = (i / 24) * Math.PI * 2;
-      const dy = (metres * Math.sin(a)) / 111320;
-      const dx = (metres * Math.cos(a)) / (111320 * Math.cos(lat * Math.PI / 180));
-      ring.push([lon + dx, lat + dy]);
-    }
-    return [ring];
-  }
-
   const collection = (features) => ({ type: "FeatureCollection", features });
   const zones = () => collection(geo.highRiskZones.map((rings) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: rings } })));
   const points = () => collection(plots.map((p) => ({ type: "Feature", properties: { id: p.id, rank: p.rank }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } })));
-  const pillars = () => collection(plots.map((p) => ({ type: "Feature", properties: { id: p.id, height: 35 * p.pixels }, geometry: { type: "Polygon", coordinates: circle([p.lon, p.lat], 9) } })));
+  // Top-5 farms get a mound of small hexagons: tallest at the farm, fading outwards, and lower for a lower
+  // rank. All mounds share one grid, so neighbouring farms merge. Height shows rank, not measured salt.
+  const HEX = 22;       // metres from the centre of a hexagon to its corner
+  const SPREAD = 85;    // how quickly a mound falls away, in metres
+  const REACH = 210;    // hexagons further than this from a farm are left out
+  function pillars() {
+    const top = plots.filter((p) => p.rank <= 5);
+    if (!top.length) return collection([]);
+    const east = 111320 * Math.cos(top[0].lat * Math.PI / 180);
+    const stepX = Math.sqrt(3) * HEX;
+    const stepY = 1.5 * HEX;
+    const cells = new Map();
+    top.forEach((plot) => {
+      const px = (plot.lon - top[0].lon) * east;
+      const py = (plot.lat - top[0].lat) * 111320;
+      const peak = 240 - (plot.rank - 1) * 35;
+      for (let row = Math.floor((py - REACH) / stepY); row <= Math.ceil((py + REACH) / stepY); row += 1) {
+        const shift = (row & 1) * stepX / 2;
+        for (let col = Math.floor((px - REACH - shift) / stepX); col <= Math.ceil((px + REACH - shift) / stepX); col += 1) {
+          const x = col * stepX + shift;
+          const y = row * stepY;
+          const distance = Math.hypot(x - px, y - py);
+          if (distance > REACH) continue;
+          const height = peak * Math.exp(-(distance ** 2) / (2 * SPREAD ** 2));
+          const key = `${col},${row}`;
+          if (height > 6 && height > (cells.get(key)?.height ?? 0)) cells.set(key, { x, y, height });
+        }
+      }
+    });
+    return collection([...cells.values()].map(({ x, y, height }) => {
+      const ring = [];
+      for (let i = 0; i <= 6; i += 1) {
+        const a = Math.PI / 6 + (i % 6) * Math.PI / 3;
+        ring.push([top[0].lon + (x + HEX * 0.92 * Math.cos(a)) / east, top[0].lat + (y + HEX * 0.92 * Math.sin(a)) / 111320]);
+      }
+      return { type: "Feature", properties: { height }, geometry: { type: "Polygon", coordinates: [ring] } };
+    }));
+  }
 
   function style() {
     const image = (name, type = "png") => ({ type: "image", url: `assets/geo/${name}.${type}`, coordinates: geo.corners });
@@ -45,7 +71,7 @@ window.sabkhaMaps = (() => {
         { id: "bg", type: "background", paint: { "background-color": "#c98a55" } },
         { id: "local", type: "raster", source: "local" },
         { id: "esri", type: "raster", source: "esri" },
-        ...["coverage", "unet", "ndvi"].map((id) => ({ id, type: "raster", source: id, layout: { visibility: "none" }, paint: { "raster-opacity": 0.85, "raster-resampling": "nearest" } })),
+        ...["coverage", "unet", "ndvi"].map((id) => ({ id, type: "raster", source: id, layout: { visibility: "none" }, paint: { "raster-opacity": 0.65, "raster-resampling": "nearest" } })),
       ],
       sky: { "sky-color": "#0b2b3a", "horizon-color": "#f2b880", "fog-color": "#d9a574", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.75, "atmosphere-blend": 0.8 },
     };
@@ -59,7 +85,7 @@ window.sabkhaMaps = (() => {
 
   function addRisk(map) {
     map.addSource("zones", { type: "geojson", data: zones(), tolerance: 0 });
-    map.addSource("pillars", { type: "geojson", data: pillars() });
+    map.addSource("pillars", { type: "geojson", data: pillars(), tolerance: 0 });
     map.addSource("points", { type: "geojson", data: points() });
     // Draped vector shapes stay sharp at any zoom: soft fill, outer glow, bright edge.
     const round = { "line-join": "miter" };
@@ -67,7 +93,7 @@ window.sabkhaMaps = (() => {
     map.addLayer({ id: "zone-glow", type: "line", source: "zones", layout: round, paint: { "line-color": "#ff3b2f", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 5, 15, 14], "line-blur": ["interpolate", ["linear"], ["zoom"], 10, 2, 15, 10] } });
     map.addLayer({ id: "zone-edge", type: "line", source: "zones", layout: round, paint: { "line-color": "#fff1e8", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.6, 15, 2.2] } });
     map.addLayer({ id: "glow", type: "circle", source: "points", paint: { "circle-color": "#d8ff6d", "circle-blur": 1, "circle-radius": 16, "circle-opacity": 0.7 } });
-    map.addLayer({ id: "pillars", type: "fill-extrusion", source: "pillars", paint: { "fill-extrusion-color": "#d8ff6d", "fill-extrusion-height": ["get", "height"], "fill-extrusion-opacity": 0.85 } });
+    map.addLayer({ id: "pillars", type: "fill-extrusion", source: "pillars", paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["get", "height"], 0, "#fff3a6", 90, "#ffb03a", 170, "#ff5a2a", 240, "#d7192f"], "fill-extrusion-height": ["get", "height"], "fill-extrusion-opacity": 0.85 } });
     map.addLayer({ id: "dots", type: "circle", source: "points", paint: { "circle-color": "#082b22", "circle-radius": 5, "circle-stroke-color": "#d8ff6d", "circle-stroke-width": 2 } });
   }
 
@@ -151,10 +177,6 @@ window.sabkhaMaps = (() => {
     if (ready) ["coverage", "unet", "ndvi"].forEach((id) => main.setPaintProperty(id, "raster-opacity", value));
   }
 
-  function setExaggeration(value) {
-    if (ready) main.setTerrain({ source: "dem", exaggeration: value });
-  }
-
   function flyTo(plot, bearing = -30) {
     main.flyTo({ center: [plot.lon, plot.lat], zoom: 14.6, pitch: 66, bearing, duration: calm ? 0 : 3200, essential: true });
   }
@@ -201,7 +223,7 @@ window.sabkhaMaps = (() => {
   }
 
   return {
-    hero, explorer, setPlots, setLayer, setOpacity, setExaggeration, select, home, topDown,
+    hero, explorer, setPlots, setLayer, setOpacity, select, home, topDown,
     toggleTour: () => (tourTimer === null ? startTour() : stopTour()),
     on: (name, handler) => { listeners[name] = handler; },
   };

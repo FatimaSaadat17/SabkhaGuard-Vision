@@ -13,12 +13,12 @@
   <link rel="stylesheet" href="farm-plan.css?v=20261214-judge-fixes">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
-  <script src="map3d.js?v=20261207-3d7" defer></script>
+  <script src="map3d.js?v=20261214-hex" defer></script>
   <script src="data/farm-zones.js?v=20261207-3d7" defer></script>
   <script src="allocation.js?v=20261207-3d7" defer></script>
   <script src="data/model-data.js?v=20261207-3d7" defer></script>
   <script src="data/evidence.js?v=20261207-3d7" defer></script>
-  <script src="dashboard.js?v=20261210-redesign" defer></script>
+  <script src="dashboard.js?v=20261214-hex" defer></script>
   <script src="local-guide.js?v=20261214-judge-fixes" defer></script>
   <script src="agent-client.js?v=20261210-groq" defer></script>
   <script src="experience.js?v=20261214-judge-fixes" defer></script>
@@ -256,8 +256,7 @@
               <button id="tour" type="button" aria-pressed="false">Fly over the top 5</button>
               <button id="top-down" type="button">Switch 2D / 3D</button>
               <button id="reset" type="button">Reset view</button>
-              <label>Colour strength<input id="opacity" type="range" min="0" max="1" step="0.05" value="0.85"></label>
-              <label>Hill height<input id="relief" type="range" min="1" max="5" step="0.2" value="2.2"></label>
+              <label>Colour strength<input id="opacity" type="range" min="0" max="1" step="0.05" value="0.65"></label>
             </div>
             <div class="plot-card" id="plot-card" hidden>
               <span>Farm on our list, rank <b id="card-rank"></b></span>
@@ -276,7 +275,7 @@
 
           <div class="map-meta">
             <p><strong id="map-note">The older soil survey grouped areas by salt level.</strong> <span id="resolution">Each map square is 60 m wide</span>.</p>
-            <p>Red outlines mark areas to check. Green pillars mark farms on our list, and taller pillars mean more of the farm is flagged.</p>
+            <p>Red outlines mark areas to check. Dots mark farms on our list. Hexagon mounds mark the top 5: a taller mound means a higher rank, not a measured salt level.</p>
           </div>
         </div>
       </div>
