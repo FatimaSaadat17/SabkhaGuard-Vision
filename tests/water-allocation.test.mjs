@@ -3,6 +3,7 @@ import test from "node:test";
 import data from "../dashboard/data/allocation-farms.json" with { type: "json" };
 import { GET, POST } from "../api/allocation-plan.mjs";
 import { calculateWaterPlan, DEFAULT_SCENARIO } from "../dashboard/water-allocation.mjs";
+import { allowRequest, MAX_PER_WINDOW } from "../server/rate-limit.mjs";
 
 const cents = (litres) => Math.round(litres * 100);
 const request = (scenario) => new Request("https://demo.example/api/allocation-plan", {
@@ -13,15 +14,15 @@ test("the reference scenario conserves supply, preserves fixed irrigation and ca
   const { summary, rows } = calculateWaterPlan(data, DEFAULT_SCENARIO);
   assert.equal(rows.length, 25);
   assert.equal(summary.available, 33000);
-  assert.equal(summary.allocated, 33000);
-  assert.equal(summary.partial, 25);
-  assert.equal(summary.targetsMet, 0);
+  assert.equal(summary.targetsMet, 3);
+  assert.equal(summary.partial, 0);
+  assert.equal(cents(summary.allocated) + cents(summary.unused), cents(summary.available));
   assert.equal(rows.reduce((sum, row) => sum + cents(row.given), 0), cents(summary.allocated));
   assert.equal(cents(summary.requested), cents(summary.allocated) + cents(summary.unmet));
   for (const row of rows) {
     assert.ok(row.given <= row.required);
     assert.ok(Math.abs(row.groundwater + row.given - row.demand) < 1e-6);
-    assert.ok(row.mixedEcw > row.targetEcw);
+    assert.ok(row.given === 0 || row.given === row.required, "a plot gets its whole need or nothing");
   }
 });
 
@@ -35,7 +36,7 @@ test("zero output, operational reserve and full supply produce consistent outcom
   assert.equal(cents(full.allocated) + cents(full.unused), cents(full.available));
 });
 
-test("allocating to a capped plot redistributes its excess while impossible blends are excluded", () => {
+test("whole plots are filled smallest first, spare water is kept, and impossible blends are excluded", () => {
   const reference = { name: "Example", community: "Liwa", wellEcw: 7, freshEcw: 1, targetEcw: 4, demand: 1000 };
   const farms = [
     { ...reference, id: "A", screeningRank: 1, overlapPct: 100 },
@@ -46,7 +47,9 @@ test("allocating to a capped plot redistributes its excess while impossible blen
   const byId = Object.fromEntries(plan.rows.map((row) => [row.id, row]));
   assert.equal(byId.A.given, 500);
   assert.equal(byId.A.status, "Target reached");
-  assert.equal(byId.B.given, 400);
+  assert.equal(byId.B.given, 0);
+  assert.equal(byId.B.status, "No supply");
+  assert.equal(plan.summary.unused, 400);
   assert.equal(byId.C.given, 0);
   assert.equal(byId.C.status, "Unreachable target");
 });
@@ -91,4 +94,12 @@ test("Qwen invokes the bounded allocation tool and sees the computed results", a
   assert.equal(grounding.summary.available, 16500);
   assert.equal(plan.summary.allocated, grounding.summary.allocated);
   assert.equal(recommendations.length, 3);
+});
+
+test("the AI routes stop one client after ten calls a minute", () => {
+  const from = (ip) => new Request("https://demo.example/api/guide", { headers: { "x-real-ip": ip } });
+  for (let i = 0; i < MAX_PER_WINDOW; i += 1) assert.equal(allowRequest(from("a"), 1000), true);
+  assert.equal(allowRequest(from("a"), 1000), false);
+  assert.equal(allowRequest(from("b"), 1000), true);
+  assert.equal(allowRequest(from("a"), 62000), true);
 });

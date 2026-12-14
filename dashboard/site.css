@@ -134,7 +134,7 @@ p { margin: 0; }
 .hero-facts strong { display: block; color: var(--palm); font-size: 1.5rem; font-weight: 600; font-variation-settings: var(--wide); }
 .hero-visual { margin: 0; }
 .hero-map-frame { position: relative; height: clamp(340px, 62vh, 600px); overflow: hidden; background: #c8925c; border-radius: 20px; isolation: isolate; }
-.hero-image { position: absolute; inset: 0; z-index: -1; background: url("assets/liwa-hero.png") center / cover no-repeat; }
+.hero-image { position: absolute; inset: 0; z-index: -1; background: url("assets/liwa-hero.webp") center / cover no-repeat; }
 .hero-map, .hero-map.maplibregl-map { position: absolute; inset: 0; }
 .hero-map .maplibregl-ctrl-attrib { font-size: .62rem; }
 .hero-visual figcaption { margin-top: 12px; color: var(--muted); font-size: .9rem; }
@@ -628,3 +628,5 @@ ol.alloc-status { padding-left: 18px; }
 @media (max-width: 760px) { .wx-action { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 .scene-fallback { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; color: #e3ece6; text-align: center; }
 .scene-fallback[hidden] { display: none; }
+.fix-list { display: grid; gap: 8px; margin: 10px 0 18px; padding-left: 20px; max-width: 75ch; }
+.reality-block .reality + h3 { margin-top: 28px; }

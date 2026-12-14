@@ -29,7 +29,7 @@ test("plot 341792 with ten machines shows the same litres in every label, step a
   const story = allocationStory(optimizer, PLOT);
   const row = optimizer.rows.find(({ id }) => id === PLOT);
   assert.equal(story.row, row);
-  assert.equal(row.status, "Partial supply");
+  assert.equal(row.status, "Target reached");
   const all = text(story);
   for (const litres of [row.given, row.groundwater, row.required, row.demand, optimizer.summary.available]) {
     assert.ok(all.includes(n0(litres)), `${n0(litres)} appears`);
@@ -39,7 +39,7 @@ test("plot 341792 with ten machines shows the same litres in every label, step a
   assert.equal(story.steps[2].data[1][1], `${n0(row.groundwater)} L/day`);
   assert.equal(Math.round(row.given + row.groundwater), row.demand);
   assert.equal(story.steps[3].data[0][1], `${row.mixedEcw.toFixed(2)} dS/m`);
-  assert.match(story.steps[3].points[1], new RegExp(`about ${n0(row.required - row.given)} L/day more`));
+  assert.match(story.steps[3].points[1], /reaches the salt target/);
   assert.equal(plotFacts(optimizer, PLOT).given, row.given);
 });
 

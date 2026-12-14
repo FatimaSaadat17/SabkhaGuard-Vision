@@ -14,7 +14,7 @@ The maps, sample walkthrough, 3D scenes and built-in guide run in the browser. S
 
 The allocation page uses the saved 25-plot U-Net and historical groundwater screening, plus mock water inputs. Available freshwater is the machine count × litres per machine per day × the share available for farms. The [GEN-L specifications](https://mahawa.ae/docs/GEN_L/GEN_L_Specs.pdf#page=1) list 3,300 L/day at 26.6°C and 60% humidity, and 6,000 L/day as the maximum. The demo starts at 10 machines at the reference condition.
 
-- Each priority score combines mapped overlap (65%) and the share of each farm’s daily irrigation that needs to be fresh (35%). The optimizer shares supply by priority score × litres needed, caps each claim and keeps sharing the remainder until the supply or demand is exhausted.
+- Each priority score combines mapped overlap (65%) and the share of each farm’s daily irrigation that needs to be fresh (35%). The optimizer gives each plot its whole claim or nothing, smallest claim first, so the most plots reach the target. Priority breaks ties, and water that cannot finish another claim is left spare.
 - The browser and Vercel use the same calculations. Qwen asks the server to load the saved screening, run the allocation and return a summary. The model writes field-check recommendations from those results. The table and CSV come from the calculation.
 
 1. Sign in to Groq and select **Create API Key**. The project uses `qwen/qwen3.8-27b`, currently available within Groq’s free-plan limits. [Groq API keys](https://console.groq.com/keys) · [Free-plan limits](https://console.groq.com/docs/rate-limits)

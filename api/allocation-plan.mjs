@@ -3,6 +3,7 @@ import { calculateWaterPlan, planNotes, validateScenario } from "../dashboard/wa
 import { validateWeather, weatherFacts, weatherPlan } from "../dashboard/weather-model.mjs";
 import { weatherStory } from "../dashboard/weather-story.mjs";
 import { askGroq, GROQ_MODEL } from "../server/groq.mjs";
+import { allowRequest } from "../server/rate-limit.mjs";
 
 const TOOL = {
   type: "function",
@@ -24,7 +25,7 @@ function toolResult(plan, weather) {
     screening: "Saved U-Net high-risk predictions intersected with the historical EAD groundwater map. Field verification is pending.",
     scenario: plan.scenario,
     summary: plan.summary,
-    priorityExamples: plan.rows.slice(0, 3).map(({ overlapPct, given, required, status }) =>
+    priorityExamples: plan.rows.filter(({ given }) => given > 0).slice(0, 3).map(({ overlapPct, given, required, status }) =>
       ({ overlapPct, given, required, status })),
   };
 }
@@ -85,7 +86,7 @@ export async function POST(request) {
   const getWeather = () => (weather ? weatherResult ??= weatherPlan(data, scenario, weather, plotId) : undefined);
   const getPlan = () => plan ??= (weather ? getWeather().plan : calculateWaterPlan(data, scenario));
   const key = process.env.GROQ_API_KEY?.trim();
-  if (key) {
+  if (key && allowRequest(request)) {
     try {
       const recommendations = await runAgent(key, scenario, getPlan, getWeather);
       return json({ plan: getPlan(), recommendations, agent: "qwen", ...(weather ? { weather: weatherFacts(getWeather()) } : {}) });

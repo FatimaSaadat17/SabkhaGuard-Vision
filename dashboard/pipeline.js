@@ -185,12 +185,18 @@
     return { list, selected, skipped: list.length - selected.length };
   }
 
-  // Limited supply: fill farms in priority order. Demand stays fixed, so AWG water replaces groundwater.
+  // Limited supply: a farm gets its whole need or nothing, smallest need first, so the most farms reach
+  // the target. Demand stays fixed, so AWG water replaces groundwater.
   function allocate(farms, units) {
     let left = units * UNIT_L;
+    const funded = new Map();
+    for (const farm of [...farms].sort((a, b) => a.need - b.need)) {
+      if (farm.need > left) break;
+      funded.set(farm, farm.need);
+      left -= farm.need;
+    }
     const rows = farms.map((farm) => {
-      const given = Math.min(farm.need, left);
-      left -= given;
+      const given = funded.get(farm) ?? 0;
       const mix = (given * farm.awg + (farm.demand - given) * farm.well) / farm.demand;
       const status = farm.need === 0 ? "not needed" : given >= farm.need - 0.5 ? "meets target" : given > 0 ? "partial" : "no supply";
       return { ...farm, given, mix, status };
@@ -429,7 +435,7 @@
         root.append(el("div", { class: "split" }, el("figure", {}, canvas, riskLegend(), el("figcaption", { textContent: "Red blocks are drawn slightly larger than one pixel so they are visible." })),
           el("div", {}, stats([[n0(high), "high-risk pixels"], [`${n0(high * 0.36)} ha`, "high-risk area"], [pct(high / (farmland || 1)), "of farmland"], [`${seconds.toFixed(1)} s`, `to process ${tiles.length} patches`]]),
             table(["Model", "Macro F1, unseen areas"], [tr(["U-Net (used here)", "0.897"]), tr(["Random Forest", "0.491"])]),
-            el("p", { class: "note", textContent: "In areas held back for testing, the model matched 81 of 82 squares on the older soil map. It caught 2 of the 3 high-risk squares. Current soil samples are still needed." }))));
+            el("p", { class: "note", textContent: "On 82 held-back squares of the older soil map, only 3 were high risk and the model caught 2. Always answering low would score 79; the model scored 81. These squares were also used to choose the model, and current soil samples are still needed." }))));
       },
       guide: () => ({
         say: "This is the AI step. A U-Net is good at pictures because it looks at shape and surroundings, not just one dot.",
@@ -517,8 +523,8 @@
     },
     {
       short: "Share water", title: "See what happens when fresh water runs out",
-      plain: "Move the slider to try more or fewer machines. This browser demo gives water to the first farm on the list, then the next. Farms may get only part of what they need.",
-      flow: ["Farms, their water needs and number of machines", "Share the fresh water in list order", "Who receives water in this example"],
+      plain: "Move the slider to try more or fewer machines. This browser demo serves the smallest needs first. A farm gets everything it needs or nothing, so more farms reach the goal.",
+      flow: ["Farms, their water needs and number of machines", "Fill whole farms, smallest need first", "Who receives water in this example"],
       draw(root) {
         const { selected } = state.run.farms;
         if (!selected.length) { root.append(el("p", { class: "note", textContent: "No farms to share water between." })); return; }
@@ -545,7 +551,7 @@
         };
       },
       questions: [
-        ["Why not split it equally?", () => "A small amount for every farm could leave all of their mixes above the salt goal. This demo lets you see how serving farms in order changes that result."],
+        ["Why not split it equally?", () => "A small amount for every farm could leave all of their mixes above the salt goal. This demo fills whole farms, smallest need first. The trade-off is that the riskiest farm is not always served first."],
         ["Is this scalable?", () => "Not for whole fields at today’s energy use. It makes more sense for small, high-value uses such as nurseries and young palms."],
       ],
     },

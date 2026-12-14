@@ -4,3 +4,4 @@ data/raw/
 data/processed/
 outputs/
 dashboard/generated/
+.DS_Store

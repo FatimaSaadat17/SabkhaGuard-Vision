@@ -53,7 +53,7 @@
     { keys: ["u-net", "unet", "model", "neural", "learn", "train", "predict", "ai "],
       say: () => ["A U-Net is an image model. It looks at each pixel together with its neighbours and marks it low or high risk.", "It learned from Environment Agency historical soil maps laid over ten years of Sentinel-2 images.", "It outputs a screening map, not a salinity measurement."] },
     { keys: ["accura", "trust", "98", "f1", "recall", "reliab", "valid", "correct", "good is"],
-      say: () => ["On areas held back from training it matched the old soil map in 81 of 82 squares, with a balanced score (macro F1) of 0.897.", "Only 3 of those squares were high risk and it found 2. Guessing 'low' everywhere would score about 96%, so treat the headline number with care.", "It was checked against an old map, not new soil samples."] },
+      say: () => ["On areas held back from training it matched the old soil map in 81 of 82 squares, with a balanced score (macro F1) of 0.897.", "Only 3 of those squares were high risk and it found 2. Guessing 'low' everywhere would score about 96%, and the same squares were used to choose the model, so treat the headline number with care.", "It was checked against an old map, not new soil samples."] },
     { keys: ["random forest", "baseline", "compare", "better than"],
       say: () => ["We also tried a Random Forest on the same data. On unseen areas it scored 0.491 macro F1 against 0.897 for the U-Net, and it missed all three high-risk squares."] },
     { keys: ["ds/m", "dsm", "unit", "ec ", "conductiv", "salinity of water", "how salty"],
@@ -73,11 +73,12 @@
         lines.push("It is a scenario from mock values, not a measured saving.");
         return lines;
       } },
-    { keys: ["energy", "electric", "kwh", "power", "cost to run", "running cost"],
+    { keys: ["energy", "electric", "kwh", "power", "cost to run", "running cost", "reverse osmosis", "desalin", "cheaper"],
       say: (f) => {
         const m = mix(f.blend);
         const lines = ["The datasheet lists 350 Wh per litre at 26.6°C and 60% relative humidity. Actual energy use depends on conditions."];
         if (m) lines.push(`At that rate, ${n(m.fresh)} L a day needs about ${n(m.kwh)} kWh a day.`);
+        lines.push("Seawater reverse osmosis plants use about 3.5 to 4.5 kWh per 1,000 L, against 350 kWh from air. Compare leak repair, drip timing, desalination and tolerant crops first, and keep Ma Hawa water for small jobs such as nurseries.");
         return lines;
       } },
     { keys: ["machine", "ma hawa", "awg", "gen-l", "generator", "output", "6000", "6,000", "air to water", "from air"],
@@ -88,8 +89,8 @@
         return lines;
       } },
     { keys: ["priority", "rank", "alloc", "fair", "order", "who gets", "limited", "share the", "slider", "supply"],
-      say: (f) => (f.walkthrough ? ["The sample walkthrough fills the highest-ranked farm first, then moves down the list."] :
-        ["The 25-plot plan scores mapped salt risk and freshwater need. It shares limited water based on those scores and caps each farm at its calculated need."]).concat(f.extra || []) },
+      say: (f) => (f.walkthrough ? ["The sample walkthrough fills whole farms, smallest need first, so more farms reach the target."] :
+        ["The 25-plot plan gives a farm all the fresh water it needs or none, smallest need first, so more farms reach the target.", "Priority from mapped salt risk and freshwater need sets the visit order and breaks ties. The riskiest farm is not always served first."]).concat(f.extra || []) },
     { keys: ["mock", "fake", "real", "real data", "real or", "limit", "caveat", "honest", "assum", "demand"],
       say: () => ["The satellite and soil-map parts use real data. Well salinity, the 3 dS/m target and the 12,500 L/day demand in the samples are mock values.", "No farm has had all three field checks yet (water source, well salinity, soil sample)."] },
     { keys: ["next", "field", "verify", "visit", "sample soil", "soil sample", "test"],
