@@ -8,25 +8,26 @@
   <title>SabkhaGuard · Finding salty soil on Liwa farms</title>
   <link rel="preload" href="assets/fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="site.css?v=20261214-judge-fixes">
-  <link rel="stylesheet" href="site-weather.css?v=20261211-site-weather">
+  <link rel="stylesheet" href="site.css?v=20261214-ui">
+  <link rel="stylesheet" href="site-weather.css?v=20261214-ui">
   <link rel="stylesheet" href="farm-plan.css?v=20261214-judge-fixes">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
-  <script src="map3d.js?v=20261207-3d7" defer></script>
+  <script src="map3d.js?v=20261214-ui" defer></script>
   <script src="data/farm-zones.js?v=20261207-3d7" defer></script>
   <script src="allocation.js?v=20261207-3d7" defer></script>
   <script src="data/model-data.js?v=20261207-3d7" defer></script>
   <script src="data/evidence.js?v=20261207-3d7" defer></script>
-  <script src="dashboard.js?v=20261210-redesign" defer></script>
+  <script src="dashboard.js?v=20261214-ui" defer></script>
   <script src="local-guide.js?v=20261214-judge-fixes" defer></script>
   <script src="agent-client.js?v=20261210-groq" defer></script>
-  <script src="experience.js?v=20261214-judge-fixes" defer></script>
-  <script src="site.js?v=20261210-redesign" defer></script>
+  <script src="experience.js?v=20261214-ui" defer></script>
+  <script src="site.js?v=20261214-ui" defer></script>
+  <script src="terms.js?v=20261214-ui" defer></script>
   <script type="module" src="water3d.js?v=20261210-allocation"></script>
   <script type="module" src="site-weather.js?v=20261211-site-weather"></script>
   <script type="module" src="journey-gate.js?v=20261214-judge-fixes"></script>
-  <script type="module" src="farm-plan.js?v=20261214-judge-fixes"></script>
+  <script type="module" src="farm-plan.js?v=20261214-ui"></script>
   <script src="runoff-demo.js?v=20261212-liwa-pilot" defer></script>
 </head>
 <body>
@@ -41,29 +42,12 @@
       </a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Main">
-        <a href="#how">How it works</a>
-        <a href="#farm-plan">Farm plan</a>
         <a href="#map">Map</a>
-        <a href="#farms">Farms to check</a>
+        <a href="#farms">Farms</a>
         <a href="#blend">Water calculator</a>
-        <a href="#benefits">Who it helps</a>
+        <a href="#farm-plan">Farm plan</a>
       </nav>
       <button class="guide-open header-guide" type="button" data-guide-open aria-controls="agent-guide" aria-expanded="false">Ask the AI Guide</button>
-    </div>
-    <div class="weather-bar">
-      <div class="weather-bar-inner">
-        <label for="site-weather">Weather demo</label>
-        <div class="weather-picker">
-          <input id="site-weather" type="range" min="0" max="2" value="0" aria-valuetext="Dry spell">
-          <div class="weather-stops" role="group" aria-label="Choose weather directly">
-            <button type="button" data-weather-stop="dry" aria-pressed="true">Dry</button>
-            <button type="button" data-weather-stop="humid" aria-pressed="false">Humid</button>
-            <button type="button" data-weather-stop="rain" aria-pressed="false">Rainy</button>
-          </div>
-        </div>
-        <p class="weather-brief" id="site-weather-preview">Save water with moisture-guided drip irrigation.</p>
-        <a class="weather-jump" href="#allocation">3D demo <span aria-hidden="true">↗</span></a>
-      </div>
     </div>
   </header>
 
@@ -73,160 +57,38 @@
         <div class="hero-copy">
           <p class="hero-place">Liwa Crescent, Al Dhafra</p>
           <h1 id="hero-title">Find the Liwa farms where salt is building up</h1>
-          <p class="hero-intro" id="farm-hero-intro">When salty well water dries in the desert heat, it leaves salt in the soil and crops struggle. SabkhaGuard uses satellite images to find farms that may be affected, lists the ones to visit first, then helps choose the cheapest fix that works, from leak repair to fresh water made from air.</p>
+          <p class="hero-intro" id="farm-hero-intro">Salty well water dries in the heat and leaves salt behind. We use satellite images to pick the farms to test first, then compare fixes, including Ma Hawa water made from air.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#farm-plan">See the farm plan</a>
+            <a class="button button-primary" href="#map">See the map</a>
             <a class="button button-quiet" href="#blend">Try the water calculator</a>
           </div>
           <ul class="hero-facts" aria-label="Project at a glance">
-            <li><strong id="hero-plot-count">25</strong> farms to check first</li>
-            <li><strong>10</strong> years of satellite images</li>
-            <li><strong>0 of 25</strong> farms visited and tested so far</li>
+            <li><strong><span id="hero-plot-count">25</span> farms</strong> flagged</li>
+            <li><strong>21.6 ha</strong> AI flags over salty groundwater</li>
+            <li><strong>10 years</strong> of satellite imagery</li>
           </ul>
+          <p class="unverified"><span>Not yet field-verified</span> No farm has been visited or tested.</p>
         </div>
         <figure class="hero-visual">
           <div class="hero-map-frame">
             <div class="hero-image" aria-hidden="true"></div>
             <div class="hero-map" id="hero-map" aria-hidden="true"></div>
           </div>
-          <figcaption>Satellite view of the Liwa Crescent. Dots mark the farms on our list.</figcaption>
+          <figcaption>Satellite view of the Liwa Crescent. Numbered pins are farms on our list. Red marks AI flags.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section class="section farm-plan" id="farm-plan" aria-labelledby="farm-plan-title">
+    <section class="section why" id="why" aria-labelledby="why-title">
       <div class="shell">
-        <div class="section-head">
-          <p class="farm-plan-label">Proposed Liwa field pilot</p>
-          <h2 id="farm-plan-title">Use less well water while keeping roots healthy</h2>
-          <p id="farm-plan-summary"></p>
-          <p class="farm-plan-note">Use the Weather demo slider to switch plans. Field measurements and farm approval are still needed.</p>
-        </div>
-        <ol class="farm-plan-stages" id="farm-plan-stages">
-          <li><p></p><h3></h3><ul></ul></li>
-          <li><p></p><h3></h3><ul></ul></li>
-          <li><p></p><h3></h3><ul></ul></li>
-        </ol>
-        <div class="farm-plan-review">
-          <section>
-            <h3>What we’ll measure</h3>
-            <ul id="farm-plan-measures"></ul>
-            <a class="text-link" href="data/liwa-weather-pilot-log.csv" download>Download the field log template (CSV)</a>
-          </section>
-          <section>
-            <h3>Who does what</h3>
-            <ul>
-              <li>Grower and crew log irrigation, crop condition and rainfall.</li>
-              <li>Agronomist sets soil, salt and water targets. A lab tests samples.</li>
-              <li>The project team compares trial and reference zones. Ma Hawa supports a measured machine trial if available.</li>
-            </ul>
-            <a class="text-link" id="farm-plan-demo" href="#allocation">Try the dry-spell water plan</a>
-          </section>
-        </div>
-        <details class="farm-plan-details">
-          <summary>How we decide whether to expand the pilot</summary>
-          <ul>
-            <li><strong>Start small.</strong> Recruit willing growers from the 25 shortlisted plots and choose comparable zones. Record normal irrigation and crop condition before making changes.</li>
-            <li><strong>Compare fairly.</strong> Record the same measurements in both zones. Note differences in rainfall, crop stage, soil and irrigation equipment.</li>
-            <li><strong>Review results with the grower.</strong> Expand only if the measurements support a benefit and there is no concerning change in soil salt, crop health, safety or downstream drainage.</li>
-          </ul>
-          <p class="farm-plan-sources"><a href="https://www.fao.org/4/y4360e/y4360e0b.htm">FAO date palm irrigation</a> · <a href="https://www.cdc.gov/drinking-water/about/collecting-rainwater-and-your-health-an-overview.html">Roof collection guidance</a> · <a href="https://www.epa.gov/nutrientpollution/sources-and-solutions-agriculture">EPA farm nutrient management</a></p>
-        </details>
-
-        <section class="runoff-demo" id="runoff-demo" aria-labelledby="runoff-title" hidden>
-          <div class="runoff-heading">
-            <h3 id="runoff-title">One storm, two fields</h3>
-            <p>Watch what happens to soil and fertilizer nutrients when rain crosses a bare field or a field with ground cover and a vegetated buffer.</p>
-          </div>
-          <details class="runoff-more">
-          <summary>Compare one storm on two fields</summary>
-          <div class="runoff-controls">
-            <button class="button button-primary" id="runoff-play" type="button">Play storm</button>
-            <label for="runoff-time">Storm timeline <input type="range" id="runoff-time" min="0" max="100" value="100" aria-valuetext="After the storm"></label>
-            <div class="runoff-stages" role="group" aria-label="Jump to a storm stage">
-              <button type="button" data-runoff-time="0" aria-pressed="false">Before rain</button>
-              <button type="button" data-runoff-time="48" aria-pressed="false">During rain</button>
-              <button type="button" data-runoff-time="100" aria-pressed="true">After rain</button>
-            </div>
-          </div>
-          <div class="runoff-scenes">
-            <figure>
-              <h4>Bare soil</h4>
-              <canvas width="720" height="400" id="runoff-bare" aria-hidden="true"></canvas>
-              <figcaption id="runoff-bare-caption">More exposed soil can wash away. Extra nutrients can fuel algae in the water the field drains into.</figcaption>
-            </figure>
-            <figure>
-              <h4>Ground cover + buffer</h4>
-              <canvas width="720" height="400" id="runoff-protected" aria-hidden="true"></canvas>
-              <figcaption id="runoff-protected-caption">Ground cover protects soil. A vegetated buffer can slow runoff and catch some sediment. Some nutrients can still pass through.</figcaption>
-            </figure>
-          </div>
-          <ul class="runoff-legend" aria-label="Illustration key">
-            <li><i class="legend-water"></i> Runoff</li><li><i class="legend-soil"></i> Eroded soil</li><li><i class="legend-nutrients"></i> Fertilizer nutrients</li><li><i class="legend-algae"></i> Algal growth</li>
-          </ul>
-          <p class="runoff-stage-note" id="runoff-stage-note" aria-live="polite">Excess nutrients can lead to eutrophication. Algae can bloom and reduce oxygen as they decay, harming aquatic life.</p>
-          <p class="farm-plan-note">Illustrative comparison. The animation compresses time and shows possible pathways. Field tests are needed to measure runoff, erosion or algal changes in Liwa. Pesticides can harm wildlife through a separate pathway.</p>
-          <a class="text-link" href="#allocation">See roof collection and wet soil in 3D</a>
-          </details>
-        </section>
-      </div>
-    </section>
-
-    <section class="section how" id="how" aria-labelledby="how-title">
-      <div class="shell">
-        <div class="section-head">
-          <h2 id="how-title">How it works</h2>
-          <p>Start with satellite images, work out a water mix for one farm, then see how a limited supply could be shared.</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <span class="step-number" aria-hidden="true">1</span>
-            <h3>Spot stress from space</h3>
-            <p>Satellite images show where crops look weaker or the ground looks salty.</p>
-            <a href="#map">Open the map</a>
-          </li>
-          <li>
-            <span class="step-number" aria-hidden="true">2</span>
-            <h3>Pick farms to visit</h3>
-            <p>We compare those areas with an older map of salty groundwater and list the farms worth checking first.</p>
-            <a href="#farms">See the list</a>
-          </li>
-          <li>
-            <span class="step-number" aria-hidden="true">3</span>
-            <h3>Mix in fresh water</h3>
-            <p>For a salty well, the calculator shows how much fresh water from the air would bring the salt down to a safer level.</p>
-            <a href="#blend">Try the calculator</a>
-          </li>
-        </ol>
-        <a class="text-link" href="#allocation">Try dry, humid and rainy farm scenarios in 3D</a>
-        <div class="different">
-          <h3>What's new about SabkhaGuard</h3>
-          <dl class="compare">
-            <div><dt>EAD</dt><dd>Monitors soil salt across the whole emirate with satellites, drones and AI, to guide policy.</dd></div>
-            <div><dt>ADAFSA</dt><dd>Offers an online irrigation calculator that tells farmers how much water their crops need.</dd></div>
-            <div class="compare-us"><dt>SabkhaGuard</dt><dd>Joins the two at farm level: it picks which Liwa farms to test first, then compares fixes for each, keeping Ma Hawa water for the small jobs it can finish.</dd></div>
-          </dl>
-        </div>
-        <p class="how-tour">Want a guided tour? <a href="how-it-works.html">Follow one sample farm step by step</a>. The AI model runs in your browser.</p>
-      </div>
-    </section>
-
-    <section class="section problem" id="problem" aria-labelledby="problem-title">
-      <div class="shell problem-grid">
-        <div class="problem-lead">
-          <h2 id="problem-title">Why salt is a problem in Liwa</h2>
-          <p class="problem-stat"><strong>About 60%</strong> of topsoil samples in an Al Dhafra survey had very high salt levels. The survey was carried out by the Environment Agency – Abu Dhabi (EAD).</p>
-        </div>
-        <ol class="salt-cycle" aria-label="How salt builds up">
-          <li><strong>Farms water their crops</strong><span>Many Liwa farms use wells, and some of that water is naturally salty.</span></li>
-          <li><strong>The water dries up</strong><span>In the desert heat, water evaporates and leaves its salt behind.</span></li>
-          <li><strong>Salt builds up</strong><span>Year after year, more salt collects around the roots.</span></li>
-          <li><strong>Crops struggle</strong><span>Roots find it harder to take in water. Harvests shrink, and wildlife loses food and shelter.</span></li>
-        </ol>
-        <aside class="honest-note">
-          <h3>What we don't know yet</h3>
-          <p>Our results come from satellites and older maps. Only a farm visit can confirm where a farm gets its water and how salty its water and soil are today.</p>
-        </aside>
+        <h2 id="why-title">Why this matters</h2>
+        <p class="why-lead"><strong>About 60%</strong> of topsoil samples in an Al Dhafra survey by EAD had very high salt levels. Wells add salt, heat leaves it at the roots, and crops and wildlife habitat suffer.</p>
+        <dl class="compare">
+          <div><dt>EAD</dt><dd>Monitors soil salt across the emirate.</dd></div>
+          <div><dt>ADAFSA</dt><dd>Tells farmers how much water crops need.</dd></div>
+          <div class="compare-us"><dt>SabkhaGuard</dt><dd>Picks which Liwa farms to test first and compares fixes for each.</dd></div>
+        </dl>
+        <p class="why-more"><a href="how-it-works.html">Follow one sample farm step by step</a></p>
       </div>
     </section>
 
@@ -234,7 +96,7 @@
       <div class="shell">
         <div class="section-head">
           <h2 id="map-heading">Explore the map</h2>
-          <p>Switch between three views of the same farms. Drag to move, scroll or pinch to zoom, and click a dot to see a farm on our list.</p>
+          <p>Three views of the same farms. Click a pin for details.</p>
         </div>
 
         <div class="map-stage">
@@ -257,7 +119,6 @@
               <button id="top-down" type="button">Switch 2D / 3D</button>
               <button id="reset" type="button">Reset view</button>
               <label>Colour strength<input id="opacity" type="range" min="0" max="1" step="0.05" value="0.85"></label>
-              <label>Hill height<input id="relief" type="range" min="1" max="5" step="0.2" value="2.2"></label>
             </div>
             <div class="plot-card" id="plot-card" hidden>
               <span>Farm on our list, rank <b id="card-rank"></b></span>
@@ -275,8 +136,8 @@
           </div>
 
           <div class="map-meta">
-            <p><strong id="map-note">The older soil survey grouped areas by salt level.</strong> <span id="resolution">Each map square is 60 m wide</span>.</p>
-            <p>Red outlines mark areas to check. Green pillars mark farms on our list, and taller pillars mean more of the farm is flagged.</p>
+            <p><span id="resolution">Each map square is 60 m wide</span>. Pins are the 25 listed farms.</p>
+            <p><strong>How far to trust the AI:</strong> it matched the old map on 81 of 82 unseen squares (always guessing "low" gets 79) and found 2 of 3 high ones. <a href="#evidence">Model results</a></p>
           </div>
         </div>
       </div>
@@ -286,35 +147,36 @@
       <div class="shell farms-layout">
         <div class="farms-lead">
           <h2 id="farms-heading">25 farms to check first</h2>
-          <p>Both maps point to these farms. The satellite model found signs of stress, and the older groundwater map shows salty water nearby. Click a farm for details.</p>
-          <dl class="farm-facts">
-            <div><dt>Flagged map squares over salty groundwater</dt><dd id="overlap-pixels">187</dd></div>
-            <div><dt>Area flagged by both maps</dt><dd id="overlap-hectares">21.6 ha</dd></div>
-            <div><dt>Farms visited and tested so far</dt><dd>0 of 25</dd></div>
-          </dl>
+          <p>The AI flags them and an older map shows salty groundwater under them: <b id="overlap-pixels">187</b> squares, <b id="overlap-hectares">21.6 ha</b>. Click a farm for details.</p>
+          <p class="unverified"><span>Not yet field-verified</span></p>
+          
         </div>
         <div class="farm-list" id="farm-list" aria-label="Farms to check, highest priority first"></div>
       </div>
 
-      <div class="shell visit">
-        <h3>What a farm visit checks</h3>
+      <details class="shell visit more">
+        <summary>What a farm visit checks</summary>
         <ol class="visit-checks">
           <li><strong>Where the water comes from</strong><span>Ask what the farm waters its crops with. If it's a well, record which one.</span></li>
           <li><strong>How salty the well water is</strong><span>Test the well water, or ask for a recent test, and record its salt level.</span></li>
           <li><strong>How salty the soil is</strong><span>Send a soil sample to a lab. Record where, when and how deep it was taken.</span></li>
         </ol>
         <a class="button button-quiet" href="data/field-verification-template.csv" download>Download the visit worksheet (CSV)</a>
-      </div>
+      </details>
     </section>
 
     <section class="section blend-section" id="blend" aria-labelledby="blend-heading">
       <div class="shell">
         <div class="section-head">
           <h2 id="blend-heading">Water calculator</h2>
-          <p>Mix fresh water from a Ma Hawa machine with salty well water and see how much of each you need. The crops still get the same amount of water each day. The numbers are examples, not measurements from a real farm.</p>
+          <p>How much fresh Ma Hawa water does a salty well need? Example numbers, same daily litres.</p>
         </div>
 
-        <p class="salt-scale"><strong>Reading salt levels:</strong> salt in water is measured in dS/m. Higher means saltier. Under 0.75 is fine for most crops, 0.75 to 3 can harm sensitive crops, and above 3 is severe.</p>
+        <figure class="salt-bar">
+          <figcaption>Salt level in water (dS/m)</figcaption>
+          <div class="salt-track" aria-hidden="true"><i></i><i></i><i></i><b id="mark-mix">Mix</b><b id="mark-well">Well</b></div>
+          <ul><li><strong>Fine</strong> under 0.75</li><li><strong>Sensitive crops</strong> 0.75 to 3</li><li><strong>Severe</strong> over 3</li></ul>
+        </figure>
 
         <div class="blend-lab">
           <div class="lab-controls">
@@ -361,7 +223,8 @@
             <div><dt>Electricity per day</dt><dd id="energy-needed">3,631</dd><small>kWh, at 350 Wh per litre</small></div>
             <div><dt>What one machine covers</dt><dd id="unit-covers">58%</dd><small>of the fresh water needed, at most</small></div>
           </dl>
-          <h3>Compare these first</h3>
+          <details class="more">
+          <summary>Cheaper fixes to try first</summary>
           <ul class="fix-list">
             <li><strong>Fix leaks and time the drippers.</strong> Usually the first thing to try, with soil moisture and salt checks.</li>
             <li><strong>Salt-tolerant crops or varieties.</strong> Ask an agronomist what suits the measured water.</li>
@@ -370,8 +233,11 @@
           </ul>
           <p class="scale-note"><strong>Where this makes sense:</strong> as the numbers above show, making fresh water for a whole farm takes several machines and a lot of electricity. Ma Hawa water makes most sense where a little goes a long way: young palm offshoots, nursery seedlings and greenhouse crops.</p>
           <p class="source-note">Machine ratings come from the <a href="https://mahawa.ae/docs/GEN_L/GEN_L.pdf">Ma Hawa GEN-L datasheet</a>. Real output in dry desert air may be lower.</p>
+          </details>
         </div>
 
+        <details class="project-detail more walkthrough" id="walkthrough">
+          <summary>See it in 3D: mix the water and share it across 25 plots</summary>
         <div class="scene-block">
           <div class="scene-copy">
             <h3>Watch the two waters mix</h3>
@@ -488,9 +354,8 @@
               </details>
             </section>
             <section class="alloc-col" aria-labelledby="wx-pilot-title">
-              <h4 id="wx-pilot-title">Who this helps in Liwa and Al Dhafra</h4>
-              <p id="wx-who" class="wx-who"></p>
-              <h4>What to measure in a pilot</h4>
+              <h4 id="wx-pilot-title">What to measure in a pilot</h4>
+              <p id="wx-who" class="wx-who" hidden></p>
               <dl id="wx-pilot" class="wx-pilot"></dl>
               <ul id="wx-provenance" class="wx-chips"></ul>
               <p class="alloc-note wx-dry-only"><a href="https://www.nrcs.usda.gov/sites/default/files/2022-11/WA-Irrigation-Guide_4.pdf#page=315">USDA irrigation scheduling</a> · <a href="https://www.fao.org/4/t0234e/t0234e03.htm">FAO salinity guidance</a></p>
@@ -564,126 +429,109 @@
           </details>
         </div>
 
-        <div class="before-trying">
-          <h3>Before trying this on a real farm, check</h3>
+        </details>
+
+        <details class="before-trying more">
+          <summary>Before trying this on a real farm, check</summary>
           <ul>
             <li>How much water the machine makes on site and how much power it uses</li>
             <li>How much salt the crop can handle and whether the soil drains well</li>
             <li>Where the farm gets its water and how salty it is today</li>
             <li>How salty the soil is and what the system would cost to run</li>
           </ul>
-        </div>
+        </details>
       </div>
     </section>
 
-    <section class="section benefits" id="benefits" aria-labelledby="benefits-title">
+    <section class="section farm-plan" id="farm-plan" aria-labelledby="farm-plan-title">
       <div class="shell">
         <div class="section-head">
-          <h2 id="benefits-title">Who it helps</h2>
-          <p>Choose a topic. The guide in the corner answers questions about whichever topic is open.</p>
+          <p class="farm-plan-label">Proposed Liwa field pilot</p>
+          <h2 id="farm-plan-title">Use less well water while keeping roots healthy</h2>
+          <p id="farm-plan-summary"></p>
+          <p class="farm-plan-note">A proposal. Field measurements and farm approval are still needed.</p>
+    <div class="weather-bar">
+      <div class="weather-bar-inner">
+        <label for="site-weather">Weather demo</label>
+        <div class="weather-picker">
+          <input id="site-weather" type="range" min="0" max="2" value="0" aria-valuetext="Dry spell">
+          <div class="weather-stops" role="group" aria-label="Choose weather directly">
+            <button type="button" data-weather-stop="dry" aria-pressed="true">Dry</button>
+            <button type="button" data-weather-stop="humid" aria-pressed="false">Humid</button>
+            <button type="button" data-weather-stop="rain" aria-pressed="false">Rainy</button>
+          </div>
         </div>
-
-        <div class="card-switcher" role="tablist" aria-label="Topics">
-          <button id="tab-environment" type="button" role="tab" aria-selected="true" aria-controls="card-environment" data-card-target="environment">Environment</button>
-          <button id="tab-mahawa" type="button" role="tab" aria-selected="false" aria-controls="card-mahawa" data-card-target="mahawa" tabindex="-1">Ma Hawa</button>
-          <button id="tab-community" type="button" role="tab" aria-selected="false" aria-controls="card-community" data-card-target="community" tabindex="-1">Farmers and community</button>
-          <button id="tab-technical" type="button" role="tab" aria-selected="false" aria-controls="card-technical" data-card-target="technical" tabindex="-1">How accurate is it?</button>
+        <p class="weather-brief" id="site-weather-preview">Save water with moisture-guided drip irrigation.</p>
+      </div>
+    </div>
         </div>
+        <ol class="farm-plan-stages" id="farm-plan-stages">
+          <li><p></p><h3></h3><ul></ul></li>
+          <li><p></p><h3></h3><ul></ul></li>
+          <li><p></p><h3></h3><ul></ul></li>
+        </ol>
+        <details class="farm-plan-details">
+          <summary>What we measure, who does what, when we expand</summary>
+        <div class="farm-plan-review">
+          <section>
+            <h3>What we’ll measure</h3>
+            <ul id="farm-plan-measures"></ul>
+            <a class="text-link" href="data/liwa-weather-pilot-log.csv" download>Download the field log template (CSV)</a>
+          </section>
+          <section>
+            <h3>Who does what</h3>
+            <ul>
+              <li>Grower and crew log irrigation, crop condition and rainfall.</li>
+              <li>Agronomist sets soil, salt and water targets. A lab tests samples.</li>
+              <li>The project team compares trial and reference zones. Ma Hawa supports a measured machine trial if available.</li>
+            </ul>
+            <a class="text-link" id="farm-plan-demo" href="#allocation">Try the dry-spell water plan</a>
+          </section>
+        </div>
+          <ul>
+            <li><strong>Start small.</strong> Recruit willing growers from the 25 shortlisted plots and choose comparable zones. Record normal irrigation and crop condition before making changes.</li>
+            <li><strong>Compare fairly.</strong> Record the same measurements in both zones. Note differences in rainfall, crop stage, soil and irrigation equipment.</li>
+            <li><strong>Review results with the grower.</strong> Expand only if the measurements support a benefit and there is no concerning change in soil salt, crop health, safety or downstream drainage.</li>
+          </ul>
+          <p class="farm-plan-sources"><a href="https://www.fao.org/4/y4360e/y4360e0b.htm">FAO date palm irrigation</a> · <a href="https://www.cdc.gov/drinking-water/about/collecting-rainwater-and-your-health-an-overview.html">Roof collection guidance</a> · <a href="https://www.epa.gov/nutrientpollution/sources-and-solutions-agriculture">EPA farm nutrient management</a></p>
+        </details>
 
-        <div class="experience-panels">
-          <article class="experience-card" id="card-environment" role="tabpanel" aria-labelledby="tab-environment" data-card="environment">
-            <h3 id="farm-environment-title">Protecting soil before it's too late</h3>
-            <p class="card-intro" id="farm-environment-intro">Salt damage builds slowly. Finding it early means farms can act before the soil is lost.</p>
-            <div class="two-col">
-              <section><h4>What SabkhaGuard does</h4><ul><li>Scans satellite images for signs of stress.</li><li>Checks the same areas against an older map of salty groundwater.</li><li>Gives field teams a list of farms to visit first.</li></ul></section>
-              <section><h4>What a farm visit confirms</h4><ul><li>Where the farm gets its water.</li><li>How salty that water is today.</li><li>How much salt a lab finds in a soil sample.</li></ul></section>
+        <section class="runoff-demo" id="runoff-demo" aria-labelledby="runoff-title" hidden>
+          <div class="runoff-heading">
+            <h3 id="runoff-title">One storm, two fields</h3>
+            <p>Watch what happens to soil and fertilizer nutrients when rain crosses a bare field or a field with ground cover and a vegetated buffer.</p>
+          </div>
+          <details class="runoff-more">
+          <summary>Compare one storm on two fields</summary>
+          <div class="runoff-controls">
+            <button class="button button-primary" id="runoff-play" type="button">Play storm</button>
+            <label for="runoff-time">Storm timeline <input type="range" id="runoff-time" min="0" max="100" value="100" aria-valuetext="After the storm"></label>
+            <div class="runoff-stages" role="group" aria-label="Jump to a storm stage">
+              <button type="button" data-runoff-time="0" aria-pressed="false">Before rain</button>
+              <button type="button" data-runoff-time="48" aria-pressed="false">During rain</button>
+              <button type="button" data-runoff-time="100" aria-pressed="true">After rain</button>
             </div>
-            <a class="text-link" href="#map">Explore the map</a>
-          </article>
-
-          <article class="experience-card" id="card-mahawa" role="tabpanel" aria-labelledby="tab-mahawa" data-card="mahawa" hidden>
-            <div class="card-top"><h3 id="farm-mahawa-title">How Ma Hawa could work with farms</h3></div>
-            <p class="card-intro" id="farm-mahawa-intro">Ma Hawa makes machines that collect water from the air. A farm could buy a machine and pay a yearly fee for upkeep.</p>
-            <details class="farm-plan-details card-finance">
-            <summary>Explore the example Ma Hawa business case</summary>
-            <ol class="plain-steps">
-              <li><strong>Find farms to test.</strong> Visit farms on the list and check whether their well water is too salty for their crops.</li>
-              <li><strong>Work out how many machines.</strong> Compare the fresh water a farm needs with what one machine makes on site.</li>
-              <li><strong>Offer upkeep.</strong> Ma Hawa could charge to maintain machines and test the water they make.</li>
-            </ol>
-            <div class="slider-grid">
-              <label><span>Machines in use by year 4 <output id="finance-units-output">10</output></span><input id="finance-units" type="range" min="1" max="50" value="10"></label>
-              <label><span>Price per machine <output id="finance-price-output">AED 150k</output></span><input id="finance-price" type="range" min="50000" max="300000" step="10000" value="150000"></label>
-              <label><span>Yearly upkeep fee per machine <output id="finance-service-output">AED 12k</output></span><input id="finance-service" type="range" min="0" max="50000" step="1000" value="12000"></label>
-            </div>
-            <dl class="kpis">
-              <div><dt>Money in year 1</dt><dd id="finance-total">AED 486k</dd></div>
-              <div><dt>Fresh water a day in year 4</dt><dd id="finance-water">48,000 L/day</dd></div>
-              <div><dt>Upkeep fees in year 4</dt><dd id="finance-recurring">AED 120k/year</dd></div>
-              <div><dt>Money over 4 years</dt><dd id="finance-four-year">AED 1.81M</dd></div>
-            </dl>
-            <div class="chart-pair">
-              <figure class="mini-chart"><figcaption>Machines in use each year</figcaption><div id="finance-growth-chart" class="bar-chart"></div></figure>
-              <figure class="mini-chart"><figcaption>Where the money comes from</figcaption><div class="chart-key"><span class="key-sales">Machine sales</span><span class="key-upkeep">Upkeep fees</span></div><div id="finance-value-chart" class="bar-chart"></div></figure>
-            </div>
-            <p class="note">Move the sliders to try other numbers. The example installs about a quarter of the machines each year and assumes 4,800 litres per machine per day. Money is shown before costs. Real prices, output and demand still need to be measured.</p>
-            </details>
-          </article>
-
-          <article class="experience-card" id="card-community" role="tabpanel" aria-labelledby="tab-community" data-card="community" hidden>
-            <h3 id="farm-community-title">How Liwa farmers could benefit</h3>
-            <p class="card-intro" id="farm-community-intro">The farm list helps growers find out what is stressing their crops. A separate festival idea helps them keep selling after visitors go home.</p>
-            <figure class="mini-chart">
-              <figcaption>How much well water a farm could replace</figcaption>
-              <div class="chart-key"><span class="key-well">Well water</span><span class="key-fresh">Ma Hawa fresh water</span></div>
-              <div id="farmer-water-chart" class="bar-chart"></div>
-              <p class="note">Both bars give the crops the same amount of water. The second uses fresh water for part of it. Change the numbers in the <a href="#blend">water calculator</a>.</p>
+          </div>
+          <div class="runoff-scenes">
+            <figure>
+              <h4>Bare soil</h4>
+              <canvas width="720" height="400" id="runoff-bare" aria-hidden="true"></canvas>
+              <figcaption id="runoff-bare-caption">More exposed soil can wash away. Extra nutrients can fuel algae in the water the field drains into.</figcaption>
             </figure>
-            <h4>Selling beyond the Liwa Festival</h4>
-            <ol class="visitor-loop" aria-label="How a festival visitor becomes a repeat customer">
-              <li><strong>Festival stall</strong><span>Meet the farmer</span></li>
-              <li><strong>Farm visit</strong><span>See how dates are grown</span></li>
-              <li><strong>Scan the pack</strong><span>Read the family's story</span></li>
-              <li><strong>Order again</strong><span>Buy directly all year</span></li>
-            </ol>
-            <p class="youth">Local young people could lead farm tours, film family stories and help manage online orders.</p>
-            <div class="card-top"><h4>How much could repeat customers spend?</h4><span class="example-tag">Example numbers</span></div>
-            <div class="slider-grid">
-              <label><span>Farms taking part <output id="community-farms-output">10</output></span><input id="community-farms" type="range" min="1" max="25" value="10"></label>
-              <label><span>People each farm reaches <output id="community-contacts-output">300</output></span><input id="community-contacts" type="range" min="50" max="1000" step="50" value="300"></label>
-              <label><span>Share who buy again <output id="community-conversion-output">20%</output></span><input id="community-conversion" type="range" min="0" max="50" step="1" value="20"></label>
-              <label><span>Yearly spend per repeat buyer <output id="community-spend-output">AED 100</output></span><input id="community-spend" type="range" min="25" max="500" step="25" value="100"></label>
-            </div>
-            <div class="chart-pair">
-              <figure class="mini-chart"><figcaption>People who come back to buy</figcaption><div id="community-benefit-chart" class="bar-chart"></div></figure>
-              <dl class="kpis kpis-stack"><div><dt>Repeat sales a year, all farms</dt><dd id="community-sales-total">AED 60k</dd></div><div><dt>Repeat sales a year, per farm</dt><dd id="community-sales-per-farm">AED 6k</dd></div></dl>
-            </div>
-            <p class="note">The calculator multiplies the number of repeat buyers by what they spend. Sales are shown before costs. A real trial would track orders, visits and paid hours for local youth.</p>
-          </article>
-
-          <article class="experience-card" id="card-technical" role="tabpanel" aria-labelledby="tab-technical" data-card="technical" hidden>
-            <h3 id="farm-technical-title">How accurate is the AI?</h3>
-            <p class="card-intro" id="farm-technical-intro">What a field trial would need to measure.</p>
-            <h4>Historical map agreement</h4>
-            <p>We tested the AI on areas it had never seen. It agreed with the older soil map on 81 of 82 squares and found 2 of the 3 high-salt squares. Current soil readings are still needed.</p>
-            <dl class="kpis">
-              <div><dt>Agreed with the old map</dt><dd>98.8%</dd><small>81 of 82 test squares. Always answering "low" gets 79, and these squares also chose the model.</small></div>
-              <div><dt>Balanced score</dt><dd>89.7%</dd><small>Weighs low and high salt equally (macro F1)</small></div>
-              <div><dt>Map overlap</dt><dd>82.7%</dd><small>How well the shapes line up (macro IoU)</small></div>
-              <div><dt>High-salt squares found</dt><dd>2 of 3</dd><small>In the test areas</small></div>
-            </dl>
-            <div class="three-col">
-              <section><h4>How it spots risk</h4><p>The AI (a U-Net model) looks at six kinds of light the satellite records, plus three clues about greenness, moisture and brightness.</p></section>
-              <section><h4>How it works out the mix</h4><p>It compares how salty the well water is with the goal and with the fresh water, then splits the daily litres between the two.</p></section>
-              <section><h4>How it shares water</h4><p>In the example plan, a farm gets all the fresh water it needs or none. The smallest needs are served first so the most farms reach the salt target, and priority (65% flagged land, 35% fresh share) breaks ties.</p></section>
-            </div>
-            <div class="chart-pair">
-              <figure class="mini-chart"><figcaption>How agreement changed during training</figcaption><img src="assets/model/unet-accuracy.png" loading="lazy" alt="Line chart of training and test agreement with the older EAD soil map"></figure>
-              <figure class="mini-chart"><figcaption>Which test squares the AI got right</figcaption><img src="assets/model/unet-confusion.png" loading="lazy" alt="79 of 79 low-salt squares and 2 of 3 high-salt squares were identified correctly"></figure>
-            </div>
-            <a class="text-link" href="#project-evidence">See all model results</a>
-          </article>
-        </div>
+            <figure>
+              <h4>Ground cover + buffer</h4>
+              <canvas width="720" height="400" id="runoff-protected" aria-hidden="true"></canvas>
+              <figcaption id="runoff-protected-caption">Ground cover protects soil. A vegetated buffer can slow runoff and catch some sediment. Some nutrients can still pass through.</figcaption>
+            </figure>
+          </div>
+          <ul class="runoff-legend" aria-label="Illustration key">
+            <li><i class="legend-water"></i> Runoff</li><li><i class="legend-soil"></i> Eroded soil</li><li><i class="legend-nutrients"></i> Fertilizer nutrients</li><li><i class="legend-algae"></i> Algal growth</li>
+          </ul>
+          <p class="runoff-stage-note" id="runoff-stage-note" aria-live="polite">Excess nutrients can lead to eutrophication. Algae can bloom and reduce oxygen as they decay, harming aquatic life.</p>
+          <p class="farm-plan-note">Illustrative comparison. The animation compresses time and shows possible pathways. Field tests are needed to measure runoff, erosion or algal changes in Liwa. Pesticides can harm wildlife through a separate pathway.</p>
+          <a class="text-link" href="#allocation">See roof collection and wet soil in 3D</a>
+          </details>
+        </section>
       </div>
     </section>
 

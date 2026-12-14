@@ -34,13 +34,11 @@
   });
 
   // Salt labels in the water calculator ------------------------------------
-  // Irrigation-water salinity hazard bands used by the project (FAO):
-  // below 0.75 dS/m none, 0.75–1.5 slight, 1.5–3 moderate, above 3 severe.
+  // Irrigation-water salt bands: below 0.75 dS/m fine, 0.75–3 harms sensitive crops, above 3 severe.
   const bands = [
-    { max: 0.75, level: "none", label: "low risk" },
-    { max: 1.5001, level: "slight", label: "slight risk" },
-    { max: 3.0001, level: "moderate", label: "moderate risk" },
-    { max: Infinity, level: "severe", label: "severe risk" },
+    { max: 0.75, level: "none", label: "fine" },
+    { max: 3.0001, level: "moderate", label: "sensitive crops at risk" },
+    { max: Infinity, level: "severe", label: "severe" },
   ];
   const bandFor = (value) => bands.find((band) => value < band.max);
   const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -61,6 +59,16 @@
       mixTag.textContent = `${mixValue.toFixed(2)} dS/m, ${mix.label}`;
     }
   }
+
+  // Each third of the bar is one band, so the pointers are placed band by band.
+  const barPosition = (value) => value <= 0.75 ? value / 0.75 / 3 : value <= 3 ? (1 + (value - 0.75) / 2.25) / 3 : (2 + Math.min((value - 3) / 22, 1)) / 3;
+  function placeMarks(inputs) {
+    if (!inputs) return;
+    const mix = inputs.share * inputs.awg + (1 - inputs.share) * inputs.well;
+    [["mark-well", inputs.well], ["mark-mix", mix]].forEach(([id, value]) => byId(id)?.style.setProperty("left", `${barPosition(value) * 100}%`));
+  }
+  window.addEventListener("sabkha:blend", (event) => placeMarks(event.detail));
+  placeMarks(window.sabkhaInputs);
 
   window.addEventListener("sabkha:blend", (event) => updateHazards(event.detail));
   updateHazards(window.sabkhaInputs);
