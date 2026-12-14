@@ -630,37 +630,3 @@ ol.alloc-status { padding-left: 18px; }
 .scene-fallback[hidden] { display: none; }
 .fix-list { display: grid; gap: 8px; margin: 10px 0 18px; padding-left: 20px; max-width: 75ch; }
 .reality-block .reality + h3 { margin-top: 28px; }
-
-/* December compact pass */
-.hero-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.unverified { margin: 14px 0 0; color: var(--muted); font-size: .88rem; }
-.unverified span { display: inline-block; margin-right: 6px; padding: 3px 12px; color: #4a2c00; background: #ffd46b; border-radius: 999px; font-weight: 700; }
-.section { padding-block: clamp(36px, 5vw, 60px); }
-.why-lead { max-width: 75ch; font-size: 1.1rem; }
-.why-more { margin: 16px 0 0; }
-.more > summary { padding: 12px 0; color: var(--palm); font-weight: 600; cursor: pointer; }
-.visit.more, .before-trying.more { margin-top: 20px; }
-.walkthrough { margin-top: 24px; border-block: 1px solid var(--line); }
-.salt-bar { max-width: 640px; margin: 0 0 28px; }
-.salt-bar figcaption { margin-bottom: 26px; font-weight: 600; }
-.salt-track { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); height: 14px; }
-.salt-track i:nth-child(1) { background: var(--risk-none); border-radius: 99px 0 0 99px; }
-.salt-track i:nth-child(2) { background: var(--risk-moderate); }
-.salt-track i:nth-child(3) { background: var(--risk-severe); border-radius: 0 99px 99px 0; }
-.salt-track b { position: absolute; bottom: 100%; left: 0; padding-bottom: 5px; font-size: .75rem; transform: translateX(-50%); transition: left .2s; }
-.salt-track b::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 2px; height: 18px; background: var(--ink); }
-.salt-bar ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .82rem; text-align: center; }
-.salt-bar ul strong { display: block; color: var(--ink); }
-.term { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
-#term-tip { position: fixed; z-index: 300; max-width: min(260px, calc(100vw - 16px)); padding: 8px 12px; color: var(--white); background: var(--palm); border-radius: 8px; font-size: .84rem; font-weight: 400; line-height: 1.4; box-shadow: 0 8px 24px #0b1f1740; pointer-events: none; }
-.farm-pin { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; color: #d8ff6d; background: #082b22; border: 2px solid #d8ff6d; border-radius: 50%; font: 700 .72rem var(--font); box-shadow: 0 2px 8px #0008; cursor: pointer; }
-.farm-pin-group { width: 32px; height: 32px; color: #082b22; background: #d8ff6d; border-color: #082b22; font-size: .85rem; }
-.hero-map .farm-pin { cursor: default; }
-.site-header .header-guide { margin-left: 0; }
-@media (max-width: 600px) { .hero-facts { grid-template-columns: 1fr; } }
-/* The weather picker now sits inside the farm plan, the only place it changes content. */
-.farm-plan .weather-bar { position: static; margin-top: 14px; border: 1px solid var(--line); border-radius: var(--radius); }
-.farm-plan .weather-bar-inner { grid-template-columns: auto clamp(140px, 22vw, 228px) minmax(0, 1fr); width: 100%; padding: 8px 16px; }
-@media (max-width: 710px) { .farm-plan .weather-bar-inner { grid-template-columns: auto minmax(0, 1fr); } }
-.before-trying.more { display: block; padding-top: 0; border-top: 0; }
-.farm-plan .weather-brief { margin: 0; font-size: .86rem; }

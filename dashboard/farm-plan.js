@@ -65,6 +65,7 @@ function fillList(element, lines) {
 
 function render(mode) {
   const plan = plans[mode];
+  [$('hero-title').textContent, $('farm-hero-intro').textContent] = plan.hero;
   $('farm-plan-title').textContent = plan.heading;
   $('farm-plan-summary').textContent = plan.summary;
   const panels = [...$('farm-plan-stages').children];
@@ -74,6 +75,10 @@ function render(mode) {
     fillList(panels[index].querySelector("ul"), steps);
   });
   fillList($('farm-plan-measures'), plan.measures);
+  for (const [card, [title, copy]] of Object.entries(plan.cards)) {
+    $(`farm-${card}-title`).textContent = title;
+    $(`farm-${card}-intro`).textContent = copy;
+  }
   const link = $('farm-plan-demo');
   [link.textContent, link.hash] = plan.demo;
   $('runoff-demo').hidden = mode !== "rain";
