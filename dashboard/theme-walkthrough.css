@@ -1,16 +1,22 @@
-/* Redesign colours for the "How it works" walkthrough, loaded after pipeline.css. */
+/* "How it works" walkthrough in the site's Alethia-style theme, loaded after pipeline.css. */
+@font-face { font-family: "Inter Tight"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("assets/fonts/inter-tight-latin.woff2") format("woff2-variations"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-display: swap; font-weight: 500; src: url("assets/fonts/jetbrains-mono-latin-500.woff2") format("woff2"); }
 :root {
-  --weather-page: #eef2ec;
-  --weather-surface: #fbfcf8;
-  --weather-deep: #173f2c;
-  --weather-panel: #21503a;
-  --weather-accent: #2c6e49;
-  --weather-soft: #dcebdc;
+  --weather-page: #f1f1ec;
+  --weather-surface: #fbfbf8;
+  --weather-deep: #0e1a12;
+  --weather-panel: #1a2b1f;
+  --weather-accent: #2f6b3a;
+  --weather-soft: #e6ebdc;
 }
-.top { width: min(1240px, calc(100% - 24px)); margin: 12px auto 0; padding: 10px 10px 10px 20px; border-radius: 999px; }
-.brand svg { color: #d4ec7a; }
-.pill { color: #12241a; background: #d4ec7a; }
-.pill.secondary { color: #f2f6ef; background: transparent; }
-.rail button[aria-current="true"] b, .rail button.done b { color: #12241a; background: #d4ec7a; }
-.stage { border-radius: 28px; }
-@media (max-width: 760px) { .top { border-radius: 24px; } }
+body { font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .brand { font-variation-settings: normal !important; letter-spacing: -.03em; }
+.top { padding: 14px max(20px, calc((100% - 1280px) / 2)); background: #0e1a12; }
+.brand svg { color: #c6f58e; }
+.pill, .rail button, .controls button { font-family: "JetBrains Mono", ui-monospace, monospace; text-transform: uppercase; letter-spacing: .02em; font-size: .74rem; }
+.pill { color: #111611; background: #c6f58e; border-radius: 6px; }
+.pill.secondary { color: #f4f6f1; background: transparent; }
+.rail button { border-radius: 6px; }
+.rail button[aria-current="true"] { background: #0e1a12; }
+.rail button[aria-current="true"] b, .rail button.done b { color: #111611; background: #c6f58e; border-radius: 3px; }
+.stage { border-radius: 12px; }
