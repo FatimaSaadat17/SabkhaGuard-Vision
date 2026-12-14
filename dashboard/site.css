@@ -630,3 +630,5 @@ ol.alloc-status { padding-left: 18px; }
 .scene-fallback[hidden] { display: none; }
 .fix-list { display: grid; gap: 8px; margin: 10px 0 18px; padding-left: 20px; max-width: 75ch; }
 .reality-block .reality + h3 { margin-top: 28px; }
+
+.wx-more > summary { padding: 12px 0; font-weight: 600; cursor: pointer; }

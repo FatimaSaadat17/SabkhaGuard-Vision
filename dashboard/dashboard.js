@@ -300,9 +300,11 @@ function setupBlendLab() {
     $("groundwater-bar").style.width = `${groundwaterShare * 100}%`;
 
     // Ma Hawa GEN-L datasheet: up to 6,000 L/day, 350 Wh per litre.
-    $("units-needed").textContent = formatInteger(Math.ceil(freshwaterVolume / 6000));
+    $("units-needed").textContent = formatInteger(Math.ceil(freshwaterVolume / 3300));
+    $("units-note").textContent = `at the rated 3,300 L/day (60% humidity), ${formatInteger(Math.ceil(freshwaterVolume / 6000))} at best`;
     $("energy-needed").textContent = formatInteger(freshwaterVolume * 0.35);
-    $("unit-covers").textContent = freshwaterVolume > 0 ? `${Math.min(100, Math.round(600000 / freshwaterVolume))}%` : "0 needed";
+    const covers = (litres) => Math.min(100, Math.round((litres * 100) / freshwaterVolume));
+    $("unit-covers").textContent = freshwaterVolume > 0 ? `${covers(3300)}–${covers(6000)}%` : "0 needed";
     window.sabkhaShare = share;
     window.sabkhaInputs = { share, well: wellValue, target: targetValue, awg: awgValue, demand: demandValue };
     window.dispatchEvent(new CustomEvent("sabkha:blend", { detail: window.sabkhaInputs }));

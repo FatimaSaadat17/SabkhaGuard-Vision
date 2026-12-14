@@ -85,7 +85,7 @@
       say: (f) => {
         const m = mix(f.blend);
         const lines = ["Ma Hawa builds atmospheric water generators that condense water out of the air. The largest unit is rated up to 6,000 L a day.", "Real output in dry Liwa air may be lower and has not been measured here."];
-        if (m) lines.push(`The current example needs about ${m.units} machine${m.units > 1 ? "s" : ""} at full rating.`);
+        if (m) lines.push(`The current example needs about ${Math.ceil(m.fresh / 3300)} machine${m.fresh > 3300 ? "s" : ""} at the rated 3,300 L a day, or ${m.units} at the best case.`);
         return lines;
       } },
     { keys: ["priority", "rank", "alloc", "fair", "order", "who gets", "limited", "share the", "slider", "supply"],
