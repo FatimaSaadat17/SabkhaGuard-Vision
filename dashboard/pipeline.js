@@ -665,6 +665,7 @@
   // ---------- navigation ----------
   function show(index, speak = true) {
     clearInterval(timer);
+    const changed = state.phase !== index;
     state.phase = index;
     const phase = PHASES[index];
     $("phase-count").textContent = `Step ${index + 1} of ${PHASES.length}`;
@@ -678,6 +679,12 @@
     const content = $("content");
     content.replaceChildren();
     phase.draw(content);
+    if (changed) {
+      const heading = $("phase-title");
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start", behavior: calm ? "instant" : "smooth" });
+    }
     [...$("rail").children].forEach((button, i) => {
       button.setAttribute("aria-current", String(i === index));
       button.classList.toggle("done", state.done && i < index);

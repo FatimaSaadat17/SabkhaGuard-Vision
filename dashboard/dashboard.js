@@ -328,49 +328,72 @@ function setupNavigation() {
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  toggle.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.textContent = open ? "Close" : "Menu";
+  const pages = [...document.querySelectorAll("[data-page]")];
+  const overview = document.querySelector('[data-page="story"]');
+  const main = $("main");
+  const title = document.title;
+  main.tabIndex = -1;
+  document.querySelector(".skip-link").addEventListener("click", event => {
+    event.preventDefault();
+    main.focus({preventScroll: true});
+    scrollTo({top: 0, behavior: "instant"});
   });
-  nav.addEventListener("click", (event) => {
-    if (!event.target.closest("a")) return;
+
+  function closeNav() {
+    nav.querySelectorAll("details[open]").forEach(menu => menu.open = false);
     nav.classList.remove("open");
     toggle.setAttribute("aria-expanded", "false");
     toggle.textContent = "Menu";
+  }
+  toggle.addEventListener("click", () => {
+    if (nav.classList.contains("open")) return closeNav();
+    nav.classList.add("open");
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.textContent = "Close";
+  });
+  document.addEventListener("click", event => {
+    if (!toggle.contains(event.target) && !event.target.closest("#site-nav summary")) closeNav();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      const opener = nav.classList.contains("open") ? toggle : nav.querySelector("details[open] summary");
+      closeNav();
+      opener?.focus();
+    }
   });
 
-  // Impact tabs update their own navigation state in experience.js.
-  const links = [...nav.querySelectorAll("a:not([data-card-link])")];
-  const sections = [...new Set(links.filter((link) => link.hash).map((link) => document.querySelector(link.hash)).filter(Boolean))];
-  const spy = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      links.forEach((link) => link.classList.toggle("active", link.hash === `#${entry.target.id}`));
-    });
-  }, { rootMargin: "-30% 0px -60%", threshold: 0 });
-  sections.forEach((section) => spy.observe(section));
-}
-
-function setupReveal() {
-  const nodes = [...document.querySelectorAll(".reveal")];
-  if (reducedMotion.matches || typeof IntersectionObserver === "undefined") return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.remove("is-waiting");
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: .12, rootMargin: "0px 0px -5%" });
-
-  nodes.forEach((node, index) => {
-    node.style.transitionDelay = `${Math.min(index % 3, 2) * 70}ms`;
-    const bounds = node.getBoundingClientRect();
-    if (bounds.top < innerHeight * .96 && bounds.bottom > 0) return;
-    node.classList.add("is-waiting");
-    observer.observe(node);
+  // Keep one instance of the models and sliders as visitors move between views.
+  function navigate() {
+    const target = $(location.hash.slice(1));
+    const page = target?.closest("[data-page]") || overview;
+    const changed = page.hidden || !document.body.dataset.view;
+    pages.forEach(view => view.hidden = view !== page);
+    document.body.dataset.view = page.dataset.page;
+    document.title = page === overview ? title : page.querySelector(".breadcrumb span").textContent + " · SabkhaGuard";
+    if (changed) {
+      window.dispatchEvent(new Event("resize"));
+      if (target) main.focus({preventScroll: true});
+    }
+    const anchor = target && (page === overview || ["farms", "runoff-demo", "later"].includes(target.id));
+    if (anchor) target.scrollIntoView({behavior: "instant"});
+    else scrollTo({top: 0, behavior: "instant"});
+    onScroll();
+  }
+  // A repeated link does not emit hashchange. Apply the same scroll target.
+  document.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.hash === location.hash && link.hash) {
+      event.preventDefault();
+      navigate();
+    } else if (link.hash === "#how" && document.body.dataset.view === "story") {
+      event.preventDefault();
+      history.pushState(null, "", link.hash);
+      $("how").scrollIntoView({behavior: reducedMotion.matches ? "instant" : "smooth"});
+    }
   });
+  window.addEventListener("hashchange", navigate);
+  navigate();
 }
 
 setProjectFacts();
@@ -379,7 +402,7 @@ loadAllFarms();
 setupPlotDialog();
 setupBlendLab();
 setupNavigation();
-setupReveal();
+
 setLayer("unet");
 setupMap();
 document.querySelectorAll("[data-layer]").forEach((button) => button.addEventListener("click", () => setLayer(button.dataset.layer)));

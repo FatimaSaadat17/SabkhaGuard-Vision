@@ -9,7 +9,7 @@ const C = {
   sand: 0xdcbc86, sandDeep: 0xb88b57, soil: 0x855037, trunk: 0x7a5536, root: 0x6b4a2e,
   leaf: 0x3f8f4a, leafDry: 0xc4a447, water: 0x5fb7c9, salt: 0xf6f7f3, grass: 0x4f9a45,
   bush: 0x2f6b3a, nutrient: 0xc47921, algae: 0x4d862b, pond: 0x2f8796, murky: 0x6b8a3a,
-  machine: 0xe9ece8, dark: 0x22312a, air: 0xbfe6ff, lime: 0xcfea6b,
+  machine: 0xe9ece8, dark: 0x22312a, air: 0xbfe6ff, lime: 0xc6f58e,
 };
 const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.92, flatShading: true, ...extra });
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -64,8 +64,8 @@ function setInstance(mesh, index, x, y, z, s, rx = 0, ry = 0) {
 
 // ---------- Salt building up in the soil ----------
 function salt(scene, camera, host) {
-  camera.position.set(0, 3.2, 11);
-  camera.lookAt(0, 0.35, 0);
+  camera.position.set(0, 3.4, 12);
+  camera.lookAt(0, 0.75, 0);
   const rnd = random(7);
   const top = new THREE.Mesh(new THREE.BoxGeometry(7, 0.5, 3.6), mat(C.sand));
   top.position.y = -0.25;
@@ -462,7 +462,193 @@ function air(scene, camera) {
   };
 }
 
-const builders = { salt, erosion, eutrophication, air };
+
+// ---------- Hero: a floating piece of the Liwa Crescent ----------
+// The top is the project's own satellite image, cropped to where the 25 farms are. Each farm is a
+// dot; the top five get scanning rings. The rock underneath and the small salt stones are drawings.
+const CROP = { west: 53.64, east: 54.08, south: 23.02, north: 23.2 };
+function blob(rx, rz, seed) {
+  const rnd = random(seed);
+  const waves = [1, 2, 3, 5].map((k) => [k, (rnd() - 0.5) * 0.16 / k * 2, rnd() * Math.PI * 2]);
+  return (a, scale = 1) => {
+    const r = 1 + waves.reduce((sum, [k, amp, phase]) => sum + amp * Math.sin(k * a + phase), 0);
+    return [Math.cos(a) * rx * r * scale, -Math.sin(a) * rz * r * scale];
+  };
+}
+
+function rock(radius, seed, saltTop = true) {
+  const rnd = random(seed);
+  const geometry = new THREE.IcosahedronGeometry(radius, 1);
+  const position = geometry.attributes.position;
+  const colors = [];
+  const sand = new THREE.Color(C.sandDeep);
+  const crust = new THREE.Color(C.salt);
+  const v = new THREE.Vector3();
+  const offsets = new Map();
+  for (let i = 0; i < position.count; i += 1) {
+    v.fromBufferAttribute(position, i);
+    const key = `${v.x.toFixed(3)},${v.y.toFixed(3)},${v.z.toFixed(3)}`;
+    if (!offsets.has(key)) offsets.set(key, 0.75 + rnd() * 0.45);
+    v.multiplyScalar(offsets.get(key));
+    v.y *= 0.8;
+    position.setXYZ(i, v.x, v.y, v.z);
+    const c = saltTop && v.y > radius * 0.35 ? crust : sand.clone().offsetHSL(0, 0, (rnd() - 0.5) * 0.08);
+    colors.push(c.r, c.g, c.b);
+  }
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true }));
+  mesh.castShadow = true;
+  return mesh;
+}
+
+function islandScene(scene, camera, host) {
+  camera.position.set(0, 4.4, 10.4);
+  camera.lookAt(0, -0.4, 0);
+  const rx = 3.4;
+  const rz = 1.5;
+  const outline = blob(rx, rz, 5);
+  const steps = 72;
+  const world = new THREE.Group();
+  scene.add(world);
+
+  // Top: the satellite image inside an organic outline.
+  const shape = new THREE.Shape();
+  for (let i = 0; i <= steps; i += 1) {
+    const [x, y] = outline((i / steps) * Math.PI * 2);
+    if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+  }
+  const topGeometry = new THREE.ShapeGeometry(shape, 1);
+  topGeometry.rotateX(-Math.PI / 2);
+  const uv = topGeometry.attributes.uv;
+  const pos = topGeometry.attributes.position;
+  const [c0, c1, , c3] = window.liwaGeo?.corners ?? [[53.290067, 23.524992], [54.615463, 23.524992], [0, 0], [53.290067, 22.925179]];
+  const imageWest = c0[0];
+  const imageEast = c1[0];
+  const imageNorth = c0[1];
+  const imageSouth = c3[1];
+  const toLon = (x) => CROP.west + ((x + rx * 1.12) / (rx * 2.24)) * (CROP.east - CROP.west);
+  const toLat = (z) => CROP.north - ((z + rz * 1.12) / (rz * 2.24)) * (CROP.north - CROP.south);
+  for (let i = 0; i < pos.count; i += 1) {
+    const lon = toLon(pos.getX(i));
+    const lat = toLat(pos.getZ(i));
+    uv.setXY(i, (lon - imageWest) / (imageEast - imageWest), (lat - imageSouth) / (imageNorth - imageSouth));
+  }
+  const topMaterial = new THREE.MeshStandardMaterial({ color: 0xd9b07c, roughness: 0.95 });
+  new THREE.TextureLoader().load("assets/geo/satellite.webp", (texture) => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    topMaterial.map = texture;
+    topMaterial.color.set(0xffffff);
+    topMaterial.needsUpdate = true;
+  });
+  const top = new THREE.Mesh(topGeometry, topMaterial);
+  top.receiveShadow = true;
+  world.add(top);
+
+  // Underside: rings that narrow to a rough point, sand strata near the top and rock below.
+  const rings = [[0, 1], [-0.05, 1.0], [-0.22, 0.98], [-0.42, 0.9], [-0.8, 0.74], [-1.3, 0.52], [-1.9, 0.3], [-2.5, 0.1]];
+  const rnd = random(13);
+  const vertices = [];
+  const colors = [];
+  const strata = [0xf6f4ec, 0xe3c48f, 0xcfa56b, 0xb88a55, 0x9a6f45, 0x7d5a3c, 0x6a4b33, 0x5a3f2c].map((c) => new THREE.Color(c));
+  const ringPoints = rings.map(([y, scale], k) => Array.from({ length: steps }, (_, i) => {
+    const [x, z] = outline((i / steps) * Math.PI * 2, scale * (k > 1 ? 0.92 + rnd() * 0.12 : 1));
+    return new THREE.Vector3(x, y + (k > 2 ? (rnd() - 0.5) * 0.12 : 0), z);
+  }));
+  for (let k = 0; k < rings.length - 1; k += 1) {
+    for (let i = 0; i < steps; i += 1) {
+      const a = ringPoints[k][i];
+      const b = ringPoints[k][(i + 1) % steps];
+      const c = ringPoints[k + 1][i];
+      const d = ringPoints[k + 1][(i + 1) % steps];
+      vertices.push(...a.toArray(), ...c.toArray(), ...b.toArray(), ...b.toArray(), ...c.toArray(), ...d.toArray());
+      for (let n = 0; n < 6; n += 1) colors.push(strata[k].r, strata[k].g, strata[k].b);
+    }
+  }
+  const tipY = -3;
+  for (let i = 0; i < steps; i += 1) {
+    const a = ringPoints[rings.length - 1][i];
+    const b = ringPoints[rings.length - 1][(i + 1) % steps];
+    vertices.push(...a.toArray(), 0, tipY, 0, ...b.toArray());
+    for (let n = 0; n < 3; n += 1) colors.push(strata[7].r, strata[7].g, strata[7].b);
+  }
+  const under = new THREE.BufferGeometry();
+  under.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  under.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  under.computeVertexNormals();
+  const underside = new THREE.Mesh(under, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true, side: THREE.DoubleSide }));
+  underside.castShadow = true;
+  world.add(underside);
+
+  // Farms: a dot each; scanning rings over the top five.
+  const toX = (lon) => ((lon - CROP.west) / (CROP.east - CROP.west)) * rx * 2.24 - rx * 1.12;
+  const toZ = (lat) => ((CROP.north - lat) / (CROP.north - CROP.south)) * rz * 2.24 - rz * 1.12;
+  const dots = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 12), new THREE.MeshBasicMaterial({ color: C.lime }), 25);
+  dots.count = 0;
+  world.add(dots);
+  const ringMaterial = (opacity) => new THREE.MeshBasicMaterial({ color: C.lime, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+  const scans = [];
+  fetch("data/candidate-plots.csv").then((response) => (response.ok ? response.text() : "")).then((text) => {
+    const [head, ...rows] = text.trim().split(/\r?\n/);
+    const columns = head.replace(/^\uFEFF/, "").split(",");
+    const lonAt = columns.indexOf("longitude");
+    const latAt = columns.indexOf("latitude");
+    const rankAt = columns.indexOf("rank");
+    if (lonAt < 0 || latAt < 0) return;
+    rows.forEach((row, i) => {
+      const cells = row.split(",");
+      const x = toX(Number(cells[lonAt]));
+      const z = toZ(Number(cells[latAt]));
+      if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+      setInstance(dots, dots.count, x, 0.03, z, 1);
+      dots.count += 1;
+      if (Number(cells[rankAt]) <= 5) {
+        for (let r = 0; r < 2; r += 1) {
+          const ring = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.19, 40), ringMaterial(0.9));
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.set(x, 0.04, z);
+          ring.userData.offset = i * 0.37 + r * 0.5;
+          world.add(ring);
+          scans.push(ring);
+        }
+      }
+    });
+    dots.instanceMatrix.needsUpdate = true;
+  }).catch(() => {});
+
+  // Small salt-crusted stones drifting around it.
+  const stones = [[-4.4, -1.4, 1.2, 0.55], [4.6, -1.9, 0.8, 0.75], [3.9, 1.9, -1.6, 0.35], [-3.4, 1.6, -2.4, 0.28]].map(([x, y, z, r], i) => {
+    const stone = rock(r, 41 + i);
+    stone.position.set(x, y, z);
+    stone.userData = { y, spin: 0.15 + i * 0.07 };
+    scene.add(stone);
+    return stone;
+  });
+
+  return {
+    still: 1.2,
+    update(time) {
+      // Tilt the map as the farm shortlist passes through the viewport.
+      const away = calm ? 0 : clamp01(1 - host.getBoundingClientRect().top / innerHeight);
+      world.rotation.y = Math.sin(time * 0.12) * 0.35 + away * 0.6;
+      world.rotation.x = away * 0.34;
+      world.position.y = Math.sin(time * 0.6) * 0.08 - away * 0.18;
+      world.scale.setScalar(1 - away * 0.22);
+      scans.forEach((ring) => {
+        const k = (time * 0.45 + ring.userData.offset) % 1;
+        ring.scale.setScalar(1 + k * 3.2);
+        ring.material.opacity = 0.9 * (1 - k);
+      });
+      stones.forEach((stone, i) => {
+        stone.rotation.set(time * stone.userData.spin, time * stone.userData.spin * 0.7, 0);
+        stone.position.y = stone.userData.y + Math.sin(time * 0.5 + i) * 0.15;
+      });
+    },
+  };
+}
+
+const builders = { salt, erosion, eutrophication, air, island: islandScene };
 
 function canDraw() {
   try {
@@ -499,19 +685,32 @@ function start(host) {
   camera.getWorldDirection(target);
   target.multiplyScalar(home.length()).add(home);
 
+  // data-shift moves the drawing sideways on wide screens, so text can sit beside it.
+  const shift = Number(host.dataset.shift || 0);
   function resize() {
     const { width, height } = host.getBoundingClientRect();
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    if (shift && width > 900) camera.setViewOffset(width, height, -width * shift, 0, width, height);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
+  // data-drive="scroll": the story follows the reader's scroll through the section, not the clock.
+  const story_section = host.dataset.drive === "scroll" ? host.closest("[data-scroll-story]") : null;
+  const storyTime = (clockTime) => {
+    if (!story_section || calm || innerWidth <= 1040 || innerHeight < 640) return clockTime;
+    const box = story_section.getBoundingClientRect();
+    const travel = box.height - innerHeight;
+    const progress = travel > 0 ? clamp01(-box.top / travel) : 0;
+    return progress * 11.3;
+  };
 
   function draw(time) {
     // A slow sway so the scene reads as 3D without any input.
     camera.position.set(home.x + Math.sin(time * 0.25) * 0.9, home.y, home.z + Math.cos(time * 0.25) * 0.3);
     camera.lookAt(target);
-    story.update(time);
+    story.update(storyTime(time));
     renderer.render(scene, camera);
   }
 
