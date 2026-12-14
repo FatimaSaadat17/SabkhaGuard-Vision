@@ -1,0 +1,229 @@
+/* Redesign theme, loaded after the other style sheets.
+   Idea: an oasis seen from above. The live satellite map fills the opening view and the
+   controls float over it as glass, like instruments over the land.
+   Palette: salt-crust white, frond green, oasis green, sage, date-lime for the one
+   thing to press, and dune sand for salty water and soil. One typeface, Readex Pro,
+   set light and wide for headings. */
+
+:root {
+  --weather-page: #eef2ec;
+  --weather-surface: #fbfcf8;
+  --weather-deep: #173f2c;
+  --weather-panel: #21503a;
+  --weather-accent: #2c6e49;
+  --weather-light: #a9d8b0;
+  --weather-soft: #dcebdc;
+  --weather-band: #e3ebe1;
+  --weather-text: #173f2c;
+  --weather-control: #2c6e49;
+  --weather-track: #b9cdb9;
+  --weather-glow: transparent;
+
+  --lime: #d4ec7a;
+  --lime-deep: #c2dd5e;
+  --sage: #a9c8a8;
+  --crust: #e3ebe1;
+  --ink: #12241a;
+  --muted: #4f6357;
+  --line: #173f2c1f;
+  --glass: rgb(12 34 24 / .55);
+  --glass-line: rgb(255 255 255 / .16);
+  --radius: 18px;
+  --radius-big: 28px;
+  --section-space: clamp(72px, 10vw, 136px);
+}
+
+html { scroll-padding-top: 104px; }
+::selection { color: var(--ink); background: var(--lime); }
+
+h1, h2 { font-weight: 300; letter-spacing: -.02em; }
+h1 { font-variation-settings: "HEXP" 40; }
+h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-variation-settings: "HEXP" 36; line-height: 1.08; }
+h3 { font-weight: 500; }
+.section-head { gap: 18px; }
+.section-head p { font-size: 1.1rem; line-height: 1.65; }
+
+/* Buttons: the date-lime pill is the one thing to press */
+.button-primary { color: var(--ink); background: var(--lime); }
+.button-primary:hover { background: var(--lime-deep); }
+.button-quiet { color: var(--palm); border-color: color-mix(in srgb, var(--palm) 40%, transparent); }
+.text-link { color: var(--palm); text-decoration-color: var(--sage); text-decoration-thickness: 2px; }
+.text-link:hover { text-decoration-color: var(--palm); }
+
+/* Floating glass header */
+.reading-progress i { background: var(--lime); }
+.site-header { position: fixed; inset: 12px 0 auto; background: none; border: 0; backdrop-filter: none; pointer-events: none; }
+.site-header-inner {
+  width: min(1240px, calc(100% - 24px)); min-height: 60px; margin-inline: auto; padding: 8px 8px 8px 20px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: 999px;
+  backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  pointer-events: auto; box-shadow: 0 10px 30px rgb(8 24 16 / .18);
+}
+.site-header.scrolled .site-header-inner { background: rgb(14 38 27 / .82); }
+.wordmark, .wordmark-mark { color: #f2f6ef; }
+.wordmark-mark { color: var(--lime); }
+.header-guide { color: var(--ink); background: var(--lime); }
+.header-guide:hover { background: var(--lime-deep); }
+.menu-toggle { color: #f2f6ef; border-color: rgb(255 255 255 / .5); }
+@media (min-width: 1041px) {
+  .site-nav { gap: 2px; padding: 4px; background: rgb(255 255 255 / .07); border-radius: 999px; }
+  .site-nav a { padding: 8px 14px; color: #e4ede6; border: 0; border-radius: 999px; font-size: .9rem; }
+  .site-nav a:hover { color: #fff; background: rgb(255 255 255 / .1); }
+  .site-nav a.active { color: var(--ink); background: var(--lime); }
+}
+@media (max-width: 1040px) {
+  .site-nav { top: calc(100% + 8px); border-radius: 22px; }
+  .site-nav a.active { color: var(--ink); background: var(--lime); }
+}
+
+/* Opening view: the map is the page */
+.hero {
+  position: relative; display: flex; align-items: flex-end; min-height: max(640px, 100svh);
+  padding: 0; overflow: hidden; color: #f2f6ef; background: #2a4a35;
+}
+.hero-grid {
+  position: static; display: grid; grid-template-columns: minmax(0, 560px) 1fr; align-items: end;
+  width: min(1240px, calc(100% - 24px)); padding: 120px 0 24px;
+}
+.hero-visual { position: absolute; inset: 0; z-index: 0; margin: 0; }
+.hero-map-frame { height: 100%; border-radius: 0; }
+.hero-map-frame::after {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; content: "";
+  background: linear-gradient(180deg, rgb(10 30 20 / .55), transparent 26%, transparent 52%, rgb(10 30 20 / .72));
+}
+.hero-visual figcaption {
+  position: absolute; z-index: 2; top: 92px; right: max(12px, calc((100% - 1240px) / 2)); max-width: 300px; margin: 0;
+  padding: 8px 14px; color: #e4ede6; background: var(--glass); border: 1px solid var(--glass-line); border-radius: 999px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: .8rem; line-height: 1.35;
+}
+.hero-copy {
+  position: relative; z-index: 2; padding: clamp(22px, 3vw, 34px);
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius-big);
+  backdrop-filter: blur(20px) saturate(1.25); -webkit-backdrop-filter: blur(20px) saturate(1.25);
+}
+.hero-place { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: #dfe9e2; font-size: .9rem; }
+.hero-place::before { width: 8px; height: 8px; content: ""; background: var(--lime); border-radius: 50%; box-shadow: 0 0 0 4px rgb(212 236 122 / .25); }
+.hero h1 { color: #fff; font-size: clamp(2rem, 3.6vw, 3.2rem); }
+.hero-intro { margin-top: 18px; color: #dfe9e2; font-size: 1.08rem; }
+.hero-actions { margin-top: 26px; }
+.hero .button-quiet { color: #f2f6ef; border-color: rgb(255 255 255 / .45); }
+.hero .button-quiet:hover { color: var(--ink); background: #f2f6ef; }
+.hero-facts {
+  position: relative; z-index: 2; justify-self: end; display: grid; grid-template-columns: 1fr; gap: 0;
+  width: min(300px, 100%); margin: 0; padding: 8px 22px; list-style: none; color: #c9d8cd;
+  background: rgb(8 24 16 / .8); border: 1px solid var(--glass-line); border-radius: 24px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: .9rem;
+}
+.hero-facts li { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; }
+.hero-facts li + li { border-top: 1px solid rgb(255 255 255 / .1); }
+.hero-facts strong { flex: 0 0 auto; min-width: 2.6ch; color: var(--lime); font-size: 1.6rem; font-weight: 400; }
+
+/* The opening view's one entrance */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy, .hero-facts, .hero-visual figcaption { transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
+  body:not(.is-loaded) .hero-copy, body:not(.is-loaded) .hero-facts { opacity: 0; transform: translateY(28px); }
+  body:not(.is-loaded) .hero-visual figcaption { opacity: 0; }
+  .hero-facts { transition-delay: .18s; }
+  .hero-visual figcaption { transition-delay: .4s; }
+}
+
+@media (max-width: 860px) {
+  .hero { min-height: 0; }
+  .hero-grid { grid-template-columns: 1fr; gap: 12px; padding-top: 52vh; }
+  .hero-facts { justify-self: stretch; width: 100%; }
+  .hero h1 { font-size: clamp(1.9rem, 8vw, 2.4rem); }
+  .hero-visual figcaption { top: auto; bottom: auto; top: 86px; right: 12px; left: 12px; max-width: none; border-radius: 16px; }
+}
+
+/* Sections */
+.section { padding-block: var(--section-space); }
+.farm-plan { padding-top: var(--section-space); }
+.how { padding-top: var(--section-space); background: var(--crust); }
+.steps li { padding-top: 24px; border-top: 1px solid var(--line); }
+.step-number { color: var(--ink); background: var(--lime); }
+.how-tour { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-big); }
+.compare div { border-radius: 22px; }
+.compare .compare-us { background: var(--palm); }
+
+.farm-plan-stages > li, .farm-plan-review > section, .farm-plan-details, .runoff-demo { border-radius: 22px; }
+.farm-plan-stages > li { border-top-width: 1px; box-shadow: inset 0 3px 0 var(--weather-control); }
+.scenario-cards button { border-radius: 20px; border-width: 1px; }
+.scenario-cards button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--lime); }
+
+/* Why salt matters, with the 3D dioramas */
+.problem { background: var(--palm); }
+.problem-grid { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; row-gap: clamp(28px, 4vw, 48px); }
+.problem-stat strong { color: var(--lime); font-weight: 300; }
+.salt-cycle { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.salt-cycle li, .salt-cycle li:last-child { padding: 64px 18px 20px; border: 1px solid rgb(255 255 255 / .12); border-radius: 22px; transition: background-color .4s, opacity .4s, border-color .4s; }
+.salt-cycle li::before { top: 18px; left: 18px; color: var(--ink); background: var(--sage); transition: background-color .4s; }
+.salt-cycle.is-synced li { opacity: .5; }
+.salt-cycle.is-synced li.is-active { opacity: 1; background: rgb(255 255 255 / .06); border-color: rgb(212 236 122 / .5); }
+.salt-cycle li.is-active::before { background: var(--lime); }
+.honest-note { border-radius: 22px; }
+
+.eco-figure { display: grid; gap: 12px; margin: 0; }
+.eco-scene {
+  position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-big);
+  background: radial-gradient(120% 90% at 50% 20%, #f4f8ef, #d7e6d3 70%, #c6dbc2);
+}
+.eco-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eco-scene.eco-off { display: none; }
+.eco-figure figcaption { color: var(--muted); font-size: .9rem; }
+.problem .eco-scene { background: radial-gradient(120% 90% at 50% 20%, #355f48, #22493a 70%, #1b3f31); }
+.problem .eco-figure figcaption { color: #c9d6ce; }
+.eco-salt .eco-scene { aspect-ratio: 16 / 11; }
+.eco-risks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.eco-risks figcaption { display: grid; gap: 6px; }
+.eco-risks h3 { color: #fff; }
+.eco-risks .eco-scene { aspect-ratio: 16 / 10; }
+
+/* Map: the controls float over the land like instruments */
+.map-stage { border-radius: var(--radius-big); }
+.map-toolbar { padding: 18px 22px; }
+.layer-switcher { background: rgb(255 255 255 / .08); }
+.layer-switcher button[aria-pressed="true"] { color: var(--ink); background: var(--lime); }
+.map-hud button, .map-hud label { background: var(--glass); border-color: var(--glass-line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.map-hud button:hover, .map-hud button[aria-pressed="true"] { color: var(--ink); background: var(--lime); }
+.map-legend {
+  color: #eef2ec; background: rgb(8 24 16 / .82); border: 1px solid var(--glass-line); border-radius: 22px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.map-legend > p { color: #b9cbbf; }
+.map-legend li { border-top-color: rgb(255 255 255 / .1); }
+.plot-card { border-radius: 22px; }
+.map-coordinate { background: var(--glass); border-radius: 999px; padding-inline: 12px; }
+
+/* Farms */
+.farms-section { background: var(--crust); }
+.farm-card { border-radius: 18px; }
+.farm-rank { color: var(--ink); background: var(--lime); }
+.list-more { border-radius: 18px; }
+.visit-checks li { border-radius: 20px; }
+.visit-checks li::before { color: var(--ink); background: var(--lime); }
+
+/* Water calculator */
+.blend-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(24px, 5vw, 64px); align-items: center; margin-bottom: clamp(28px, 4vw, 44px); }
+.blend-intro .section-head { margin-bottom: 0; }
+.salt-scale { border-radius: 16px; }
+.blend-lab { border-radius: var(--radius-big); }
+.reality div, .kpis div { border-radius: 18px; }
+.journey { border-radius: var(--radius-big); }
+.journey-modes button[aria-pressed="true"] { color: var(--ink); background: var(--lime); border-color: var(--lime); }
+
+/* Who it helps */
+.benefits { background: var(--crust); }
+.card-switcher button[aria-selected="true"] { color: var(--ink); background: var(--lime); }
+.experience-card { border-radius: var(--radius-big); }
+
+.guide-fab { color: var(--ink); background: var(--lime); }
+.guide-fab:hover { background: var(--lime-deep); }
+
+@media (max-width: 960px) {
+  .problem-grid, .blend-intro { grid-template-columns: 1fr; }
+  .salt-cycle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .salt-cycle, .eco-risks { grid-template-columns: 1fr; }
+  .salt-cycle li, .salt-cycle li:last-child { padding: 18px 18px 18px 66px; }
+}

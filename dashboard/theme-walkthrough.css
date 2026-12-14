@@ -1,0 +1,16 @@
+/* Redesign colours for the "How it works" walkthrough, loaded after pipeline.css. */
+:root {
+  --weather-page: #eef2ec;
+  --weather-surface: #fbfcf8;
+  --weather-deep: #173f2c;
+  --weather-panel: #21503a;
+  --weather-accent: #2c6e49;
+  --weather-soft: #dcebdc;
+}
+.top { width: min(1240px, calc(100% - 24px)); margin: 12px auto 0; padding: 10px 10px 10px 20px; border-radius: 999px; }
+.brand svg { color: #d4ec7a; }
+.pill { color: #12241a; background: #d4ec7a; }
+.pill.secondary { color: #f2f6ef; background: transparent; }
+.rail button[aria-current="true"] b, .rail button.done b { color: #12241a; background: #d4ec7a; }
+.stage { border-radius: 28px; }
+@media (max-width: 760px) { .top { border-radius: 24px; } }
