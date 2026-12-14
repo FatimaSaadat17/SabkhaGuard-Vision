@@ -141,120 +141,6 @@
   }
 
 
-  const integer = new Intl.NumberFormat("en-AE");
-  const MOCK_OUTPUT_PER_UNIT = 4800;
-
-  function compactAed(value) {
-    if (value >= 1_000_000) return `AED ${(value / 1_000_000).toFixed(2)}M`;
-    if (value >= 1_000) return `AED ${Number((value / 1_000).toFixed(1))}k`;
-    return `AED ${integer.format(value)}`;
-  }
-
-  function renderBars(container, rows, maximum, format) {
-    const list = document.createElement("ul");
-    list.className = "chart-rows";
-    rows.forEach(({ label, segments }) => {
-      const row = document.createElement("li");
-      const caption = document.createElement("div");
-      caption.className = "chart-row-label";
-      const title = document.createElement("span");
-      title.textContent = label;
-      const value = document.createElement("strong");
-      value.textContent = format(segments.reduce((sum, segment) => sum + segment.value, 0));
-      caption.append(title, value);
-
-      const track = document.createElement("div");
-      track.className = "chart-track";
-      track.setAttribute("aria-hidden", "true");
-      for (const segment of segments) {
-        const bar = document.createElement("span");
-        bar.className = `chart-segment ${segment.color}`;
-        bar.style.width = `${(segment.value / (maximum || 1)) * 100}%`;
-        track.append(bar);
-      }
-      row.append(caption, track);
-      if (segments.length > 1) {
-        const breakdown = document.createElement("small");
-        breakdown.textContent = segments
-          .map((segment) => `${segment.label} ${format(segment.value)}`)
-          .join(", ");
-        row.append(breakdown);
-      }
-      list.append(row);
-    });
-    container.replaceChildren(list);
-  }
-
-  function updateFinance() {
-    const units = Number(byId("finance-units").value);
-    const price = Number(byId("finance-price").value);
-    const service = Number(byId("finance-service").value);
-    const installed = [1, 2, 3, 4].map((year) => Math.round(units * year / 4));
-    const years = installed.map((count, index) => ({
-      label: `Year ${index + 1}`,
-      count,
-      hardware: (count - (installed[index - 1] ?? 0)) * price,
-      service: count * service
-    }));
-    const annualRevenue = years.map((year) => year.hardware + year.service);
-    const fourYearRevenue = annualRevenue.reduce((sum, amount) => sum + amount, 0);
-
-    byId("finance-units-output").textContent = integer.format(units);
-    byId("finance-price-output").textContent = compactAed(price);
-    byId("finance-service-output").textContent = compactAed(service);
-    byId("finance-total").textContent = compactAed(annualRevenue[0]);
-    byId("finance-water").textContent = `${integer.format(units * MOCK_OUTPUT_PER_UNIT)} L/day`;
-    byId("finance-recurring").textContent = `${compactAed(units * service)}/year`;
-    byId("finance-four-year").textContent = compactAed(fourYearRevenue);
-
-    renderBars(byId("finance-growth-chart"), years.map(({ label, count }) => ({
-      label, segments: [{ value: count, color: "hardware" }]
-    })), units, (value) => `${value} ${value === 1 ? "unit" : "units"}`);
-
-    renderBars(byId("finance-value-chart"), years.map((year) => ({
-      label: year.label,
-      segments: [
-        { value: year.hardware, color: "hardware", label: "Machine sales" },
-        { value: year.service, color: "service", label: "Upkeep" }
-      ]
-    })), Math.max(...annualRevenue), compactAed);
-  }
-
-  function updateCommunity() {
-    const farms = Number(byId("community-farms").value);
-    const contactsPerFarm = Number(byId("community-contacts").value);
-    const conversion = Number(byId("community-conversion").value);
-    const spend = Number(byId("community-spend").value);
-    const contacts = farms * contactsPerFarm;
-    const buyers = Math.round(contacts * conversion / 100);
-    const sales = buyers * spend;
-
-    byId("community-farms-output").textContent = integer.format(farms);
-    byId("community-contacts-output").textContent = integer.format(contactsPerFarm);
-    byId("community-conversion-output").textContent = `${conversion}%`;
-    byId("community-spend-output").textContent = compactAed(spend);
-    byId("community-sales-total").textContent = compactAed(sales);
-    byId("community-sales-per-farm").textContent = compactAed(Math.round(sales / farms));
-    renderBars(byId("community-benefit-chart"), [
-      { label: "People reached", segments: [{ value: contacts, color: "hardware" }] },
-      { label: "Repeat customers", segments: [{ value: buyers, color: "service" }] }
-    ], contacts, (value) => integer.format(value));
-  }
-
-  function updateFarmerWater({ demand, share }) {
-    const freshwater = Math.round(demand * share);
-    renderBars(byId("farmer-water-chart"), [
-      { label: "Using only well water", segments: [{ value: demand, color: "groundwater" }] },
-      {
-        label: "With a Ma Hawa blend",
-        segments: [
-          { value: demand - freshwater, color: "groundwater", label: "Well" },
-          { value: freshwater, color: "service", label: "Freshwater" }
-        ]
-      }
-    ], demand, (value) => `${integer.format(value)} L/day`);
-  }
-
   function setConnection(state, text) {
     connection.classList.remove("online", "offline");
     connection.classList.add(state);
@@ -320,17 +206,15 @@
     tab.addEventListener("keydown", cardKeyNavigation);
   });
   window.addEventListener("hashchange", followHash);
+  // Links into a closed section open it first, even when the address already ends in that anchor.
+  document.querySelectorAll('a[href^="#"]').forEach((link) => link.addEventListener("click", () => {
+    for (let box = byId(link.hash.slice(1))?.closest("details"); box; box = box.parentElement.closest("details")) box.open = true;
+  }));
   document.querySelectorAll(".project-detail").forEach((details) => {
     details.addEventListener("toggle", () => {
       if (details.open) window.dispatchEvent(new Event("resize"));
     });
   });
-
-  ["finance-units", "finance-price", "finance-service"].forEach((id) => byId(id)?.addEventListener("input", updateFinance));
-  ["community-farms", "community-contacts", "community-conversion", "community-spend"].forEach((id) => {
-    byId(id).addEventListener("input", updateCommunity);
-  });
-  window.addEventListener("sabkha:blend", (event) => updateFarmerWater(event.detail));
 
   document.querySelectorAll("[data-agent-prompt]").forEach((button) => {
     button.addEventListener("click", () => askAgent(button.dataset.agentPrompt, button.dataset.guideTopic, true));
@@ -340,9 +224,6 @@
     askAgent(questionInput.value);
   });
 
-  updateFinance();
-  updateCommunity();
-  if (window.sabkhaInputs) updateFarmerWater(window.sabkhaInputs);
   setCard("environment");
   followHash();
   submitButton.disabled = false;

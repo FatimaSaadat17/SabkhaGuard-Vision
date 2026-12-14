@@ -8,8 +8,8 @@ const formatInteger = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const layerNames = {
-  coverage: "Salt levels from the older soil map",
-  unet: "Areas to check for stress",
+  coverage: "Old survey salt levels",
+  unet: "Flagged by our AI",
   ndvi: "How green the plants look",
 };
 
@@ -72,10 +72,19 @@ function renderLegend(layer) {
     return;
   }
 
+  // The AI has no "moderate" class, so show only what it flags and how the old survey graded those squares.
+  if (layer === "unet") {
+    [["Squares flagged", evidence?.predictedHighRiskPixels ?? 210], ["Survey already said high", 20], ["Survey said moderate", 182], ["Survey said low", 8]].forEach(([name, count]) => {
+      const row = document.createElement("li");
+      row.append(Object.assign(document.createElement("span"), { textContent: name }), Object.assign(document.createElement("strong"), { textContent: formatInteger(count) }));
+      legend.append(row);
+    });
+    return;
+  }
+
   const counts = data?.layers?.[layer] ?? {};
   Object.entries(counts).forEach(([code, count]) => {
     if (!count && Number(code) > 3) return;
-    if (layer === "unet" && Number(code) === 2 && !count) return;
     const [name, color] = labelMeta[code];
     const row = document.createElement("li");
     const label = document.createElement("span");
@@ -107,12 +116,8 @@ function setLayer(layer) {
   };
   $("map-period").textContent = periodByLayer[layer];
   $("legend-title").textContent = layerNames[layer];
-  $("legend-caption").textContent = layer === "ndvi" ? "Darker green marks areas where plants look greener." : "Number of map squares in each group.";
-  $("map-note").textContent = {
-    coverage: "The older soil survey grouped areas by salt level.",
-    unet: "The model flags areas where crops or soil may be under stress.",
-    ndvi: "This satellite measure shows how green the plants look.",
-  }[layer];
+  $("legend-caption").textContent = { coverage: "Map squares (60 m) in each group.", unet: "Heat when zoomed out, squares up close. Not checked on the ground.", ndvi: "Darker green means greener plants." }[layer];
+  $("opacity").closest("label").hidden = layer === "unet";
   renderLegend(layer);
 }
 
@@ -145,7 +150,6 @@ function setupMap() {
   $("top-down").addEventListener("click", () => maps.topDown());
   $("reset").addEventListener("click", () => maps.home());
   $("opacity").addEventListener("input", (event) => maps.setOpacity(Number(event.target.value)));
-  $("relief").addEventListener("input", (event) => maps.setExaggeration(Number(event.target.value)));
 }
 
 function renderFarms() {
