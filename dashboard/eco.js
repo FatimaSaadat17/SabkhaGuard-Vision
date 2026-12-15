@@ -19,8 +19,8 @@
     descent.style.setProperty("--fall", progress);
     descent.style.setProperty("--fade", clamp(1 - progress * 1.9));
     descent.style.setProperty("--ground", clamp((progress - .35) / .65));
-    orbit.style.setProperty("--earth-scale", 1 + zoom ** 2 * 2);
-    orbit.style.setProperty("--map", clamp((zoom - .46) * 3.8));
+    // earth.js flies the camera down to Liwa by zoom 0.7; the photo takes over from there.
+    orbit.style.setProperty("--map", clamp((zoom - .58) * 4));
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(draw);
