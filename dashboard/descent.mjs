@@ -15,15 +15,13 @@ export function orbitProgress(box, height) {
 
 export function camera(progress) {
   const t = limit(progress);
-  const frame = Math.round(LAST * smooth(.015, .94, t));
+  const frame = Math.round(LAST * smooth(0, 1, t));
   return {
     frame,
-    fade: 1 - smooth(.015, .29, t),
-    center: smooth(0, .48, t),
-    ground: smooth(.73, .98, t),
-    mist: .08 + .76 * smooth(.52, .83, t) - .74 * smooth(.83, 1, t),
-    scan: smooth(.15, .65, t),
-    zoom: 1 + .54 * smooth(.1, .7, t) + 1.48 * smooth(.61, 1, t),
+    chapter: Math.round(3 * t),
+    mist: .09 + .16 * Math.sin(t * Math.PI),
+    scan: smooth(.07, .54, t),
+    zoom: 1 + .055 * Math.sin(t * Math.PI),
   };
 }
 
@@ -84,7 +82,7 @@ export function createDescent(host) {
 
   function paint() {
     scheduled = false;
-    if (!visible || !view.frame || view.ground === 1) {
+    if (!visible || !view.frame) {
       canvas.hidden = true;
       poster.hidden = false;
       painted = -1;
@@ -160,7 +158,7 @@ export function createDescent(host) {
 
   return (next, active) => {
     if (view.frame !== next.frame) direction = Math.sign(next.frame - view.frame);
-    visible = active && next.ground < 1;
+    visible = active;
     view = next;
     wanted = visible ? neighbors(view.frame, direction) : [];
     for (const [i, bitmap] of decoded) {

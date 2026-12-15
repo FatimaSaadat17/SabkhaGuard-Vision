@@ -367,7 +367,9 @@ function setupNavigation() {
   // Keep one instance of the models and sliders as visitors move between views.
   function navigate() {
     const target = $(location.hash.slice(1));
-    const page = target?.closest("[data-page]") || overview;
+    const page = target?.id === "sources"
+      ? $("project-evidence").closest("[data-page]")
+      : target?.closest("[data-page]") || overview;
     const changed = page.hidden || !document.body.dataset.view;
     pages.forEach(view => view.hidden = view !== page);
     document.body.dataset.view = page.dataset.page;
@@ -376,7 +378,7 @@ function setupNavigation() {
       window.dispatchEvent(new Event("resize"));
       if (target) main.focus({preventScroll: true});
     }
-    const anchor = target && (page === overview || ["farms", "runoff-demo", "later"].includes(target.id));
+    const anchor = target && (page === overview || ["farms", "runoff-demo", "later", "sources", "technology", "screening"].includes(target.id));
     if (anchor) target.scrollIntoView({behavior: "instant"});
     else scrollTo({top: 0, behavior: "instant"});
     onScroll();
@@ -385,13 +387,14 @@ function setupNavigation() {
   document.addEventListener("click", event => {
     const link = event.target.closest('a[href^="#"]');
     if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (link.hash === location.hash && link.hash) {
+    const stop = $(link.hash.slice(1));
+    if (!overview.hidden && stop?.closest(".descent")) {
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      stop.scrollIntoView({behavior: reducedMotion.matches ? "instant" : "smooth", block:"start"});
+    } else if (link.hash === location.hash && link.hash) {
       event.preventDefault();
       navigate();
-    } else if (link.hash === "#how" && document.body.dataset.view === "story") {
-      event.preventDefault();
-      history.pushState(null, "", link.hash);
-      $("how").scrollIntoView({behavior: reducedMotion.matches ? "instant" : "smooth"});
     }
   });
   window.addEventListener("hashchange", navigate);

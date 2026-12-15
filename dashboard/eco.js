@@ -3,7 +3,26 @@ import { camera, createDescent, orbitProgress, smooth } from './descent.mjs';
 const story = document.querySelector('[data-page="story"]');
 const descent = document.querySelector('.descent');
 const landscape = descent.querySelector('.landscape');
-const cover = descent.querySelector('.cover');
+const chapters = [...descent.querySelectorAll('.narrative > div')];
+const tabs = [...descent.querySelectorAll('.tour a:not(.tour-next)')];
+const pins = [...descent.querySelectorAll('.landmarks a')];
+const next = descent.querySelector('.tour-next');
+let current = -1;
+
+function showChapter(index) {
+  if (current === index) return;
+  current = index;
+  chapters.forEach((chapter, i) => { chapter.hidden = i !== index; });
+  for (const link of [...tabs, ...pins]) {
+    if (link.hash === tabs[index].hash) link.setAttribute('aria-current', 'step');
+    else link.removeAttribute('aria-current');
+  }
+  const last = index === chapters.length - 1;
+  next.href = tabs[last ? 0 : index + 1].hash;
+  next.textContent = last ? '↑' : '↓';
+  next.setAttribute('aria-label', last ? 'Return to overview' : 'Next chapter');
+}
+
 const mist = descent.querySelector('.mist');
 const orbit = document.querySelector('.orbit');
 const orbitalView = orbit.querySelector('.orbital-view');
@@ -38,7 +57,7 @@ function draw(time) {
 
   // Soften wheel detents without capturing any scrolling. Section links,
   // large jumps and accessibility settings take effect immediately.
-  const target = still.matches ? 0 : Math.max(0, Math.min(1, -box.top / Math.max(1, height * 1.32)));
+  const target = orbitProgress(box, height);
   const delta = target - progress;
   if (active && Math.abs(delta) > .001 && Math.abs(delta) < .42) {
     const elapsed = Math.max(1, Math.min(32, time - previousTime));
@@ -50,12 +69,12 @@ function draw(time) {
   previousTime = time;
   const view = camera(progress);
   updateFrames(view, active);
-  if (story.hidden) return;
-  cover.inert = view.fade < .05;
-  for (const name of ['center', 'zoom', 'fade', 'ground', 'mist']) {
-    landscape.style.setProperty('--' + name, view[name]);
+  if (!story.hidden) {
+    showChapter(view.chapter);
+    landscape.style.setProperty('--zoom', still.matches ? 1 : view.zoom);
+    landscape.style.setProperty('--mist', still.matches ? 0 : view.mist);
+    landscape.style.setProperty('--fall', still.matches ? 0 : progress);
   }
-  landscape.style.setProperty('--fall', progress);
 
   // Match the flight in earth.js. Its camera reaches Liwa at 70% of the scroll.
   const reveal = still.matches ? 0 : smooth(.58, .83, travel);
