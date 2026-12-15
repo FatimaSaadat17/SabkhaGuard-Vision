@@ -25,12 +25,11 @@ test('all island frames ship with the static dashboard as intact WebP files', as
 test('the camera visits each shot in both directions, with no gap at either end', () => {
   assert.equal(camera(-1).frame, 0);
   assert.equal(camera(2).frame, LAST);
-  assert.equal(camera(0).fade, 1);
-  assert.equal(camera(1).ground, 1);
-  assert.equal(camera(0).ground, 0);
+  assert.deepEqual([0, 1/3, 2/3, 1].map(t => camera(t).chapter), [0, 1, 2, 3]);
   const path = Array.from({ length: 601 }, (_, i) => camera(i / 600));
-  for (const {frame, mist, fade, ground, scan} of path) {
-    for (const v of [mist, fade, ground, scan]) assert.ok(v >= 0 && v <= 1);
+  for (const {frame, mist, zoom, scan} of path) {
+    assert.ok(zoom >= 1 && zoom < 1.1);
+    for (const v of [mist, scan]) assert.ok(v >= 0 && v <= 1);
     if (scan > 0 && scan < 1) assert.ok(frame > 0 && frame < LAST);
   }
   const shots = Array.from({length: LAST + 1}, (_, i) => i);
