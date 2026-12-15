@@ -3,6 +3,7 @@
 // Crescent. The section's photo (.flyover) then fades in over it (eco.js sets --map).
 // Earth and cloud maps: three.js example textures. Liwa patch: assets/geo/satellite.webp.
 import * as THREE from "./vendor/three.module.js";
+import { orbitProgress } from "./descent.mjs";
 
 const globe = document.querySelector(".earth");
 const orbit = document.querySelector(".orbit");
@@ -132,8 +133,7 @@ function start() {
   // Scroll position through the section: the dive is complete at 70% of the way through.
   function scrollTarget() {
     if (still.matches || !orbit) return 0;
-    const box = orbit.getBoundingClientRect();
-    const zoom = clamp((innerHeight * 0.28 - box.top) / Math.max(1, box.height - innerHeight));
+    const zoom = orbitProgress(orbit.getBoundingClientRect(), height);
     return smooth(clamp(zoom / 0.7));
   }
 

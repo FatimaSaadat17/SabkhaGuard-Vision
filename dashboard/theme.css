@@ -63,17 +63,29 @@ summary::-webkit-details-marker { display:none }
 
 /* The foreground and the landscape share a horizon as the camera descends. */
 .descent { color:white; background:var(--night) }
-.landscape { position:sticky; top:0; height:100svh; min-height:520px; overflow:hidden; background:radial-gradient(ellipse at 62% 50%,#20371f,transparent 55%),var(--night) }
+.landscape { --fall:0; --center:0; --mist:0; isolation:isolate; position:sticky; top:0; height:100svh; min-height:520px; overflow:hidden; background:radial-gradient(ellipse at 62% 50%,#20371f,transparent 55%),var(--night) }
 .terrain,.horizon,.cover,.rock,.islet { position:absolute }
 .terrain,.horizon,.cover { inset:0 }
 .horizon,.method { background:linear-gradient(#0d1c135e,#0d1c1366),url(assets/liwa-oasis.webp) center/cover }
 .horizon { opacity:var(--ground,0) }
-.terrain { transform:scale(var(--zoom,1)); transform-origin:60% 45%; opacity:calc(1 - var(--ground,0)); pointer-events:none }
-.islet { left:58%; top:51%; width:min(60vw,104svh); max-width:none; translate:-50% -50%; animation:float 9s ease-in-out infinite; filter:saturate(.82) }
-.rock { animation:float 7s ease-in-out infinite; filter:saturate(.7) }
-.west { width:10.7%; left:9%; top:62%; rotate:-29deg; animation-delay:-3s }
-.east { width:15%; right:-1%; top:66%; rotate:25deg; animation-duration:10s; filter:brightness(.8) blur(1.3px) }
-.far { width:4.8%; right:9%; top:19%; rotate:65deg; animation-delay:-5s; filter:blur(2.5px) brightness(.65) }
+.terrain { opacity:calc(1 - var(--ground,0)); pointer-events:none }
+.islet {
+  --origin-x:12.5vw;
+  --origin-y:2svh;
+  top:50%; left:50%; width:min(68vw,121svh); aspect-ratio:5/4;
+  translate:calc(-50% + var(--origin-x) * (1 - var(--center))) calc(-50% + var(--origin-y) * (1 - var(--center)));
+  scale:var(--zoom,1);
+  animation:float 10s ease-in-out infinite;
+}
+.islet img,.islet canvas { display:block; width:100%; height:100% }
+.mist {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  mix-blend-mode:screen; opacity:var(--mist); pointer-events:none
+}
+.rock { animation:float 7s ease-in-out infinite; filter:saturate(.7); opacity:calc(1 - var(--center)) }
+.west { width:10.7%; left:9%; top:62%; rotate:calc(-29deg - var(--fall)*86deg); translate:calc(-65vw * var(--fall)) calc(29svh * var(--fall)); animation-delay:-3s }
+.east { width:15%; right:-1%; top:66%; rotate:calc(25deg + var(--fall)*90deg); translate:calc(54vw * var(--fall)) calc(50svh * var(--fall)); animation-duration:10s; filter:brightness(.8) blur(1.3px) }
+.far { width:4.8%; right:9%; top:19%; rotate:65deg; translate:calc(22vw * var(--fall)) calc(-15svh * var(--fall)); animation-delay:-5s; filter:blur(2.5px) brightness(.65) }
 @keyframes float { 0%,100% { transform:translateY(0) rotate(-1deg) } 50% { transform:translateY(-2.7%) rotate(1deg) } }
 .cover { display:flex; flex-direction:column; justify-content:space-between; padding: max(100px,16.5svh) var(--gutter) 5svh; opacity:var(--fade,1); transform:translateY(calc(var(--fall,0) * -12%)) }
 .cover h1 { font-size:clamp(54px,min(5.65vw,10svh),130px); line-height:.96; letter-spacing:-.055em; text-shadow:0 2px 22px #07170844 }
@@ -121,12 +133,19 @@ summary::-webkit-details-marker { display:none }
 .line-link { display:flex; justify-content:space-between; padding:26px 0; border-bottom:1px solid var(--line); font-size:clamp(22px,2vw,36px); letter-spacing:-.04em }
 .orbit { position:relative; color:white; background:#040805; isolation:isolate }
 .orbital-view { position:sticky; top:0; height:100svh; overflow:hidden; z-index:-1 }
-.earth { position:absolute; top:50%; left:75%; width:min(62vw,95vh); aspect-ratio:1; translate:-50% -50%; transform:scale(var(--earth-scale,1)); background:radial-gradient(circle at 25% 30%,#254440,#010402 70%); border-radius:50%; box-shadow:0 0 65px #65bdcf36 }
-.earth canvas { width:100% }
+.earth { position:absolute; inset:0; width:100%; height:100% }
+.earth canvas { display:block; width:100%; height:100% }
 .earth.ready i { position:absolute; top:var(--liwa-y); left:var(--liwa-x); width:8px; height:8px; border-radius:50%; background:white; box-shadow:0 0 0 5px #fff5 }
 .earth i::after { content:"Liwa"; margin-left:20px; font:14px var(--mono); text-shadow:0 1px 4px black }
 .flyover,.flyover::after,#hero-map { position:absolute; inset:0 }
 .flyover { background:url(assets/liwa-hero.webp) center/cover; opacity:var(--map,0) }
+.flyover::before {
+  content:""; position:absolute; z-index:1; top:0; left:0;
+  width:25%; height:100%; pointer-events:none;
+  background:linear-gradient(90deg,transparent,#cbffa529);
+  border-right:1px solid #deffbbaf;
+  transform:translateX(calc(-150% + var(--map,0) * 640%)) skew(-10deg);
+}
 .flyover::after { content:""; background:linear-gradient(90deg,#050905ef,transparent) }
 .observations { margin-top:-100svh }
 .observations article { min-height:100svh; padding:100px var(--gutter); display:flex; flex-direction:column; justify-content:center; align-items:start; background:linear-gradient(90deg,#030804 0%,#03080480 42%,transparent 67%) }
@@ -343,7 +362,7 @@ main details[open]:not(.method details) { padding-bottom:20px }
   .cover-foot { display:grid; gap:18px }
   .cover-foot p { max-width:20em; font-size:clamp(18px,4.8vw,24px) }
   .cover-foot a { justify-self:end; font-size:12px }
-  .islet { width:min(95vw,61svh); left:52%; top:56% }
+  .islet { width:min(112vw,67svh); --origin-x:0vw; --origin-y:6svh }
   .west { top:66%; width:13%; left:1% }
   .east { top:68%; right:0; width:17% }
   .far { top:30%; right:11%; width:7% }
@@ -362,8 +381,10 @@ main details[open]:not(.method details) { padding-bottom:20px }
   .duo { gap:16px }
   .duo a { aspect-ratio:1; border-radius:16px }
   .reports nav a { padding:14px }
-  .earth { left:62%; top:31%; width:min(86vw,54svh) }
+  #hero-map .maplibregl-ctrl-bottom-right { top:72px; bottom:auto }
+  .flyover::after { background:linear-gradient(0deg,#050905cf,transparent 65%) }
   .observations article { justify-content:flex-end; padding:38svh var(--gutter) 8svh; background:linear-gradient(0deg,#030804 6%,#03080496 52%,transparent 73%) }
+  .observations .cta { margin-top:24px; margin-bottom:16px }
   .observations p { font-size:19px }
   .closing { padding-block:90px }
   .directory { grid-template-columns:1fr; gap:32px }
@@ -397,7 +418,7 @@ main details[open]:not(.method details) { padding-bottom:20px }
   .site-header-inner { gap:12px }
   .ask .arrow { display:none }
   .site-header { font-size:11px }
-  .islet { top:55% }
+  .islet { --origin-y:5svh }
   .volume-grid span { min-height:40px }
 }
 @media(max-width:375px) {
@@ -415,7 +436,7 @@ main details[open]:not(.method details) { padding-bottom:20px }
   .landscape { min-height:615px }
   .cover { padding-top:76px }
   .cover h1 { font-size:36px }
-  .islet { width:min(89vw,375px); top:56% }
+  .islet { width:min(106vw,420px); --origin-y:6svh }
   .cover-foot p { font-size:17px }
 }
 @media(prefers-reduced-motion:reduce), (max-height:500px) {
@@ -445,12 +466,21 @@ main details[open]:not(.method details) { padding-bottom:20px }
   .eco-salt,.salt-cycle { grid-column:auto; grid-row:auto; position:static }
   .farm-terrain .eco-scene { height:clamp(220px,55vw,360px) }
 }
-@media(min-height:651px) and (prefers-reduced-motion:no-preference) {
-  .method { margin-top:36svh; background:none }
+@media(min-height:501px) and (prefers-reduced-motion:no-preference) {
+  .method { margin-top:83svh; background:none }
 }
 @media(prefers-reduced-motion:no-preference) {
   @keyframes lift { from { opacity:.45; translate:0 40px } to { opacity:1; translate:0 0 } }
+  @keyframes drift {
+    from { translate:0 -5% }
+    to { translate:0 5% }
+  }
   @supports (animation-timeline:view()) {
+    .duo img {
+      height:112%; top:-6%;
+      animation:drift linear both;
+      animation-timeline:view();
+    }
     .spread>h2,.vision>div,.duo>a,.reports nav a,.closing>*,.later-list article,.farm-plan-stages>li,.visit,.mini-chart,.eco-risks figure,.reality div {
       animation:lift linear both;
       animation-timeline:view();
@@ -460,13 +490,10 @@ main details[open]:not(.method details) { padding-bottom:20px }
 }
 
 /* The 3D globe fills the view so the camera can fly down to Liwa (earth.js). */
-.orbital-view .earth { inset:0; top:0; left:0; width:100%; height:100%; aspect-ratio:auto; translate:none; transform:none; background:none; border-radius:0; box-shadow:none }
-.orbital-view .earth canvas { display:block; width:100%; height:100% }
 .orbital-view .earth.ready i { top:var(--liwa-y); left:var(--liwa-x); translate:-50% -50%; opacity:var(--liwa-o,1); transition:opacity .3s }
 .orbital-view .earth.ready i::before { content:""; position:absolute; inset:-9px; border:1px solid #ffffffaa; border-radius:50%; animation:liwa-ping 2.4s ease-out infinite }
 .orbital-view .earth.unavailable { background:url(assets/liwa-hero.webp) center/cover }
 .flyover { transform:scale(calc(1.25 - .25 * var(--map,0))) }
 @keyframes liwa-ping { from { transform:scale(.6); opacity:1 } to { transform:scale(2.6); opacity:0 } }
 @media (prefers-reduced-motion: reduce) { .orbital-view .earth.ready i::before { animation:none } }
-@media (max-width:760px) { .orbital-view .earth { inset:0; top:0; left:0; width:100% } }
 .orbital-view .earth::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 50% 50%, #d9e9f31a 20%, #cfe3efa6 85%); backdrop-filter:blur(calc(var(--haze,0) * 6px)); -webkit-backdrop-filter:blur(calc(var(--haze,0) * 6px)); opacity:calc(var(--haze,0) * .8) }
