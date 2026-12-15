@@ -458,3 +458,15 @@ main details[open]:not(.method details) { padding-bottom:20px }
     }
   }
 }
+
+/* The 3D globe fills the view so the camera can fly down to Liwa (earth.js). */
+.orbital-view .earth { inset:0; top:0; left:0; width:100%; height:100%; aspect-ratio:auto; translate:none; transform:none; background:none; border-radius:0; box-shadow:none }
+.orbital-view .earth canvas { display:block; width:100%; height:100% }
+.orbital-view .earth.ready i { top:var(--liwa-y); left:var(--liwa-x); translate:-50% -50%; opacity:var(--liwa-o,1); transition:opacity .3s }
+.orbital-view .earth.ready i::before { content:""; position:absolute; inset:-9px; border:1px solid #ffffffaa; border-radius:50%; animation:liwa-ping 2.4s ease-out infinite }
+.orbital-view .earth.unavailable { background:url(assets/liwa-hero.webp) center/cover }
+.flyover { transform:scale(calc(1.25 - .25 * var(--map,0))) }
+@keyframes liwa-ping { from { transform:scale(.6); opacity:1 } to { transform:scale(2.6); opacity:0 } }
+@media (prefers-reduced-motion: reduce) { .orbital-view .earth.ready i::before { animation:none } }
+@media (max-width:760px) { .orbital-view .earth { inset:0; top:0; left:0; width:100% } }
+.orbital-view .earth::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 50% 50%, #d9e9f31a 20%, #cfe3efa6 85%); backdrop-filter:blur(calc(var(--haze,0) * 6px)); -webkit-backdrop-filter:blur(calc(var(--haze,0) * 6px)); opacity:calc(var(--haze,0) * .8) }
