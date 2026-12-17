@@ -1,4 +1,5 @@
 import { camera, createDescent, orbitProgress, smooth } from './descent.mjs';
+import { createAtmosphere } from './atmosphere.mjs';
 
 const story = document.querySelector('[data-page="story"]');
 const descent = document.querySelector('.descent');
@@ -12,6 +13,7 @@ let current = -1;
 function showChapter(index) {
   if (current === index) return;
   current = index;
+  descent.dataset.chapter = index;
   chapters.forEach((chapter, i) => { chapter.hidden = i !== index; });
   for (const link of [...tabs, ...pins]) {
     if (link.hash === tabs[index].hash) link.setAttribute('aria-current', 'step');
@@ -27,7 +29,9 @@ const mist = descent.querySelector('.mist');
 const orbit = document.querySelector('.orbit');
 const orbitalView = orbit.querySelector('.orbital-view');
 const still = matchMedia('(prefers-reduced-motion: reduce), (max-height:500px)');
-const updateFrames = createDescent(descent.querySelector('.islet'));
+const islet = descent.querySelector('.islet');
+const updateFrames = createDescent(islet);
+const updateAir = createAtmosphere(landscape, islet);
 let scheduled = false;
 let playing = false;
 let progress = 0;
@@ -61,7 +65,7 @@ function draw(time) {
   const delta = target - progress;
   if (active && Math.abs(delta) > .001 && Math.abs(delta) < .42) {
     const elapsed = Math.max(1, Math.min(32, time - previousTime));
-    progress += delta * (1 - Math.exp(-elapsed / 46));
+    progress += delta * (1 - Math.exp(-elapsed / 60));
     schedule();
   } else {
     progress = target;
@@ -69,11 +73,22 @@ function draw(time) {
   previousTime = time;
   const view = camera(progress);
   updateFrames(view, active);
+  updateAir(active, progress);
   if (!story.hidden) {
     showChapter(view.chapter);
     landscape.style.setProperty('--zoom', still.matches ? 1 : view.zoom);
     landscape.style.setProperty('--mist', still.matches ? 0 : view.mist);
     landscape.style.setProperty('--fall', still.matches ? 0 : progress);
+    landscape.style.setProperty('--spin', (still.matches ? 0 : view.spin).toFixed(2) + 'deg');
+    landscape.style.setProperty('--size', still.matches ? 1 : view.size.toFixed(4));
+    landscape.style.setProperty('--turned', still.matches ? 0 : view.turned.toFixed(4));
+    landscape.style.setProperty('--progress', progress.toFixed(4));
+    // Fill each chapter tab as its part of the scroll goes by.
+    tabs.forEach((tab, i) => {
+      const along = 3 * progress;
+      const fill = i === 0 ? along / .5 : along - i + .5;
+      tab.style.setProperty('--p', Math.max(0, Math.min(1, fill)).toFixed(3));
+    });
   }
 
   // Match the flight in earth.js. Its camera reaches Liwa at 70% of the scroll.
