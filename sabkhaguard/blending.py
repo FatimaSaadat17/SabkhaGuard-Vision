@@ -96,12 +96,11 @@ def freshwater_share(groundwater, freshwater, target):
 
 
 def salinity_hazard(ecw):
-    if ecw < 0.75:
+    """FAO Water Quality for Agriculture, Table 1, restrictions on use."""
+    if ecw < 0.7:
         return "none"
-    if ecw <= 1.5:
-        return "slight"
     if ecw <= 3:
-        return "moderate"
+        return "slight_to_moderate"
     return "severe"
 
 

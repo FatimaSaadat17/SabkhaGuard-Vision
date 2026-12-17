@@ -40,12 +40,14 @@ function setProjectFacts() {
   const years = data.imagery_years ?? [];
   $("stat-years").textContent = years.length > 1 ? `${years[0]}–${years.at(-1).slice(-2)}` : years[0] ?? "—";
   $("stat-training-locations").textContent = formatInteger(evidence?.trainingLocations ?? data.training?.locations ?? 0);
-  $("stat-holdout-accuracy").textContent = `${format(evidence?.holdoutAccuracyPct ?? 0)}%`;
+  if (evidence) $("stat-baseline-accuracy").textContent = `${(100 * evidence.holdoutLow / evidence.holdoutPixels).toFixed(2)}%`;
   $("stat-high-risk").textContent = formatInteger(evidence?.predictedHighRiskPixels ?? data.layers?.unet?.[3] ?? 0);
   $("resolution").textContent = `Each map square is ${format(data.resolution)} m wide`;
   $("source-ead").href = data.soil_source;
   if (evidence) {
     $("overlap-pixels").textContent = formatInteger(evidence.highRiskWithGroundwaterAtLeast4000Pixels);
+    $("regional-area").textContent = evidence.mappedOverlapAreaHa.toFixed(2) + " ha";
+    $("shortlist-cells").textContent = Math.round(evidence.shortlistedOverlapAreaHa * 10000 / data.resolution ** 2);
     $("overlap-hectares").textContent = `${format(evidence.shortlistedOverlapAreaHa)} ha`;
     $("evidence-accuracy").textContent = `${format(evidence.holdoutAccuracyPct)}%`;
     $("evidence-f1").textContent = `${format(evidence.holdoutMacroF1Pct)}%`;
@@ -160,8 +162,8 @@ function renderFarms() {
     button.innerHTML = `
       <span class="farm-rank">${String(plot.rank).padStart(2, "0")}</span>
       <span class="farm-main"><strong>Farm ${plot.number}</strong><small>${plot.community}, ${plot.district}</small></span>
-      <span class="farm-risk"><strong>${format(plot.overlap)}% flagged</strong><small>of the farm</small></span>`;
-    button.setAttribute("aria-label", `Rank ${plot.rank}: farm ${plot.number} in ${plot.community}, ${format(plot.overlap)}% of the farm flagged. Show details.`);
+      <span class="farm-risk"><strong>${format(plot.overlap)}% flagged</strong><small>of modeled squares</small></span>`;
+    button.setAttribute("aria-label", `Rank ${plot.rank}: farm ${plot.number} in ${plot.community}, ${format(plot.overlap)}% of modeled squares flagged. Show details.`);
     list.append(button);
   });
   const more = document.createElement("button");
@@ -238,6 +240,7 @@ function setupPlotDialog() {
     const plot = farmRecords.find((item) => item.id === card.dataset.plotId);
     if (!plot) return;
     $("dialog-map").dataset.plotId = plot.id;
+    $("dialog-study").href = "#study-" + plot.id;
     $("plot-dialog-title").textContent = `Farm ${plot.number}`;
     $("plot-dialog-location").textContent = `${plot.community}, ${plot.district}. Plot ${plot.id}`;
     $("dialog-overlap").textContent = `${format(plot.overlap)}%`;
@@ -251,6 +254,7 @@ function setupPlotDialog() {
     $("map3d").scrollIntoView({ block: "center" });
     window.sabkhaMaps?.select($("dialog-map").dataset.plotId);
   });
+  $("dialog-study").addEventListener("click", () => dialog.close());
   $("dialog-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (event) => {
     const box = dialog.getBoundingClientRect();
@@ -290,7 +294,7 @@ function setupBlendLab() {
     $("target-ec-output").textContent = `${targetValue.toFixed(2)} dS/m`;
     $("awg-ec-output").textContent = `${awgValue.toFixed(2)} dS/m`;
     $("daily-demand-output").textContent = `${formatInteger(demandValue)} L/day`;
-    $("freshwater-share").textContent = `${(share * 100).toFixed(2)}%`;
+    $("freshwater-share").textContent = rawShare > 1 ? "No mix" : `${(share * 100).toFixed(2)}%`;
     $("blend-explanation").textContent = rawShare > 1
       ? `Even using only Ma Hawa water gives ${mixReading}, above your goal.`
       : share === 0
@@ -301,12 +305,12 @@ function setupBlendLab() {
     $("freshwater-bar").style.width = `${share * 100}%`;
     $("groundwater-bar").style.width = `${groundwaterShare * 100}%`;
 
-    // Ma Hawa GEN-L datasheet: up to 6,000 L/day, 350 Wh per litre.
-    $("units-needed").textContent = formatInteger(Math.ceil(freshwaterVolume / 3300));
-    $("units-note").textContent = `at the rated 3,300 L/day (60% humidity), ${formatInteger(Math.ceil(freshwaterVolume / 6000))} at best`;
-    $("energy-needed").textContent = formatInteger(freshwaterVolume * 0.35);
+    // An unreachable target has no valid machine count, even at 100% fresh water.
+    $("units-needed").textContent = rawShare > 1 ? "Unreachable" : formatInteger(Math.ceil(freshwaterVolume / 3300));
+    $("units-note").textContent = rawShare > 1 ? "The fresh water itself exceeds the target." : `at 3,300 L/day (26.6°C, 60% humidity), ${formatInteger(Math.ceil(freshwaterVolume / 6000))} at best`;
+    $("energy-needed").textContent = rawShare > 1 ? "—" : formatInteger(freshwaterVolume * 0.35);
     const covers = (litres) => Math.min(100, Math.round((litres * 100) / freshwaterVolume));
-    $("unit-covers").textContent = freshwaterVolume > 0 ? `${covers(3300)}–${covers(6000)}%` : "0 needed";
+    $("unit-covers").textContent = rawShare > 1 ? "—" : freshwaterVolume > 0 ? `${covers(3300)}–${covers(6000)}%` : "0 needed";
     window.sabkhaShare = share;
     window.sabkhaInputs = { share, well: wellValue, target: targetValue, awg: awgValue, demand: demandValue };
     window.dispatchEvent(new CustomEvent("sabkha:blend", { detail: window.sabkhaInputs }));
@@ -366,7 +370,7 @@ function setupNavigation() {
 
   // Keep one instance of the models and sliders as visitors move between views.
   function navigate() {
-    const target = $(location.hash.slice(1));
+    const target = /^#study-\d+$/.test(location.hash) ? $("study") : $(location.hash.slice(1));
     const page = target?.id === "sources"
       ? $("project-evidence").closest("[data-page]")
       : target?.closest("[data-page]") || overview;

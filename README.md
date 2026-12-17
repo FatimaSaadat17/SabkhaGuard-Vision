@@ -2,9 +2,11 @@
 
 **[Open the live Vercel demo](https://sabkha-guard-vision.vercel.app/)**
 
-SabkhaGuard is a Ma Hawa Environment Award prototype for farms in Liwa, Abu Dhabi. Salty irrigation water can leave salt in the soil and make it harder for crops to take up water. The project helps farmers decide which farms to test first, then choose the cheapest fix that works. Fresh water made from air is one option, kept for small jobs it can finish.
+SabkhaGuard is a Ma Hawa Environment Award prototype for farms in Liwa, Abu Dhabi. Salty irrigation water can leave salt in the soil and make it harder for crops to take up water. The project helps farmers decide which farms to test first, then compare ways to reduce pumping and manage salt. Fresh water made from air is one option, kept for small jobs it can finish.
 
 ## Try the demo
+
+Start with **Plot explorer**. Choose any of the 25 plots, slide through ten January–March seasons and download its satellite readings. Then compare leak repair and freshwater blending with the same crop demand. The water readings and leakage rates are examples. [How to reproduce the results](docs/plot-study.md)
 
 1. **Find farms to check.** See the 25 plots shortlisted by combining satellite predictions of possible crop or soil stress with a historical groundwater map from the Environment Agency – Abu Dhabi (EAD). [View the shortlist](https://sabkha-guard-vision.vercel.app/#farms)
 2. **Follow one sample farm.** Run the U-Net model in your browser and see how a satellite image becomes a risk map and a water-mixing example. [Open the walkthrough](https://sabkha-guard-vision.vercel.app/how-it-works.html)
@@ -16,7 +18,7 @@ In **Farm plan**, pick the **Dry spell**, **Humid days** or **Heavy rain** card 
 
 ## What the results show
 
-On a historical EAD soil map, in areas held back from training, the model flagged **two of the three high-risk squares**. It matched 81 of 82 squares overall, but always answering "low" would match 79, and the same squares were used to choose the model. The imagery and climate data cover January to March only, not the summer peak in irrigation demand. Field validation still requires a confirmed irrigation source, a current well-water test, and a lab soil sample for each shortlisted plot.
+On a historical EAD soil map, in areas held back from training, the model flagged **two of the three high-risk squares**. It matched 81 of 82 squares overall, but always answering "low" would match 79, and the same squares were used to choose the model. Training on one season and ten seasons gave identical predictions on these 82 squares. The imagery and climate data cover January to March only, not the summer peak in irrigation demand. Field validation still requires a confirmed irrigation source, a current well-water test, and a lab soil sample for each shortlisted plot.
 
 The water demo uses **mock well readings, irrigation demand and salt targets**. In the default scenario, ten machines supply 33,000 litres per day. The calculator fills whole plots, smallest need first, so three of the 25 reach their mock salt target and the rest get none. Reaching all 25 would take about 119 machines.
 
