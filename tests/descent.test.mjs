@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { setImmediate as tick } from 'node:timers/promises';
-import { camera, createDescent, LAST, neighbors, orbitProgress } from '../dashboard/descent.mjs';
+import { camera, createDescent, LAST, neighbors, orbitProgress, SPIN } from '../dashboard/descent.mjs';
 
 test('the globe waits until pinned and finishes at the satellite map', () => {
   const travel = top => orbitProgress({ top, height: 1688 }, 844);
@@ -35,6 +35,18 @@ test('the camera visits each shot in both directions, with no gap at either end'
   const shots = Array.from({length: LAST + 1}, (_, i) => i);
   assert.deepEqual([...new Set(path.map(view => view.frame))], shots);
   assert.deepEqual([...new Set(path.reverse().map(view => view.frame))], shots.reverse());
+});
+
+test('the island turns one way only, from rest to a full overhead turn', () => {
+  assert.equal(camera(0).spin, 0);
+  assert.equal(camera(1).spin, SPIN);
+  let previous = -1;
+  for (let i = 0; i <= 600; i++) {
+    const { spin, size } = camera(i / 600);
+    assert.ok(spin >= previous && spin <= SPIN);
+    assert.ok(size >= .8 && size <= 1);
+    previous = spin;
+  }
 });
 
 test('the decoder window follows the scroll direction and stays inside the sequence', () => {

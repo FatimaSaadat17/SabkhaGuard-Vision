@@ -65,7 +65,7 @@ summary::-webkit-details-marker { display:none }
 body[data-view=story] :is(.end,.reading-progress) { display:none }
 body[data-view=story] .site-header:not(:has(.open)) { background:none; backdrop-filter:none }
 .descent {
-  --step:70svh;
+  --step:122svh;
   position:relative;
   height:calc(100dvh + 3 * var(--step));
   background:#08180f;
@@ -82,23 +82,50 @@ body[data-view=story] .site-header:not(:has(.open)) { background:none; backdrop-
 .landscape a { color:inherit; text-decoration:none }
 .landscape a:focus-visible { outline-color:var(--lime) }
 .islet {
-  position:absolute; top:49%; left:63%; translate:-50% -50%;
+  position:absolute; top:49%; left:calc(63% + 3.5% * var(--turned,0)); translate:-50% -50%;
   width:min(78vw,127svh); aspect-ratio:5/4;
-  animation:hover-farm 9s ease-in-out infinite;
+  /* A small lean toward the pointer, set by atmosphere.mjs */
+  transform:perspective(1800px) rotateX(calc(var(--py,0) * -4deg)) rotateY(calc(var(--px,0) * 5deg)) scale(var(--size,1));
 }
-.islet img,.islet canvas { display:block; width:100%; height:100%; scale:var(--zoom,1) }
-@keyframes hover-farm { 50% { transform:translateY(-1.35%) } }
+.islet-body { position:relative; width:100%; height:100%; rotate:var(--spin,0deg) }
+.islet img,.islet canvas { display:block; width:100%; height:100%; scale:var(--zoom,1); filter:drop-shadow(0 4vh 5vh #020c0799) }
+@keyframes hover-farm { 50% { transform:translateY(-1.35%) rotate(.7deg) } }
+/* One entrance, in CSS so it plays from the first paint: the island rises into
+   place, the rocks drift in, then the chapter tabs. */
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes island-in { from { opacity:0; scale:.86; translate:0 7%; filter:blur(14px) } }
+  @keyframes rock-in { from { opacity:0; scale:.4 } }
+  @keyframes tour-in { from { opacity:0; translate:0 14px } }
+  .islet-body { animation:island-in 2.2s .1s cubic-bezier(.16,1,.3,1) both, hover-farm 9s ease-in-out infinite }
+  .rock { animation:rock-in 2s .5s cubic-bezier(.16,1,.3,1) both, hover-rock 7s ease-in-out infinite }
+  .west { animation-delay:.5s, -3s }
+  .east { animation-duration:2s, 10s }
+  .far { animation-delay:.7s, -5s }
+  .tour { animation:tour-in 1s 1.1s cubic-bezier(.16,1,.3,1) both }
+}
+.dust { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+/* A soft vignette, and fine grain over the whole scene. The landscape's own ::before
+   and ::after belong to study.css (rings and shading), so these use other layers. */
+.landscape { box-shadow:inset 0 0 16vw 1vw #01080594 }
+.landscape .grain {
+  position:absolute; inset:-60px; z-index:4; pointer-events:none; opacity:.09; mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(5) infinite;
+}
+@keyframes grain { 20% { translate:-22px 14px } 40% { translate:18px -26px } 60% { translate:-10px -12px } 80% { translate:26px 20px } }
 .mist {
   position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
   mix-blend-mode:screen; opacity:var(--mist,0); pointer-events:none
 }
-.rock { position:absolute; animation:hover-rock 7s ease-in-out infinite; pointer-events:none }
+.rock { position:absolute; pointer-events:none }
 @keyframes hover-rock { 50% { transform:translateY(-10%) rotate(6deg) } }
-.west { width:7%; left:23%; top:74%; rotate:calc(-29deg - var(--fall,0)*86deg); translate:calc(3vw * var(--fall,0)) 0; animation-delay:-3s }
-.east { width:14%; right:-4%; top:64%; rotate:calc(25deg + var(--fall,0)*90deg); animation-duration:10s; filter:brightness(.72) blur(2px) }
-.far { width:4%; left:41%; top:17%; rotate:65deg; animation-delay:-5s; filter:blur(2px) brightness(.72) }
+.rock { --depth:22px; translate:calc(var(--px,0) * var(--depth)) calc(var(--py,0) * var(--depth)) }
+.west { width:7%; left:23%; top:74%; rotate:calc(-29deg - var(--fall,0)*86deg); translate:calc(3vw * var(--fall,0) + var(--px,0) * 30px) calc(var(--py,0) * 30px) }
+.east { --depth:-44px; width:14%; right:-4%; top:64%; rotate:calc(25deg + var(--fall,0)*90deg); filter:brightness(.72) blur(2px) }
+.far { --depth:10px; width:4%; left:41%; top:17%; rotate:65deg; filter:blur(2px) brightness(.72) }
 .landmarks a {
   position:absolute; display:grid; place-items:center; width:44px; height:44px; translate:-50% -50%;
+  rotate:calc(-1 * var(--spin,0deg)); /* labels stay upright while the island turns */
   --leader:clamp(26px,5.3svh,75px);
 }
 .canopy { left:31%; top:40% }
@@ -125,12 +152,16 @@ body[data-view=story] .site-header:not(:has(.open)) { background:none; backdrop-
 .strata span { top:calc(50% + var(--leader)); bottom:auto }
 .strata span::after { bottom:100%; top:auto }
 .narrative {
-  position:absolute; left:4vw; width:24.7vw; top:48%; translate:0 -50%;
+  /* Centred between the header and the chapter tabs, so tall chapters never run under either. */
+  position:absolute; z-index:3; left:4vw; width:24.7vw; top:84px; bottom:calc(4svh + 70px);
+  display:flex; flex-direction:column; justify-content:center;
   text-shadow:0 2px 14px #061c1240;
 }
+.narrative .line { display:block; overflow:hidden; padding:0 .06em .12em 0; margin-bottom:-.12em }
+.narrative .line>span { display:inline-block }
 .eyebrow,.tour { font:500 clamp(12px,1vw,17px)/1.2 var(--mono); letter-spacing:.045em; text-transform:uppercase }
 .eyebrow { display:flex; gap:12px; align-items:center; color:var(--lime) }
-.eyebrow::before { content:""; width:26px; height:1px; background:currentColor }
+.eyebrow::before { content:""; width:26px; height:1px; background:currentColor; transform-origin:left }
 .narrative :is(h1,h2) { line-height:.88; letter-spacing:-.075em; margin:3svh 0 3.5svh }
 .narrative h1 { font-size:min(10.2vw,16svh) }
 .narrative h2 { font-size:min(7.1vw,12.3svh) }
@@ -147,17 +178,42 @@ body[data-view=story] .site-header:not(:has(.open)) { background:none; backdrop-
 .narrative a:hover { text-decoration:underline; text-underline-offset:.26em }
 .tour-link:hover span,.tour-next:hover { transform:translateY(3px) }
 .tour {
-  position:absolute; bottom:4svh; left:4vw; right:4vw;
+  position:absolute; z-index:3; bottom:4svh; left:4vw; right:4vw;
   display:grid; grid-template-columns:repeat(4,1fr) auto; align-items:center; gap:1.5vw
 }
 .tour a:not(.tour-next) { display:flex; gap:.9em; padding:1.1em 0; border-top:1px solid #e6fce953; color:#d1ddcf }
 .tour span { opacity:.68 }
 .tour a:is([aria-current],:hover):not(.tour-next) { border-color:var(--lime); color:var(--lime) }
-.tour .tour-next { background:none; border:1px solid #eee7; color:inherit; margin-left:2vw }
+.tour .tour-next { position:relative; background:none; border:1px solid #eee5; color:inherit; margin-left:2vw }
+/* The ring around the arrow fills over the whole story. */
+.tour .tour-next::before {
+  content:""; position:absolute; inset:-1px; border-radius:50%; pointer-events:none;
+  background:conic-gradient(var(--lime) calc(var(--progress,0) * 1turn),transparent 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));
+}
 .tour-next:hover { border-color:var(--lime); color:var(--lime) }
+.tour a:not(.tour-next) { position:relative }
+.tour a:not(.tour-next)::before {
+  content:""; position:absolute; left:0; right:0; top:-1px; height:2px; background:var(--lime);
+  transform:scaleX(var(--p,0)); transform-origin:left; pointer-events:none
+}
 @media(prefers-reduced-motion:no-preference) {
-  @keyframes chapter-in { from { opacity:.35; transform:translateY(9px) } }
-  .narrative>div { animation:chapter-in .38s ease-out }
+  @keyframes chapter-in { from { opacity:0; transform:translateY(18px) } }
+  @keyframes line-up { from { transform:translateY(108%) rotate(2.5deg) } }
+  @keyframes rule-in { from { transform:scaleX(0) } }
+  .narrative>div>* { animation:chapter-in .9s cubic-bezier(.16,1,.3,1) both }
+  .narrative>div>:is(h1,h2) { animation:none }
+  .narrative .line>span { animation:line-up 1.05s cubic-bezier(.16,1,.3,1) both; transform-origin:left bottom }
+  .narrative .line+.line>span { animation-delay:.09s }
+  #hero-title .line>span { animation-delay:.45s }
+  #hero-title .line+.line>span { animation-delay:.54s }
+  .narrative .eyebrow::before { animation:rule-in .9s .05s cubic-bezier(.65,0,.35,1) both }
+  .narrative>div>:nth-child(3) { animation-delay:.22s }
+  .narrative>div>:nth-child(4) { animation-delay:.32s }
+  .narrative>div>:nth-child(5) { animation-delay:.38s }
+  @keyframes nudge { 50% { transform:translateY(4px) } }
+  .descent[data-chapter="0"] .tour-next { animation:nudge 2.2s ease-in-out infinite }
 }
 @media(max-aspect-ratio:1/1), (max-width:700px) and (min-height:541px) {
   .landscape { background:radial-gradient(ellipse at 55% 44%,#354e32,#10281b 50%,#07160f 85%) }
@@ -167,7 +223,8 @@ body[data-view=story] .site-header:not(:has(.open)) { background:none; backdrop-
   .east { top:45%; width:16% }
   .landmarks a { --leader:3.8svh }
   .landmarks span { font-size:10px; padding:4px 7px }
-  .narrative { left:6vw; width:88vw; top:59%; translate:none }
+  .narrative { left:6vw; width:88vw; top:59%; bottom:auto; display:block }
+  .narrative .line { display:inline-block; margin-right:.24em }
   .narrative :is(h1,h2) { font-size:min(11.6vw,6svh); margin:1.2svh 0 1.6svh; letter-spacing:-.06em; line-height:1 }
   .narrative br { display:none }
   .narrative p:not(.eyebrow) { font-size:clamp(15px,2.05svh,23px); max-width:42ch; line-height:1.25 }
@@ -185,7 +242,7 @@ body[data-view=story] .site-header:not(:has(.open)) { background:none; backdrop-
   .tour span { display:none }
 }
 @media(max-height:540px) and (orientation:landscape) {
-  .narrative { width:36vw; top:52% }
+  .narrative { width:36vw; top:56px; bottom:44px }
   .narrative :is(h1,h2) { font-size:8.7svh; margin:2svh 0 }
   .narrative br,.tour span,.tour .tour-next { display:none }
   .narrative p:not(.eyebrow) { font-size:14px }
@@ -197,7 +254,8 @@ body[data-view=story] .site-header:not(:has(.open)) { background:none; backdrop-
   .tour { bottom:.5svh; grid-template-columns:repeat(4,1fr) }
 }
 @media(prefers-reduced-motion:reduce) {
-  .islet,.rock { animation:none }
+  .landscape .grain { animation:none }
+  .islet { transform:none }
 }
 
 .tag,.farm-plan .farm-plan-label { display:inline-block; width:fit-content; color:var(--night); background:var(--lime); padding:4px 7px; border-radius:3px; margin-bottom:32px }

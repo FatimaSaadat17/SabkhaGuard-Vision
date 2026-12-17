@@ -13,15 +13,37 @@ export function orbitProgress(box, height) {
   return limit(-box.top / Math.max(1, box.height - height));
 }
 
+// Each chapter gets a short hold: the island settles while its text is read,
+// then turns to the next chapter. A little steady drift keeps it alive.
+export function turn(progress) {
+  const t = limit(progress);
+  const along = Math.min(3 * t, 2.999999);
+  const chapter = Math.floor(along);
+  const settled = (chapter + smooth(.2, .8, along - chapter)) / 3;
+  return t >= 1 ? 1 : .82 * settled + .18 * t;
+}
+
+// The frames tilt the camera down over the farm. A matching turn in the screen
+// plane adds the rotation people expect. It grows as the view comes overhead,
+// where a turn in the screen plane is the same as turning the island itself.
+export const SPIN = 64;
+
 export function camera(progress) {
   const t = limit(progress);
-  const frame = Math.round(LAST * smooth(0, 1, t));
+  const along = turn(t);
+  const frame = Math.round(LAST * along);
+  const within = 3 * t - Math.min(Math.floor(3 * t), 2);
   return {
     frame,
+    spin: SPIN * along ** 1.5,
+    // Overhead, the island is longer than it is wide. Ease it back, and away
+    // from the text, as it turns.
+    size: 1 - .2 * along ** 1.2,
+    turned: along,
     chapter: Math.round(3 * t),
     mist: .09 + .16 * Math.sin(t * Math.PI),
     scan: smooth(.07, .54, t),
-    zoom: 1 + .055 * Math.sin(t * Math.PI),
+    zoom: 1 + .045 * Math.sin(t * Math.PI) + .015 * Math.sin(within * Math.PI),
   };
 }
 
