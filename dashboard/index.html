@@ -12,8 +12,9 @@
   <link rel="stylesheet" href="site.css?v=field-1">
   <link rel="stylesheet" href="site-weather.css?v=20261211-site-weather">
   <link rel="stylesheet" href="farm-plan.css?v=20261214-judge-fixes">
-  <link rel="stylesheet" href="theme.css?v=island-1">
+  <link rel="stylesheet" href="theme.css?v=island-3">
   <link rel="stylesheet" href="study.css?v=1">
+  <link rel="stylesheet" href="studio.css?v=studio-3">
   <script src="vendor/maplibre-gl.js" defer></script>
   <script src="data/geo.js?v=20261207-3d7" defer></script>
   <script src="map3d.js?v=20261214-ai" defer></script>
@@ -32,9 +33,12 @@
   <script type="module" src="farm-plan.js?v=field-1"></script>
   <script src="runoff-demo.js?v=20261214-cards" defer></script>
   <script type="module" src="eco3d.js?v=field-1"></script>
-  <script type="module" src="eco.js?v=island-1"></script>
+  <script type="module" src="eco.js?v=island-3"></script>
   <script type="module" src="earth.js?v=descent-1"></script>
   <script type="module" src="study.js?v=1"></script>
+  <script src="vendor/lenis.min.js" defer></script>
+  <script type="module" src="motion.js?v=studio-3"></script>
+  <script type="module" src="home.js?v=studio-3"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -69,40 +73,42 @@
           <img class="rock east" src="assets/stone.webp" alt="">
           <img class="rock far" src="assets/stone.webp" alt="">
           <div class="islet">
-            <img src="assets/descent/00.webp" alt="Floating model of a Liwa date farm with palms, soil layers and an irrigation channel" fetchpriority="high">
-            <canvas hidden aria-hidden="true"></canvas>
-            <nav class="landmarks" aria-label="Explore the island">
-              <a class="canopy" href="#how"><i></i><span>Palms</span></a>
-              <a class="strata" href="#checks"><i></i><span>Soil</span></a>
-              <a class="channel" href="#solutions"><i></i><span>Irrigation</span></a>
-            </nav>
+            <div class="islet-body">
+              <img src="assets/descent/00.webp" alt="Floating model of a Liwa date farm with palms, soil layers and an irrigation channel" fetchpriority="high">
+              <canvas hidden aria-hidden="true"></canvas>
+              <nav class="landmarks" aria-label="Explore the island">
+                <a class="canopy" href="#how"><i></i><span>Palms</span></a>
+                <a class="strata" href="#checks"><i></i><span>Soil</span></a>
+                <a class="channel" href="#solutions"><i></i><span>Irrigation</span></a>
+              </nav>
+            </div>
           </div>
           <video class="mist" aria-hidden="true" muted playsinline loop preload="none"></video>
           <div class="narrative" aria-live="polite" aria-atomic="true">
             <div>
               <p class="eyebrow">Al Dhafra, Abu Dhabi</p>
-              <h1 id="hero-title">Liwa <br>Oasis</h1>
+              <h1 id="hero-title"><span class="line"><span>Liwa</span></span> <span class="line"><span>Oasis</span></span></h1>
               <p>Where should we test for salt first? Explore 25 plots flagged by satellite images and an older groundwater map.</p>
               <a class="tour-link" href="#how">Explore the island <span aria-hidden="true">↓</span></a>
               <a class="tour-more" href="#study">Study a plot ↗</a>
             </div>
             <div hidden>
               <p class="eyebrow">Satellite screening</p>
-              <h2>Crop <br>stress</h2>
+              <h2><span class="line"><span>Crop</span></span> <span class="line"><span>stress</span></span></h2>
               <p>When well water evaporates, salt can build up around palm roots. Satellites show where growth looks weak. Soil tests help explain why.</p>
               <a class="tour-link" href="#technology">View from space <span aria-hidden="true">↗</span></a>
               <a class="tour-more" href="#map">Farm risk map ↗</a>
             </div>
             <div hidden>
               <p class="eyebrow">No field visits confirmed</p>
-              <h2><span id="hero-plot-count">25</span> plots <br>to test</h2>
+              <h2><span class="line"><span><span id="hero-plot-count">25</span> plots</span></span> <span class="line"><span>to test</span></span></h2>
               <p>These plots may have salt problems. The maps help us choose where to visit. We still need to check the water source, well and soil.</p>
               <a class="tour-link" href="#farms">See the plots <span aria-hidden="true">↗</span></a>
               <a class="tour-more" href="#study">10-year record ↗</a>
             </div>
             <div hidden>
               <p class="eyebrow">Irrigation</p>
-              <h2>Fresh <br>water</h2>
+              <h2><span class="line"><span>Fresh</span></span> <span class="line"><span>water</span></span></h2>
               <p>Ma Hawa makes fresh water from air. Use sample readings to mix it with well water and share a limited supply across farms.</p>
               <a class="tour-link" href="#allocation">Share water in 3D <span aria-hidden="true">↗</span></a>
               <a class="tour-more" href="#blend">Mix calculator ↗</a>
@@ -122,6 +128,83 @@
           <div id="solutions"></div>
         </div>
       </div>
+
+      <!-- After the island: the same story told with words and figures from the tool pages -->
+      <section class="home-salt" aria-labelledby="home-salt-title">
+        <div class="home-salt-copy">
+          <p class="tag">Soil and runoff</p>
+          <h2 id="home-salt-title">Why salt is a problem in Liwa</h2>
+          <p class="home-stat"><strong>About 60%</strong> of topsoil samples in an Al Dhafra survey had very high salt levels. The survey was carried out by the Environment Agency – Abu Dhabi (EAD).</p>
+          <a class="cta" href="#problem">Check the soil on the island <i class="arrow" aria-hidden="true"></i></a>
+        </div>
+        <ol class="home-cycle" aria-label="How salt builds up">
+          <li><strong>Farms water their crops</strong><span>Many Liwa farms use wells, and some of that water is naturally salty.</span></li>
+          <li><strong>The water dries up</strong><span>In the desert heat, water evaporates and leaves its salt behind.</span></li>
+          <li><strong>Salt builds up</strong><span>Year after year, more salt collects around the roots.</span></li>
+          <li><strong>Crops struggle</strong><span>Roots find it harder to take in water. Harvests shrink, and wildlife loses food and shelter.</span></li>
+        </ol>
+      </section>
+
+      <section class="home-tools" aria-labelledby="home-tools-title">
+        <div class="home-tools-head">
+          <p class="tag">Solutions</p>
+          <h2 id="home-tools-title">Explore ten seasons of satellite data, see which Liwa farms need salinity checks, and compare irrigation options using example water readings.</h2>
+        </div>
+        <div class="home-cards">
+          <a class="home-card card-study" href="#study"><small>Plot explorer</small><i aria-hidden="true">→</i><strong>Study a plot</strong><span>Compare ten seasons of greenness.</span></a>
+          <a class="home-card card-map" href="#map"><small>Farm risk map</small><i aria-hidden="true">→</i><strong>Where crops show stress</strong><span>Switch between two views of the same farms.</span></a>
+          <a class="home-card card-plans" href="#farm-plan"><small>Weather plans</small><i aria-hidden="true">→</i><strong>Use less well water while keeping roots healthy</strong><span>Trial better drip timing in one zone and compare it with a zone watered as usual.</span></a>
+          <a class="home-card card-mix" href="#blend"><small>Freshwater blending</small><i aria-hidden="true">→</i><strong>Water calculator</strong><span>Mix fresh water from a Ma Hawa machine with salty well water and see how much of each you need.</span></a>
+          <a class="home-card card-water" href="#allocation"><small>3D water allocation</small><i aria-hidden="true">→</i><strong>Follow the water</strong><span>Pick one of 25 Liwa plots, try a dry spell, a humid day or heavy rain, and follow the water in 3D.</span></a>
+        </div>
+      </section>
+
+      <section class="home-tech" aria-labelledby="home-tech-title">
+        <div class="home-tech-copy">
+          <p class="tag">Our technology</p>
+          <h2 id="home-tech-title">Ten years of satellite imagery</h2>
+          <p>Our U-Net model looks at six kinds of light the satellite records, plus three clues about greenness, moisture and brightness.</p>
+          <a class="cta" href="how-it-works.html">Run the model <i class="arrow" aria-hidden="true"></i></a>
+        </div>
+        <figure class="home-scan" role="img" aria-label="Satellite picture of the Liwa Crescent, with the areas our AI flags drawn over it as the page scrolls">
+          <img src="assets/geo/satellite.webp" alt="" loading="lazy" decoding="async">
+          <img class="home-scan-flags" src="assets/geo/unet.png" alt="" loading="lazy" decoding="async">
+          <i class="home-scan-line" aria-hidden="true"></i>
+          <figcaption aria-hidden="true"><span>Liwa Crescent</span><span>Areas our AI flags</span></figcaption>
+        </figure>
+        <dl class="home-figures">
+          <div><dt>Map agreement</dt><dd data-copy="evidence-accuracy">98.8%</dd><small>81 of 82 historical EAD labels matched</small></div>
+          <div><dt>Training observations</dt><dd data-copy="evidence-observations">30,940</dd><small>3,094 locations across ten seasons</small></div>
+          <div><dt>Sentinel-2 scenes</dt><dd data-copy="stat-scenes">120</dd></div>
+          <div><dt>Years of images</dt><dd data-copy="stat-years">2017–26</dd></div>
+        </dl>
+        <div class="home-shortlist">
+          <div>
+            <h3>25 plots to visit first.</h3>
+            <p>Ten years of imagery helped us find signs of crop stress above historically salty groundwater. Each plot still needs a soil sample and a well test.</p>
+            <a class="cta" href="#farms">View the shortlist <i class="arrow" aria-hidden="true"></i></a>
+          </div>
+          <dl>
+            <div><dt>Regional overlap · <span data-copy="overlap-pixels">187</span> squares</dt><dd data-copy="regional-area">67.32 ha</dd></div>
+            <div><dt>On shortlisted plots · <span data-copy="shortlist-cells">60</span> squares</dt><dd data-copy="overlap-hectares">21.6 ha</dd></div>
+            <div><dt>Field checks completed</dt><dd>0 of 25</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="home-services" aria-labelledby="home-services-title">
+        <h2 id="home-services-title">How SabkhaGuard builds on existing services</h2>
+        <dl class="home-compare">
+          <div><dt>EAD</dt><dd>Monitors soil salt across the whole emirate with satellites, drones and AI, to guide policy.</dd></div>
+          <div><dt>ADAFSA</dt><dd>Offers an online irrigation calculator that tells farmers how much water their crops need.</dd></div>
+          <div class="is-us"><dt>SabkhaGuard</dt><dd>Joins the two at farm level: it picks which Liwa farms to test first, then compares fixes for each, keeping Ma Hawa water for the small jobs it can finish.</dd></div>
+        </dl>
+        <aside class="home-honest">
+          <h3>What we don't know yet</h3>
+          <p>Our results come from satellites and older maps. Only a farm visit can confirm where a farm gets its water and how salty its water and soil are today.</p>
+        </aside>
+      </section>
+      <a class="continue" href="#map"><span>Next</span>Open the farm map<i>→</i></a>
     </div>
 
     <div data-page="study" id="study" hidden>
@@ -879,8 +962,10 @@
     <div id="project-evidence">
       <div class="shell experts-body">
         <section class="evidence-section" id="evidence" aria-labelledby="evidence-heading">
-          <h2 id="evidence-heading">What did the AI catch?</h2>
-          <p>The Environment Agency – Abu Dhabi (EAD) map labels 79 of the 82 evaluation squares as low and just three as high. See what happens if we call every square low, then compare three U-Net training periods.</p>
+          <div class="evidence-intro">
+            <h2 id="evidence-heading">What did the AI catch?</h2>
+            <p>The Environment Agency – Abu Dhabi (EAD) map labels 79 of the 82 evaluation squares as low and just three as high. See what happens if we call every square low, then compare three U-Net training periods.</p>
+          </div>
           <div class="audit" id="model-audit" hidden>
             <div>
               <div class="audit-switch" role="group" aria-label="Compare predictions on the same 82 squares">
@@ -963,6 +1048,7 @@
       </nav>
       <a href="#home">Back to overview ↑</a>
     </div>
+    <p class="wordmark" aria-hidden="true">SabkhaGuard</p>
   </footer>
 
   <aside class="guide-drawer" id="agent-guide" aria-labelledby="agent-title" data-open="false">
