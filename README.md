@@ -24,7 +24,7 @@ The water demo uses **mock well readings, irrigation demand and salt targets**. 
 
 ## Why not make all the water from air?
 
-At 350 Wh per litre, water from air uses 350 kWh per cubic metre, against about [3.5 to 4.5 kWh for seawater reverse osmosis plants](https://www.frontiersin.org/articles/10.3389/frsc.2020.00009/pdf). Ten machines at the reference output would use about 11,550 kWh a day. Compare leak repair, drip scheduling, salt-tolerant crops and desalination (including brine disposal) first. Keep Ma Hawa water for nurseries, young palms or a single pilot zone, checked with an agronomist.
+At 350 Wh per litre, water from air uses 350 kWh per cubic metre, against about [3.5 to 4.5 kWh for seawater reverse osmosis plants](https://www.frontiersin.org/articles/10.3389/frsc.2020.00009/pdf). The dashboard now reports the full cost of ownership — energy plus machine capital plus upkeep — as a cost per cubic metre and a break-even well-water price. At the default settings (AED 150k per machine, AED 12k/year upkeep, 10-year life, AED 0.30/kWh) Ma Hawa water costs about AED 127 per cubic metre to deliver, against about AED 1.20 per cubic metre for seawater reverse osmosis energy. Ma Hawa water therefore does not compete with well water on bulk price: it pays only where a small volume prevents a larger loss, so the dashboard keeps it for nurseries, young palms or a single pilot zone, checked with an agronomist.
 
 ## Start the dashboard
 

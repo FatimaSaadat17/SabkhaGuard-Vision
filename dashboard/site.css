@@ -437,6 +437,11 @@ ol.alloc-status { padding-left: 18px; }
 .alloc-recs li + li { margin-top: 4px; }
 .alloc-note { margin: 0; color: #b9c9bf; font-size: .78rem; }
 .alloc-note strong { color: var(--white); font-weight: 600; }
+.alloc-cost { margin-top: 6px; padding: 10px; border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius-small); }
+.alloc-cost > summary { cursor: pointer; color: var(--spring-light); font-size: .82rem; font-weight: 600; }
+.alloc-cost label { font-size: .8rem; }
+.alloc-cost-kpis dd { font-size: 1.2rem; }
+.alloc-cost-kpis { grid-template-columns: repeat(2, 1fr); }
 .journey-download { margin-top: 10px; }
 #alloc-table td:last-child, #alloc-table th:last-child { white-space: nowrap; text-align: left; }
 @media (max-width: 960px) {

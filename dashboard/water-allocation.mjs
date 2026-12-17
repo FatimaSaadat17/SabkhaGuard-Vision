@@ -1,20 +1,51 @@
 export const SUPPLY_BASES = Object.freeze({ reference: 3300, maximum: 6000 });
-export const DEFAULT_SCENARIO = Object.freeze({ units: 10, basis: "reference", netPercent: 100 });
 export const MAX_UNITS = 150;
-
 export const MAX_CUSTOM_OUTPUT = 6000;
 
+// Ma Hawa GEN-L datasheet: 350 Wh of electricity per litre produced. Independent of the
+// machine's rated output, so it applies to every basis (reference, maximum and custom).
+export const WH_PER_LITRE = 350;
+
+// Full-cost-of-ownership defaults. The same AED 150k / AED 12k / 10-year figures already
+// drive the Ma Hawa business card in experience.js, so both halves of the site agree.
+export const DEFAULT_SCENARIO = Object.freeze({
+  units: 10, basis: "reference", netPercent: 100,
+  tariffAedPerKwh: 0.30, machineCostAed: 150000,
+  upkeepAedPerYear: 12000, machineLifeYears: 10,
+});
+
+const bound = (value, min, max, name, integer = false) => {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
+    throw new RangeError(`${name} must be ${integer ? "a whole number " : ""}from ${min} to ${max}.`);
+  }
+  return value;
+};
+
 // "custom" lets a visitor enter an example output per machine instead of a published figure.
+// Cost inputs (tariff, machine price, upkeep, life) are optional and fall back to defaults.
 export function validateScenario(scenario) {
-  const { units, basis, netPercent, outputPerUnit } = scenario ?? {};
+  const { units, basis, netPercent, outputPerUnit,
+          tariffAedPerKwh, machineCostAed, upkeepAedPerYear, machineLifeYears } = scenario ?? {};
   const custom = basis === "custom";
+  const net = netPercent === undefined ? DEFAULT_SCENARIO.netPercent : netPercent;
   if (!Number.isInteger(units) || units < 0 || units > MAX_UNITS ||
       typeof basis !== "string" || !(custom || Object.hasOwn(SUPPLY_BASES, basis)) ||
       (custom && !(Number.isInteger(outputPerUnit) && outputPerUnit >= 0 && outputPerUnit <= MAX_CUSTOM_OUTPUT)) ||
-      !Number.isInteger(netPercent) || netPercent < 0 || netPercent > 100) {
+      !Number.isInteger(net) || net < 0 || net > 100) {
     throw new RangeError("Choose a published yield, 0–150 machines and 0–100% available output.");
   }
-  return custom ? { units, basis, netPercent, outputPerUnit } : { units, basis, netPercent };
+  const cost = {
+    tariffAedPerKwh: tariffAedPerKwh === undefined ? DEFAULT_SCENARIO.tariffAedPerKwh
+      : bound(tariffAedPerKwh, 0, 10, "Electricity tariff"),
+    machineCostAed: machineCostAed === undefined ? DEFAULT_SCENARIO.machineCostAed
+      : bound(machineCostAed, 0, 10_000_000, "Machine cost"),
+    upkeepAedPerYear: upkeepAedPerYear === undefined ? DEFAULT_SCENARIO.upkeepAedPerYear
+      : bound(upkeepAedPerYear, 0, 1_000_000, "Upkeep fee"),
+    machineLifeYears: machineLifeYears === undefined ? DEFAULT_SCENARIO.machineLifeYears
+      : bound(machineLifeYears, 1, 30, "Machine life", true),
+  };
+  const base = custom ? { units, basis, netPercent: net, outputPerUnit } : { units, basis, netPercent: net };
+  return { ...base, ...cost };
 }
 
 export const outputPerMachine = (scenario) => (scenario.basis === "custom" ? scenario.outputPerUnit : SUPPLY_BASES[scenario.basis]);
@@ -55,6 +86,21 @@ function fill(rows, supply) {
   }
 }
 
+// Full cost of ownership per cubic metre of delivered Ma Hawa water. Energy tracks delivered
+// litres (the README states output can be curtailed), not gross production. Capital and upkeep
+// scale with the fleet, so an underused fleet raises the per-m³ cost — the honest signal that
+// Ma Hawa water belongs on small high-value jobs, not bulk irrigation.
+function costOfOwnership(scenario, allocatedLitres) {
+  const tariff = scenario.tariffAedPerKwh;
+  const dailyEnergy = allocatedLitres * (WH_PER_LITRE / 1000) * tariff;
+  const dailyCapital = scenario.units * scenario.machineCostAed / (scenario.machineLifeYears * 365);
+  const dailyUpkeep = scenario.units * scenario.upkeepAedPerYear / 365;
+  const m3 = allocatedLitres / 1000;
+  if (m3 <= 0) return { dailyEnergy, dailyCapital, dailyUpkeep, costPerM3: null };
+  const costPerM3 = (dailyEnergy + dailyCapital + dailyUpkeep) / m3;
+  return { dailyEnergy, dailyCapital, dailyUpkeep, costPerM3 };
+}
+
 // options.prefilled maps a plot id to litres of low-salt water it already has (e.g. stored rain). Default: none.
 export function calculateWaterPlan(data, input, options = {}) {
   const scenario = validateScenario(input);
@@ -67,6 +113,7 @@ export function calculateWaterPlan(data, input, options = {}) {
     b.priority - a.priority || a.screeningRank - b.screeningRank || a.id.localeCompare(b.id));
   fill(claims, supplyCents);
 
+  const tariff = scenario.tariffAedPerKwh;
   const rows = claims.map(({ claim, fullClaim, prefilled, allocated, ...farm }, index) => {
     const given = allocated / 100;
     const rain = prefilled / 100;
@@ -74,21 +121,42 @@ export function calculateWaterPlan(data, input, options = {}) {
     const mixedEcw = (groundwater * farm.wellEcw + (given + rain) * farm.freshEcw) / farm.demand;
     const status = farm.alreadyMeetsTarget ? "Already at target" : farm.unreachable ? "Unreachable target" :
       mixedEcw <= farm.targetEcw + 1e-9 ? "Target reached" : allocated + prefilled > 0 ? "Partial supply" : "No supply";
-    return { ...farm, rank: index + 1, given, rain, groundwater, mixedEcw, status, required: claim / 100, fullRequired: fullClaim / 100 };
+    // Well water displaced = fresh Ma Hawa water + stored rain. Rain displaces a well litre but
+    // costs no Ma Hawa energy, so this benefit-side figure can exceed the cost-side `given` alone.
+    const wellDisplaced = given + rain;
+    const energyKwh = given * (WH_PER_LITRE / 1000);
+    const energyCostAed = energyKwh * tariff;
+    return {
+      ...farm, rank: index + 1, given, rain, groundwater, mixedEcw, status,
+      required: claim / 100, fullRequired: fullClaim / 100,
+      wellDisplaced, energyKwh, energyCostAed,
+    };
   });
   const requiredCents = claims.reduce((sum, row) => sum + row.claim, 0);
   const allocatedCents = claims.reduce((sum, row) => sum + row.allocated, 0);
+  const allocated = allocatedCents / 100;
+  const { dailyEnergy, dailyCapital, dailyUpkeep, costPerM3 } = costOfOwnership(scenario, allocated);
   return {
     dataStatus: "mock", scenario, rows,
     summary: {
-      farms: rows.length, gross, available: supplyCents / 100, allocated: allocatedCents / 100,
+      farms: rows.length, gross, available: supplyCents / 100, allocated,
       requested: requiredCents / 100, unmet: (requiredCents - allocatedCents) / 100,
       unused: (supplyCents - allocatedCents) / 100,
       targetsMet: rows.filter((row) => row.status === "Target reached").length,
       partial: rows.filter((row) => row.status === "Partial supply").length,
       unreachable: rows.filter((row) => row.unreachable).length,
-      energyKwh: scenario.basis === "reference" ? gross * 0.35 : null,
+      // Energy now tracks allocated (curtailed) litres, not gross production, and is reported
+      // for every basis since 350 Wh/L is independent of the machine's rated output.
+      energyKwh: allocated * (WH_PER_LITRE / 1000),
+      energyCostAed: dailyEnergy,
+      capitalCostAedPerDay: dailyCapital,
+      upkeepCostAedPerDay: dailyUpkeep,
+      costPerM3: costPerM3,
+      // Break-even well-water price: the farm's existing well water would have to cost at least
+      // this much per m³ (pumping energy, aquifer depletion, yield loss) for blending to pay.
+      breakEvenWellCostPerM3: costPerM3,
       rainUsed: rows.reduce((sum, row) => sum + row.rain, 0),
+      wellDisplaced: rows.reduce((sum, row) => sum + row.wellDisplaced, 0),
     },
   };
 }
