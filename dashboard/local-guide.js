@@ -73,12 +73,18 @@
         lines.push("It is a scenario from mock values, not a measured saving.");
         return lines;
       } },
-    { keys: ["energy", "electric", "kwh", "power", "cost to run", "running cost", "reverse osmosis", "desalin", "cheaper"],
+    { keys: ["energy", "electric", "kwh", "power", "cost to run", "running cost", "reverse osmosis", "desalin", "cheaper", "cost per", "break even", "breakeven", "worth"],
       say: (f) => {
         const m = mix(f.blend);
         const lines = ["The datasheet lists 350 Wh per litre at 26.6°C and 60% relative humidity. Actual energy use depends on conditions."];
         if (m) lines.push(`At that rate, ${n(m.fresh)} L a day needs about ${n(m.kwh)} kWh a day.`);
-        lines.push("Seawater reverse osmosis plants use about 3.5 to 4.5 kWh per 1,000 L, against 350 kWh from air. Compare leak repair, drip timing, desalination and tolerant crops first, and keep Ma Hawa water for small jobs such as nurseries.");
+        const a = f.allocation;
+        if (a && a.costPerM3 !== undefined && a.costPerM3 !== null) {
+          lines.push(`The full cost of ownership for this scenario is about AED ${a.costPerM3.toFixed(0)} per cubic metre (energy plus machine capital plus upkeep). Seawater reverse osmosis energy is about AED 1.20 per cubic metre at the same tariff.`);
+          lines.push(`Ma Hawa water does not compete with well water on bulk price. It pays only when a small volume prevents a larger loss, so keep it for nurseries, young palms or greenhouse crops.`);
+        } else {
+          lines.push("Seawater reverse osmosis plants use about 3.5 to 4.5 kWh per 1,000 L, against 350 kWh from air. Compare leak repair, drip timing, desalination and tolerant crops first, and keep Ma Hawa water for small jobs such as nurseries.");
+        }
         return lines;
       } },
     { keys: ["machine", "ma hawa", "awg", "gen-l", "generator", "output", "6000", "6,000", "air to water", "from air"],

@@ -285,6 +285,7 @@ python -m sabkhaguard.groundwater screen
 - U-Net risk, the historical groundwater band and soil ECe determine screening or evidence status; they are not terms in the blend equation.
 - If well ECw is already at or below the target, the calculated freshwater share is zero. If Ma Hawa ECw is above the target, the target is marked unreachable with that source.
 - Output includes the freshwater-to-groundwater ratio and liters per day for each source. It reports freshwater required, not AWG capacity available. Field records, crop target, Ma Hawa production, energy, cost and leaching still need review before applying an estimate.
+- The dashboard also reports a full cost of ownership per cubic metre of delivered Ma Hawa water: energy (350 Wh/L × tariff) plus amortised machine capital plus yearly upkeep, scaled by the fleet. The break-even well-water price is the same number: the well water would have to cost at least that much per cubic metre for blending to pay. At the default settings this is about AED 127/m³, against about AED 1.20/m³ for seawater reverse osmosis energy. Ma Hawa water is therefore positioned for small high-value uses, not bulk irrigation.
 
 ### Mock prototype walkthrough
 

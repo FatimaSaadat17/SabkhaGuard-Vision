@@ -788,6 +788,21 @@
                   <input id="alloc-net" type="range" min="0" max="100" step="1" value="100">
                 </label>
                 <p id="alloc-error" class="alloc-error" role="status" hidden></p>
+                <details class="alloc-cost">
+                  <summary>Cost settings (mock)</summary>
+                  <label for="alloc-tariff">Electricity tariff <output id="alloc-tariff-value" for="alloc-tariff">AED 0.30/kWh</output>
+                    <input id="alloc-tariff" type="range" min="0" max="2" step="0.01" value="0.30" inputmode="decimal">
+                  </label>
+                  <label for="alloc-price">Price per machine <output id="alloc-price-value" for="alloc-price">AED 150k</output>
+                    <input id="alloc-price" type="range" min="0" max="500000" step="10000" value="150000" inputmode="numeric">
+                  </label>
+                  <label for="alloc-upkeep">Upkeep fee per machine/year <output id="alloc-upkeep-value" for="alloc-upkeep">AED 12k</output>
+                    <input id="alloc-upkeep" type="range" min="0" max="50000" step="1000" value="12000" inputmode="numeric">
+                  </label>
+                  <label for="alloc-life">Machine life <output id="alloc-life-value" for="alloc-life">10 years</output>
+                    <input id="alloc-life" type="range" min="1" max="20" step="1" value="10" inputmode="numeric">
+                  </label>
+                </details>
               </form>
             </section>
             <section class="alloc-col" aria-labelledby="alloc-plot-title">
@@ -807,13 +822,24 @@
               <ol id="alloc-agent-steps" class="alloc-status" hidden></ol>
               <ul id="alloc-recs" class="alloc-recs"></ul>
             </section>
+            <section class="alloc-col alloc-cost-col" aria-labelledby="alloc-cost-title">
+              <h4 id="alloc-cost-title">Cost per cubic metre</h4>
+              <p class="alloc-status">Full cost of ownership for the Ma Hawa water this scenario delivers.</p>
+              <dl class="kpis alloc-cost-kpis">
+                <div><dt>Cost per m³</dt><dd id="alloc-cost-per-m3">—</dd><small>energy + capital + upkeep, mock</small></div>
+                <div><dt>Break-even well price</dt><dd id="alloc-breakeven">—</dd><small>well water must cost at least this per m³ to pay</small></div>
+                <div><dt>Well water displaced</dt><dd id="alloc-displaced">—</dd><small>L/day across all plots</small></div>
+                <div><dt>Energy cost</dt><dd id="alloc-energy-cost">—</dd><small>AED/day for delivered water</small></div>
+              </dl>
+              <p class="alloc-note">Ma Hawa water does not compete with well water on bulk price. It competes on value per cubic metre for small high-value uses: nurseries, young palms, greenhouse crops. Seawater reverse osmosis energy is about AED 1.20/m³ at this tariff.</p>
+            </section>
           </div>
           <details class="journey-table alloc-only" id="alloc-table">
             <summary>See all 25 plots and their allocation</summary>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Scroll the plot allocation table">
               <table>
                 <caption>Mock freshwater allocation, highest priority first. Select a row to follow that plot.</caption>
-                <thead><tr><th scope="col">Priority</th><th scope="col">Plot</th><th scope="col">Map overlap</th><th scope="col">Ma Hawa requested (L/day)</th><th scope="col">Ma Hawa assigned (L/day)</th><th scope="col">Stored rain (L/day)</th><th scope="col">Well (L/day)</th><th scope="col">Mix dS/m</th><th scope="col">Result</th></tr></thead>
+                <thead><tr><th scope="col">Priority</th><th scope="col">Plot</th><th scope="col">Map overlap</th><th scope="col">Ma Hawa requested (L/day)</th><th scope="col">Ma Hawa assigned (L/day)</th><th scope="col">Stored rain (L/day)</th><th scope="col">Well (L/day)</th><th scope="col">Well displaced (L/day)</th><th scope="col">Energy cost (AED/day)</th><th scope="col">Mix dS/m</th><th scope="col">Result</th></tr></thead>
                 <tbody id="alloc-rows"></tbody>
               </table>
             </div>

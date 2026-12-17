@@ -9,6 +9,8 @@ import { getSiteWeather, setSiteWeather, SITE_WEATHER_CHANGE } from "./site-weat
 const byId = (id) => document.getElementById(id);
 const n0 = (value) => Math.round(value).toLocaleString("en-US");
 const n2 = (value) => (Math.round(value * 100) / 100).toFixed(2);
+const compactAed = (value) => value >= 1_000_000 ? `AED ${(value / 1_000_000).toFixed(2)}M`
+  : value >= 1_000 ? `AED ${Number((value / 1_000).toFixed(1))}k` : `AED ${n0(value)}`;
 const items = (list) => list.map((text) => Object.assign(document.createElement("li"), { textContent: text }));
 
 export const DEFAULT_PLOT = "341792";
@@ -29,6 +31,14 @@ export async function createAllocationUI({ onChange }) {
   const ask = byId("alloc-ask");
   const journey = byId("journey");
   const custom = byId("alloc-custom");
+  const tariff = byId("alloc-tariff");
+  const price = byId("alloc-price");
+  const upkeep = byId("alloc-upkeep");
+  const life = byId("alloc-life");
+  const costPerM3El = byId("alloc-cost-per-m3");
+  const breakevenEl = byId("alloc-breakeven");
+  const displacedEl = byId("alloc-displaced");
+  const energyCostEl = byId("alloc-energy-cost");
   const wx = {
     modes: [...document.querySelectorAll("[data-weather-mode]")],
     ratings: [...document.querySelectorAll("[data-wx-basis]")],
@@ -136,7 +146,7 @@ export async function createAllocationUI({ onChange }) {
       tr.dataset.plot = row.id;
       tr.tabIndex = 0;
       tr.setAttribute("aria-selected", String(row.id === plotId));
-      const cells = [row.rank, row.id, `${n2(row.overlapPct)}%`, n0(row.required), n0(row.given), n0(row.rain), n0(row.groundwater), n2(row.mixedEcw), row.status];
+      const cells = [row.rank, row.id, `${n2(row.overlapPct)}%`, n0(row.required), n0(row.given), n0(row.rain), n0(row.groundwater), n0(row.wellDisplaced), n2(row.energyCostAed), n2(row.mixedEcw), row.status];
       tr.append(...cells.map((text) => Object.assign(document.createElement("td"), { textContent: text })));
       const pick = () => select(row.id);
       tr.addEventListener("click", pick);
@@ -151,12 +161,21 @@ export async function createAllocationUI({ onChange }) {
     plots.value = plotId;
   }
 
+  function renderCost() {
+    const { summary } = plan;
+    costPerM3El.textContent = summary.costPerM3 === null ? "—" : `AED ${n2(summary.costPerM3)}`;
+    breakevenEl.textContent = summary.breakEvenWellCostPerM3 === null ? "—" : `AED ${n2(summary.breakEvenWellCostPerM3)}`;
+    displacedEl.textContent = `${n0(summary.wellDisplaced)} L/day`;
+    energyCostEl.textContent = compactAed(Math.round(summary.energyCostAed));
+  }
+
   function changed() {
     pending?.abort();
     pending = null;
     recompute();
     renderTable();
     renderWeather();
+    renderCost();
     plots.value = plotId;
     rows.querySelectorAll("tr").forEach((tr) => tr.setAttribute("aria-selected", String(tr.dataset.plot === plotId)));
     publish();
@@ -177,12 +196,21 @@ export async function createAllocationUI({ onChange }) {
     error.hidden = valid;
     error.textContent = valid ? "" : `Enter a whole number of machines from 0 to ${MAX_UNITS}${basis.value === "custom" ? " and an output from 0 to 6,000 L/day" : ""}.`;
     run.disabled = download.disabled = ask.disabled = !valid || !wx.error.hidden;
-    return valid ? { units: units.valueAsNumber, basis: basis.value, netPercent: net.valueAsNumber, ...(basis.value === "custom" ? { outputPerUnit: custom.valueAsNumber } : {}) } : null;
+    return valid ? {
+      units: units.valueAsNumber, basis: basis.value, netPercent: net.valueAsNumber,
+      tariffAedPerKwh: tariff.valueAsNumber, machineCostAed: price.valueAsNumber,
+      upkeepAedPerYear: upkeep.valueAsNumber, machineLifeYears: life.valueAsNumber,
+      ...(basis.value === "custom" ? { outputPerUnit: custom.valueAsNumber } : {}),
+    } : null;
   }
 
   function update() {
     byId("alloc-net-value").textContent = `${net.value}%`;
     byId("alloc-custom-wrap").hidden = basis.value !== "custom";
+    byId("alloc-tariff-value").textContent = `AED ${Number(tariff.value).toFixed(2)}/kWh`;
+    byId("alloc-price-value").textContent = compactAed(Number(price.value));
+    byId("alloc-upkeep-value").textContent = compactAed(Number(upkeep.value));
+    byId("alloc-life-value").textContent = `${life.value} year${life.value === "1" ? "" : "s"}`;
     pending?.abort();
     pending = null;
     const nextScenario = readScenario();
@@ -259,8 +287,8 @@ export async function createAllocationUI({ onChange }) {
   }
 
   function saveCsv() {
-    const lines = [["data_status", "priority_rank", "plot_id", "community", "map_overlap_pct", "freshwater_needed_l_day", "freshwater_allocated_l_day", "well_water_l_day", "mix_ecw_ds_m", "target_ecw_ds_m", "result", "stored_rain_l_day", "applied_irrigation_l_day", "weather_example"]];
-    for (const row of plan.rows) lines.push([plan.dataStatus, row.rank, row.id, row.community, row.overlapPct, row.required, row.given, row.groundwater.toFixed(2), row.mixedEcw.toFixed(3), row.targetEcw, row.status, row.rain, row.demand, weather.mode]);
+    const lines = [["data_status", "priority_rank", "plot_id", "community", "map_overlap_pct", "freshwater_needed_l_day", "freshwater_allocated_l_day", "well_water_l_day", "well_water_displaced_l_day", "mix_ecw_ds_m", "target_ecw_ds_m", "energy_kwh_day", "energy_cost_aed_day", "result", "stored_rain_l_day", "applied_irrigation_l_day", "weather_example"]];
+    for (const row of plan.rows) lines.push([plan.dataStatus, row.rank, row.id, row.community, row.overlapPct, row.required, row.given, row.groundwater.toFixed(2), row.wellDisplaced.toFixed(2), row.mixedEcw.toFixed(3), row.targetEcw, row.energyKwh.toFixed(2), row.energyCostAed.toFixed(2), row.status, row.rain, row.demand, weather.mode]);
     const csv = lines.map((line) => line.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     Object.assign(document.createElement("a"), { href: url, download: "sabkhaguard-mock-allocation.csv" }).click();
@@ -302,6 +330,7 @@ export async function createAllocationUI({ onChange }) {
   fillPicker();
   renderTable();
   renderWeather();
+  renderCost();
   showRecs([], "Run the pipeline agent to review this plot and weather scenario.");
 
   return {
