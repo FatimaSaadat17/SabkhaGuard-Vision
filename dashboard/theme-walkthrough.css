@@ -1,14 +1,16 @@
+@font-face { font-family:"Inter Tight"; font-style:normal; font-weight:100 900; font-display:swap; src:url("assets/fonts/inter-tight-latin.woff2") format("woff2") }
+@font-face { font-family:"JetBrains Mono"; font-style:normal; font-weight:500; font-display:swap; src:url("assets/fonts/jetbrains-mono-latin-500.woff2") format("woff2") }
 :root {
   --forest:#0e1e13; --ink:var(--forest); --paper:white; --cream:white;
   --acid:#c5f49a; --aqua:var(--acid); --spring:#27603d;
-  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
   --edge:clamp(18px,2.5vw,60px);
 }
-body { font:16px/1.45 "Helvetica Neue",Arial,sans-serif }
+body { font:16px/1.45 "Inter Tight","Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased }
 .top { padding:0 var(--edge); min-height:74px; gap:24px }
 .top a,.top button,.chapters>a { color:inherit; text-decoration:none; font:14px var(--mono); text-transform:uppercase }
 .top button { background:none; border:none; color:var(--acid); padding:12px 0; cursor:pointer }
-.top .identity { display:flex; gap:6px; align-items:center; font:600 clamp(21px,1.85vw,34px)/1 "Helvetica Neue",Arial,sans-serif; text-transform:none; letter-spacing:-.055em; margin-right:auto }
+.top .identity { display:flex; gap:6px; align-items:center; font:600 clamp(21px,1.7vw,30px)/1 "Inter Tight","Helvetica Neue",Arial,sans-serif; text-transform:none; letter-spacing:-.055em; margin-right:auto }
 .identity svg { width:1.33em }
 .layout { display:grid; grid-template-columns:minmax(225px,23vw) minmax(0,1fr); gap:0; padding:0 }
 .chapters { position:sticky; top:0; padding:42px var(--edge); min-height:calc(100svh - 74px); background:linear-gradient(#0e1e13ee,#0e1e139c),url(assets/liwa-oasis.webp) 35% center/cover; color:white }
@@ -70,3 +72,13 @@ body { font:16px/1.45 "Helvetica Neue",Arial,sans-serif }
 .run { border-radius:6px; background:var(--forest); color:var(--acid) }
 #phase-title { scroll-margin-top:75px }
 #phase-title:focus { outline:none }
+
+/* Studio pass: the same type, labels and controls as the main site */
+button,input { font-family:inherit }
+.top a,.top button,.chapters>a,.rail button,.stage-head small,.flow strong { font-size:12.5px; letter-spacing:.02em }
+.top button { padding:8px 8px 8px 14px; border:1px solid #c5f49a66; border-radius:8px }
+.stage-head h1 { font-size:clamp(40px,4.6vw,88px); letter-spacing:-.05em; line-height:.96 }
+.samples canvas,canvas.map { border-radius:16px }
+.drop { border-radius:16px }
+.controls button,.run { min-height:46px; border-radius:8px; font:500 12.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.stage-head small { padding:6px 8px 5px; border-radius:4px; font-size:11.5px }
