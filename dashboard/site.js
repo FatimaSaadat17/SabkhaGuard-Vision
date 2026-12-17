@@ -34,15 +34,12 @@
   });
 
   // Salt labels in the water calculator ------------------------------------
-  // Irrigation-water salinity hazard bands used by the project (FAO):
-  // below 0.75 dS/m none, 0.75–1.5 slight, 1.5–3 moderate, above 3 severe.
-  const bands = [
-    { max: 0.75, level: "none", label: "low risk" },
-    { max: 1.5001, level: "slight", label: "slight risk" },
-    { max: 3.0001, level: "moderate", label: "moderate risk" },
-    { max: Infinity, level: "severe", label: "severe risk" },
-  ];
-  const bandFor = (value) => bands.find((band) => value < band.max);
+  // FAO Water Quality for Agriculture, table 1. General restrictions on use.
+  function bandFor(value) {
+    if (value < 0.7 - 1e-9) return { level: "none", label: "no restriction" };
+    if (value <= 3 + 1e-9) return { level: "moderate", label: "slight to moderate restriction" };
+    return { level: "severe", label: "severe restriction" };
+  }
   const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
   function updateHazards(inputs) {
