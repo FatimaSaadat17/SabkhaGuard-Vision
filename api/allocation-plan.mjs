@@ -1,6 +1,6 @@
 import data from "../dashboard/data/allocation-farms.json" with { type: "json" };
 import { calculateWaterPlan, planNotes, validateScenario } from "../dashboard/water-allocation.mjs";
-import { validateWeather, weatherFacts, weatherPlan } from "../dashboard/weather-model.mjs";
+import { agentWeatherFacts, validateWeather, weatherFacts, weatherPlan } from "../dashboard/weather-model.mjs";
 import { weatherStory } from "../dashboard/weather-story.mjs";
 import { askGroq, GROQ_MODEL } from "../server/groq.mjs";
 import { allowRequest } from "../server/rate-limit.mjs";
@@ -21,7 +21,7 @@ function json(value, status = 200) {
 function toolResult(plan, weather) {
   const { summary } = plan;
   return {
-    ...(weather ? { weatherExample: weatherFacts(weather) } : {}),
+    ...(weather ? { weatherExample: agentWeatherFacts(weather) } : {}),
     dataStatus: plan.dataStatus,
     screening: "Saved U-Net high-risk predictions intersected with the historical EAD groundwater map. Field verification is pending.",
     scenario: plan.scenario,
