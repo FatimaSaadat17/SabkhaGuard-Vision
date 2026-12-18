@@ -28,7 +28,11 @@ if (!calm && fine && typeof globalThis.Lenis === 'function') {
   };
   requestAnimationFrame(frame);
   // dashboard.js changes view and jumps to anchors at once. Keep the smoothing in step.
-  addEventListener('hashchange', () => requestAnimationFrame(() => lenis.scrollTo(scrollY, { immediate: true, force: true })));
+  addEventListener('hashchange', () => requestAnimationFrame(() => {
+    // The previous page can be much shorter. Refresh before clamping the new scroll position.
+    lenis.resize();
+    lenis.scrollTo(scrollY, { immediate: true, force: true });
+  }));
   // Chapter links on the island glide to their stop instead of jumping.
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href^="#"]');

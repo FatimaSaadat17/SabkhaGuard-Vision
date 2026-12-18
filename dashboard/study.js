@@ -165,7 +165,8 @@ async function loadStudy() {
   selector.replaceChildren(...farms.map(farm => new Option("Plot " + farm.id + " · " + farm.name, farm.id)));
   buildChangePlot();
   slider.max = record.years.length - 1;
-  slider.value = slider.max;
+  const requestedYear = Number(new URLSearchParams(location.search).get("season"));
+  slider.value = record.years.includes(requestedYear) ? record.years.indexOf(requestedYear) : slider.max;
   write("region-count", number(record.region.cells));
   byId("study-ticks").replaceChildren(...record.years.map((year, index) => {
     const button = document.createElement("button");

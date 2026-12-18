@@ -38,12 +38,14 @@ export async function createAllocationUI({ onChange }) {
   };
 
   units.max = MAX_UNITS;
-  units.value = DEFAULT_SCENARIO.units;
+  const requested = new URLSearchParams(location.search).get("machines");
+  units.value = /^\d+$/.test(requested) && Number(requested) <= MAX_UNITS
+    ? Number(requested) : DEFAULT_SCENARIO.units;
   basis.value = DEFAULT_SCENARIO.basis;
   net.value = DEFAULT_SCENARIO.netPercent;
 
   let data;
-  let scenario = DEFAULT_SCENARIO;
+  let scenario = { ...DEFAULT_SCENARIO, units: units.valueAsNumber };
   let plan;
   const initialWeather = getSiteWeather();
   let weather = { ...DEFAULT_WEATHER, mode: initialWeather, day: DEFAULT_DAY[initialWeather] };

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07170e">
+  <meta name="description" content="A one-minute, interactive tour of Liwa's farms, satellite evidence, water allocation and festival prototype. Available in English and Arabic.">
+  <title>A minute in Liwa · SabkhaGuard</title>
+  <link rel="preload" href="assets/liwa-oasis.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="tour.css">
+  <script type="module" src="tour.mjs"></script>
+</head>
+<body data-scene="liwa">
+  <header>
+    <a class="brand" dir="ltr" href="./#home">
+      <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M20 36V19M4 23Q14 22 20 32Q26 22 36 23M3 17Q14 14 20 25Q26 14 37 17M6 10Q15 8 20 19Q25 8 34 10M20 15Q15 8 20 3Q25 8 20 15Z"/></svg>SabkhaGuard
+    </a>
+    <span class="film-name" data-ar="دقيقة في ليوا">A minute in Liwa</span>
+    <button type="button" id="language" lang="ar">العربية</button>
+    <a href="./#home" id="exit"><span data-ar="العودة للجزيرة">Exit tour</span><b aria-hidden="true">×</b></a>
+  </header>
+  <main>
+    <noscript><p>Please enable JavaScript to play the tour. <a href="./">Return to the island</a></p></noscript>
+    <section id="liwa" aria-labelledby="start-title">
+      <div class="story">
+        <p class="kicker" data-ar="الظفرة · أبوظبي">Al Dhafra · Abu Dhabi</p>
+        <h1 id="start-title"><span data-ar="الملح عند">Salt at</span> <em data-ar="الجذور">the roots.</em></h1>
+        <p data-ar="قد يبقى الملح حول جذور النخيل بعد تبخر مياه الري. جمعنا صور الأقمار الصناعية لعشر سنوات مع خريطة قديمة لملوحة المياه الجوفية لنختار أين نبدأ الفحص.">When irrigation water evaporates, salt can build up around palm roots. We paired ten years of satellite images with a historical groundwater map to choose where to test first.</p>
+        <a class="more" href="./#farms" data-ar="استكشف قائمة المزارع">Explore the shortlist</a>
+      </div>
+      <div class="dial">
+        <svg id="dial-marks" viewBox="-150 -150 300 300" aria-hidden="true"></svg>
+        <strong id="plot-count">25</strong>
+        <span data-ar="قطعة أرض للفحص">Plots to test</span>
+        <small data-ar="لم تُفحص ميدانياً بعد">Awaiting field checks</small>
+      </div>
+    </section>
+    <section id="satellite" aria-labelledby="satellite-title" hidden>
+      <div class="story">
+        <p class="kicker" data-ar="صور سنتينل 2 · يناير إلى مارس">Sentinel-2 · January to March</p>
+        <h2 id="satellite-title" data-ar="قطعة واحدة، عشر سنوات">One plot, ten years.</h2>
+        <p data-ar="تمثّل النقاط البيضاء القطعة FRM5. كان اخضرارها أقل في 2026 منه في 2017. الملوحة سبب محتمل، لكن الصور وحدها لا تؤكده.">Six white dots mark plot FRM5. It was less green in 2026 than in 2017. Salt is one possible cause. Satellite images alone can’t tell us why.</p>
+        <a class="more" href="./#study-341792" data-ar="افحص بيانات القطعة">Inspect this plot</a>
+      </div>
+      <div class="visual terrain">
+        <div class="readout"><b id="year" dir="ltr"></b><span><span data-ar="مؤشر الاخضرار">Plot greenness</span> · NDVI <strong id="ndvi" dir="ltr"></strong></span></div>
+        <svg id="grid" viewBox="-248 -72 496 321" aria-hidden="true" dir="ltr"></svg>
+        <div class="scale"><span data-ar="الأعمدة الأطول تعني اخضراراً أكبر">Taller columns mean greener cover</span><span data-ar="٦٠ م لكل مربع">60 m per cell</span></div>
+        <label class="slider" for="season"><span>2017</span><input type="range" id="season" min="0" max="9" value="0" aria-label="Satellite year"><span>2026</span></label>
+      </div>
+    </section>
+    <section id="evidence" aria-labelledby="test-title" hidden>
+      <div class="story">
+        <p class="kicker" data-ar="خريطة تربة هيئة البيئة – أبوظبي">Environment Agency – Abu Dhabi · Soil map</p>
+        <h2 id="test-title" data-ar="ماذا رصد النموذج؟">What did the AI catch?</h2>
+        <p data-ar="رصد النموذج مربعين من ثلاثة عالية الملوحة على خريطة قديمة. جرّب «الكل منخفض» لتعرف ما يفوته.">We found two of three high-salt squares on an older map. Try “Always low.” It matches 79 labels but misses all three.</p>
+        <a class="more" href="./#project-evidence" data-ar="راجع نتائج النموذج">Review the evidence</a>
+      </div>
+      <div class="visual comparison">
+        <p class="micro" data-ar="المربعات عالية الملوحة التي رصدها النموذج">High-salt squares detected</p>
+        <div class="cases" aria-hidden="true"></div>
+        <p class="score" aria-live="polite"></p>
+        <div class="switch">
+          <button type="button" data-prediction="10" aria-pressed="true" data-ar="نموذجنا">Our U-Net</button>
+          <button type="button" data-prediction="baseline" aria-pressed="false" data-ar="الكل منخفض">Always low</button>
+        </div>
+        <p class="fine" data-ar="ساعدت المربعات في اختيار النموذج. نحتاج إلى فحوص للتربة ومياه الآبار.">We used these squares to select the model. Soil and well tests are still needed.</p>
+      </div>
+    </section>
+    <section id="water" aria-labelledby="water-title" hidden>
+      <div class="story">
+        <p class="kicker" data-ar="محاكاة · قراءات افتراضية للمزارع">Simulation · Mock farm readings</p>
+        <h2 id="water-title" data-ar="لمن تكفي المياه؟">How far can water go?</h2>
+        <p data-ar="نخفّف ملوحة مياه الآبار بمياه تستخلصها أجهزة «ما هوا» من الهواء. نبدأ بالقطع التي تحتاج أقل كمية. جرّب تغيير عدد الأجهزة.">Ma Hawa machines draw water from air to dilute salty well water. Plots needing the least fresh water go first. Try changing the machine count.</p>
+        <a class="more" href="./#allocation" data-ar="تابع توزيع المياه بالأبعاد الثلاثة">See the 3D allocation</a>
+      </div>
+      <div class="visual irrigation">
+        <div class="readout"><b id="served" dir="ltr"></b><span data-ar="قطع بالملوحة المطلوبة">Plots at target salinity</span></div>
+        <div class="grove" aria-hidden="true" dir="ltr"></div>
+        <label class="supply" for="machines"><span><span data-ar="أجهزة">Machines</span> <strong id="units"></strong></span><span id="litres"></span></label>
+        <input type="range" id="machines" min="0" max="150" value="10" dir="ltr">
+        <p class="fine" data-ar="إنتاج مرجعي قدره 3,300 لتر يومياً للجهاز. يتغير الإنتاج حسب الطقس.">Each machine is rated at 3,300 L/day. Output varies with weather.</p>
+      </div>
+    </section>
+    <section id="festival" aria-labelledby="festival-title" hidden>
+      <div class="story">
+        <p class="kicker" data-ar="نموذج أولي · مجتمع الظفرة">Al Dhafra community · Prototype</p>
+        <h2 id="festival-title" data-ar="بعد مهرجان ليوا">After the festival.</h2>
+        <p data-ar="قد تعيد بطاقة على علبة التمر ربط الزوار بالمزارعين في ليوا. جرّب حفظ تذكير بطلب التمر مجدداً أو السؤال عن جولة مع مرشد محلي شاب. لا نرسل طلبات أو حجوزات.">A tag on a box of dates could reconnect visitors with Liwa growers. Save a reminder to buy again or ask about a farm walk led by local youth. No orders or bookings are sent.</p>
+        <a class="more" href="./#tab-community" data-ar="جرّب بطاقة الزائر">Try the farm pass</a>
+      </div>
+      <a class="tag" href="./#tab-community"><img src="assets/farm-tag.svg" alt="Scan or open the prototype festival farm pass"></a>
+    </section>
+  </main>
+  <footer>
+    <nav aria-label="Tour chapters">
+      <button type="button" data-ar="ليوا">Liwa</button>
+      <button type="button" data-ar="الأقمار الصناعية">Satellite</button>
+      <button type="button" data-ar="الدليل">Evidence</button>
+      <button type="button" data-ar="المياه">Water</button>
+      <button type="button" data-ar="المجتمع">Community</button>
+    </nav>
+    <div class="transport">
+      <button type="button" id="play" aria-label="Play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2 18 10 5 18Z"/></svg></button>
+      <span id="time" dir="ltr">0:00 / 1:00</span>
+      <span id="active-chapter" aria-live="polite"></span>
+      <button type="button" id="previous" aria-label="Previous chapter">←</button>
+      <button type="button" id="next" aria-label="Next chapter">→</button>
+    </div>
+  </footer>
+</body>
+</html>

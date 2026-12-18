@@ -683,3 +683,51 @@ main :is(.audit-details,.study-method)>summary::-webkit-details-marker { display
 .audit-details { border-block:1px solid var(--hair-strong) }
 .evidence-section>h3 { margin-top:clamp(28px,3vw,56px); font-size:clamp(28px,2.8vw,52px); letter-spacing:-.045em }
 .card-study::before { filter:saturate(1.5) brightness(1.3) }
+
+/* Island entry points and field notes */
+#hero-title .line + .line { color:var(--lime) }
+.island-start { display:flex; align-items:center; gap:clamp(12px,1.3vw,24px); margin-top:clamp(14px,3.2svh,40px); white-space:nowrap }
+.island-start a { display:inline-flex; align-items:center; min-height:44px; font-size:clamp(14px,1.14vw,21px); font-weight:500; letter-spacing:-.01em }
+.island-start a.play-tour {
+  gap:.55em; padding:.84em 1.14em; border-radius:100px; text-shadow:none; color:#091c10; background:var(--lime);
+  transition:background-color .25s,box-shadow .25s;
+}
+.island-start a.play-tour:hover { text-decoration:none; background:white; box-shadow:0 0 32px #beff9730 }
+.home-figures a { display:inline-block; color:var(--lime); text-underline-offset:3px }
+.field-feedback { display:grid; grid-template-columns:1fr 1fr; gap:48px 7vw; padding:var(--section-space) var(--gutter); color:var(--ink); background:linear-gradient(145deg,#dfecd1,var(--paper) 78%) }
+.field-feedback h2 { margin:28px 0 22px; max-width:14ch; font-size:clamp(44px,5.3vw,100px) }
+.field-feedback p:not(.tag) { font-size:clamp(17px,1.3vw,23px); line-height:1.45; max-width:50ch; color:#35453b }
+.feedback-notes article { padding-top:26px; border-top:1px solid var(--hair-strong) }
+.feedback-notes article+article { margin-top:40px }
+.feedback-notes h3 { margin:0 0 16px }
+.feedback-notes a { margin-top:18px }
+.field-feedback a:focus-visible { outline-color:var(--ink) }
+.report .farm-pass { display:grid; grid-template-columns:.9fr 1.1fr; border-radius:var(--r-xl); overflow:hidden; background:var(--white); color:var(--ink) }
+.pass-cover { display:grid; place-items:center; align-content:center; gap:32px; background:linear-gradient(#07190a12,#07190a55),url(assets/liwa-oasis.webp) 42% center/cover; padding:36px 15px }
+.pass-cover a { padding:10px 16px; border-radius:100px; background:#11251aeb; color:var(--lime); border:1px solid #fff5; font-size:15px; text-decoration:none }
+.pass-cover a:hover { background:var(--lime); color:var(--night) }
+.pass-cover a:focus-visible { box-shadow:0 0 0 3px white }
+.pass-cover img { width:clamp(184px,18vw,265px); filter:drop-shadow(0 10px 22px #07150ea3); rotate:-6deg; transition:rotate .8s var(--out) }
+.pass-cover:hover img { rotate:0deg }
+.farm-pass form { display:grid; justify-items:start; align-content:center; gap:18px; padding:clamp(24px,4vw,72px); min-width:0 }
+.report .farm-pass h4 { font-size:clamp(34px,3.3vw,66px); margin:0 }
+.farm-pass label { display:grid; gap:6px; width:100%; font-size:16px; font-weight:500 }
+.farm-pass input,.farm-pass select { min-height:46px; padding:8px 12px; color:var(--ink); background:#f7f9f2; border:1px solid var(--hair-strong); border-radius:6px; width:100%; min-width:0; font-size:16px; text-align:start; box-sizing:border-box }
+.farm-pass #pass-status { max-width:47ch; margin:0; font-size:15px; color:var(--muted) }
+@media(max-width:960px) {
+  .field-feedback,.report .farm-pass { grid-template-columns:minmax(0,1fr) }
+  .farm-pass form { padding:24px 18px }
+}
+@media(max-width:1060px),(max-height:580px) {
+  .island-start { gap:12px; margin-top:1.6svh }
+  .island-start a { font-size:13px; min-height:38px }
+  .island-start a.play-tour { padding:.7em .85em }
+}
+@media(min-width:741px) and (max-width:860px) {
+  .island-start { gap:8px }
+  .island-start a { font-size:12px }
+}
+#card-community::before { display:none }
+#farm-community-title { scroll-margin-top:24px }
+@media(min-width:961px) { #tab-community { scroll-margin-top:155px } }
+@media(prefers-reduced-motion:reduce) { .pass-cover img { rotate:0deg } }
