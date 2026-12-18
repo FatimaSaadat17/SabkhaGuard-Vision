@@ -553,6 +553,7 @@ body[data-view=story] .site-header.past-island:not(:has(.open)) {
 .home-tools { padding:clamp(88px,10vw,180px) var(--gutter); background:var(--paper) }
 .home-tools-head { display:grid; justify-items:start; gap:30px; margin-bottom:clamp(44px,5vw,92px) }
 .home-tools h2 { max-width:30ch; font-size:clamp(30px,3.5vw,66px); line-height:1.02; letter-spacing:-.042em }
+.home-decision { max-width:68ch; color:var(--ink); font-size:clamp(17px,1.35vw,22px); line-height:1.55 }
 .home-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
 .home-card {
   position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:14px;
