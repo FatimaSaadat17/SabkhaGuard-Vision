@@ -2,7 +2,12 @@
 
 **[Open the live Vercel demo](https://sabkha-guard-vision.vercel.app/)**
 
-SabkhaGuard is a Ma Hawa Environment Award prototype for farms in Liwa, Abu Dhabi. Salty irrigation water can leave salt in the soil and make it harder for crops to take up water. The project helps farmers decide which farms to test first, then compare ways to reduce pumping and manage salt. Fresh water made from air is one option, kept for small jobs it can finish.
+SabkhaGuard Vision is a Ma Hawa Environment Award prototype for **Liwa growers and irrigation crews in Al Dhafra, Abu Dhabi**.
+
+- **The problem.** Salty well water can leave salt around roots, making it harder for crops to take up water. After heavy rain, runoff can carry soil and fertilizer off the farm.
+- **Where to start.** A U-Net model screens ten winters of Sentinel-2 images for signs of stress. Comparing the flags with a historical groundwater map gives crews **25 plots to check first**. So far, **0 of 25** have all three field checks.
+- **What a grower can compare.** Try repairing a leak, changing drip timing or blending salty well water with fresh water from a Ma Hawa machine. The default example costs **AED 128.94 per 1,000 litres of machine water**. Compare that with local quotes before spending money.
+- **What a pilot would measure.** Can growers reduce well pumping while keeping salt around roots in check? Can ground cover limit erosion and runoff after rain? The prototype has yet to demonstrate savings or environmental gains on a farm.
 
 ## Try the demo
 
