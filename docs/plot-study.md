@@ -27,7 +27,7 @@ The website ships both derived files. No Python, new imagery downloads or API ke
 
 A leak ahead of the mixing tank increases pumping without changing the salt concentration of the remaining well water. Repair eliminates that assumed loss. The prototype computes gross pumping as delivered well water divided by one minus the loss fraction. It keeps crop delivery constant. It does not reduce root-zone leaching needs or price repairs.
 
-The model caps the fresh contribution at the blend requirement and available production. Energy uses the [Ma Hawa GEN-L reference point](https://mahawa.ae/docs/GEN_L/GEN_L_Specs.pdf) of 3,300 L/day and 350 Wh/L at 26.6°C and 60% humidity. This assumes output can be curtailed and excludes pump and delivery energy. Measure production, power, water quality and costs on site before selecting equipment.
+The model caps the fresh contribution at the blend requirement and available production. Energy uses the [Ma Hawa GEN-L reference point](https://connect.mahawa.ae/api/v1/public/machines/gen-l/documents/specification) of 3,300 L/day and 350 Wh/L at 26.6°C and 60% humidity. This assumes output can be curtailed and excludes pump and delivery energy. Measure production, power, water quality and costs on site before selecting equipment.
 
 - [USGS vegetation index guide](https://www.usgs.gov/landsat-missions/landsat-normalized-difference-vegetation-index) explains greenness from the red and near-infrared bands. We use Sentinel-2 B4 and B8.
 - [Liwa groundwater study](https://www.mdpi.com/2073-4441/12/10/2816) reports sampling 41 wells in March 2018. The published study is regional context. The actual screening overlay uses [EAD's historical layer](https://edp.ead.ae/server/rest/services/Enviroportal/Groundwater/MapServer/2).
