@@ -138,3 +138,15 @@ export function weatherFacts(result) {
     maHawaMachine: result.standby, waterloggedAreaIrrigationHeld: result.areaStandby,
   };
 }
+
+// The controls keep a hypothetical storm even on dry and humid days.
+// Keep the tank ledger and actual blend, including any carried-over water.
+export function agentWeatherFacts(result) {
+  const facts = weatherFacts(result);
+  if (facts.weather !== "rain") {
+    delete facts.rain;
+    delete facts.poolingArea;
+    delete facts.runoff;
+  }
+  return facts;
+}

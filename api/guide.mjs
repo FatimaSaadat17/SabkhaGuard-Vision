@@ -1,6 +1,6 @@
 import data from "../dashboard/data/allocation-farms.json" with { type: "json" };
 import { calculateWaterPlan, DEFAULT_SCENARIO, validateScenario } from "../dashboard/water-allocation.mjs";
-import { validateWeather, weatherFacts, weatherPlan } from "../dashboard/weather-model.mjs";
+import { agentWeatherFacts, validateWeather, weatherPlan } from "../dashboard/weather-model.mjs";
 import { askGroq, GROQ_MODEL } from "../server/groq.mjs";
 import { allowRequest } from "../server/rate-limit.mjs";
 
@@ -39,7 +39,7 @@ function planFacts(question, topic, scenario, selectedPlot, weather) {
   const plotId = explicitPlot ?? (data.farms.some(({ id }) => id === barePlot) ? barePlot : selectedPlot);
   if (weather && data.farms.some(({ id }) => id === plotId)) {
     const result = weatherPlan(data, scenario, weather, plotId);
-    return ` The weather example was calculated on this server for this question. Use these facts when relevant: ${JSON.stringify({ ...weatherFacts(result), summary: result.plan.summary })}`;
+    return ` The server calculated this example. Use sourcesLitresPerDay for the selected plot's irrigation mix. Only storedRain counts toward this mix, even if a previous storm filled the tank. If showsNextIrrigation is true, irrigation is paused today and the mix is a preview. Use these facts when relevant: ${JSON.stringify({ ...agentWeatherFacts(result), summary: result.plan.summary })}`;
   }
   if (topic !== "allocation" && !plotId && !/تكلف|تكاليف|سعر|تعرفة|توزيع|تخصيص|خطة المياه|المياه المتاحة|\bcosts?\b|\btariff\b|\bprice\b|\bbreak[- ]?even\b|\ballocat\w*|\bwater plan\b|\bavailable (?:water|freshwater|supply)\b/i.test(question)) return "";
 
