@@ -306,6 +306,11 @@
     if (target.dataset.cardTarget && target.dataset.cardTarget !== currentCard) {
       setCard(target.dataset.cardTarget);
     }
+    if (target.id === "tab-community") {
+      requestAnimationFrame(() => {
+        if (location.hash === "#tab-community") byId("farm-community-title").scrollIntoView({ behavior: "instant" });
+      });
+    }
     const details = target.closest(".project-detail");
     if (details && !details.open) {
       details.open = true;

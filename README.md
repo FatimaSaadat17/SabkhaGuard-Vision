@@ -6,13 +6,17 @@ SabkhaGuard is a Ma Hawa Environment Award prototype for farms in Liwa, Abu Dhab
 
 ## Try the demo
 
-Start with **Plot explorer**. Choose any of the 25 plots, slide through ten January–March seasons and download its satellite readings. Then compare leak repair and freshwater blending with the same crop demand. The water readings and leakage rates are examples. [How to reproduce the results](docs/plot-study.md)
+Start with **60s tour** on the island. Switch between English and Arabic, follow one plot over ten seasons, compare the AI with always guessing low and try sharing water. Use the arrows to skip chapters or pause to try the controls.
+
+In **Plot explorer**, choose any of the 25 plots, slide through ten January–March seasons and download its satellite readings. Compare leak repair and freshwater blending with the same crop demand. The water readings and leakage rates are examples. [How to reproduce the results](docs/plot-study.md)
 
 1. **Find farms to check.** See the 25 plots shortlisted by combining satellite predictions of possible crop or soil stress with a historical groundwater map from the Environment Agency – Abu Dhabi (EAD). [View the shortlist](https://sabkha-guard-vision.vercel.app/#farms)
 2. **Follow one sample farm.** Run the U-Net model in your browser and see how a satellite image becomes a risk map and a water-mixing example. [Open the walkthrough](https://sabkha-guard-vision.vercel.app/how-it-works.html)
 3. **Share limited fresh water.** Change the number of Ma Hawa machines and see the water each plot receives. Select a plot to watch the mix in 3D. **Run pipeline agent** explains the allocation and suggests field checks. [Open freshwater allocation](https://sabkha-guard-vision.vercel.app/#allocation)
 
 In **Farm plan**, pick the **Dry spell**, **Humid days** or **Heavy rain** card to change the plan and the 3D walkthrough. **Ask the AI Guide** explains the water plan and field checks.
+
+Under **Impact**, try the **Festival farm pass**. The printable date-box tag links to the public community demo. Visitors can save a personal calendar reminder to ask about dates or a farm walk. The prototype takes no orders, bookings or contact details.
 
 **Farm plan** shows the actions before, during and after a trial. The [Liwa field pilot plan](docs/liwa-weather-pilot.md) covers the trial, measurements and criteria for expansion.
 
