@@ -285,6 +285,8 @@ python -m sabkhaguard.groundwater screen
 - U-Net risk, the historical groundwater band and soil ECe determine screening or evidence status; they are not terms in the blend equation.
 - If well ECw is already at or below the target, the calculated freshwater share is zero. If Ma Hawa ECw is above the target, the target is marked unreachable with that source.
 - Output includes the freshwater-to-groundwater ratio and liters per day for each source. It reports freshwater required, not AWG capacity available. Field records, crop target, Ma Hawa production, energy, cost and leaching still need review before applying an estimate.
+- The allocation demo estimates the cost per cubic metre of delivered Ma Hawa water. Daily cost = allocated litres × 0.35 kWh/L × tariff + machines × (purchase price ÷ lifetime in years + annual upkeep) ÷ 365. Divide by allocated litres ÷ 1,000. When delivery is zero the unit cost is undefined.
+- At the example defaults (10 machines, AED 150,000 each, 10 years, AED 12,000 annual upkeep each and AED 0.30/kWh), 30,902.49 L/day costs AED 128.94/m³. This assumes constant efficiency and production curtailed to the allocated volume. The break-even price assumes one litre replaces one well litre. Stored rain also displaces pumping but is excluded from machine output and cost. Financing, storage, distribution and crop effects are outside this comparison.
 
 ### Mock prototype walkthrough
 

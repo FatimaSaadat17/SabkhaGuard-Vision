@@ -103,3 +103,86 @@ test("the AI routes stop one client after ten calls a minute", () => {
   assert.equal(allowRequest(from("b"), 1000), true);
   assert.equal(allowRequest(from("a"), 62000), true);
 });
+
+const round2 = (value) => Math.round(value * 100) / 100;
+
+test("well water displaced equals Ma Hawa water plus stored rain for every plot", () => {
+  const plan = calculateWaterPlan(data, DEFAULT_SCENARIO);
+  for (const row of plan.rows) {
+    assert.ok(Math.abs(row.wellDisplaced - (row.given + row.rain)) < 1e-6, `${row.id}: displaced = given + rain`);
+    assert.equal(row.groundwater + row.wellDisplaced, row.demand, "displaced + groundwater = demand");
+  }
+  assert.ok(Math.abs(plan.summary.wellDisplaced - plan.rows.reduce((s, r) => s + r.wellDisplaced, 0)) < 1e-6);
+});
+
+test("energy tracks allocated litres, not gross production, and is reported for every basis", () => {
+  // The default scenario allocates 30,902.49 L/day from 33,000 L gross. Energy must follow delivered
+  // water, not produced water, because the README states output can be curtailed.
+  const reference = calculateWaterPlan(data, DEFAULT_SCENARIO);
+  assert.equal(round2(reference.summary.energyKwh), round2(reference.summary.allocated * 0.35));
+  assert.ok(reference.summary.energyKwh < reference.summary.gross * 0.35, "energy is curtailed, not gross");
+  for (const basis of ["maximum", "custom"]) {
+    const scenario = basis === "maximum" ? { units: 10, basis: "maximum" } : { units: 10, basis: "custom", outputPerUnit: 4000 };
+    const plan = calculateWaterPlan(data, scenario);
+    assert.equal(typeof plan.summary.energyKwh, "number", `energy is reported for ${basis}`);
+    assert.equal(round2(plan.summary.energyKwh), round2(plan.summary.allocated * 0.35));
+  }
+});
+
+test("cost per m³ is the full cost of ownership and scales linearly with the tariff", () => {
+  const base = calculateWaterPlan(data, DEFAULT_SCENARIO);
+  const doubled = calculateWaterPlan(data, { ...DEFAULT_SCENARIO, tariffAedPerKwh: 0.60 });
+  const m3 = base.summary.allocated / 1000;
+  const dailyEnergy = base.summary.allocated * 0.35 * 0.30;
+  const dailyCapital = 10 * 150000 / (10 * 365);
+  const dailyUpkeep = 10 * 12000 / 365;
+  assert.ok(Math.abs(base.summary.costPerM3 - (dailyEnergy + dailyCapital + dailyUpkeep) / m3) < 1e-6);
+  // Doubling the tariff only doubles the energy term; capital and upkeep are unchanged.
+  const energyDelta = (doubled.summary.costPerM3 - base.summary.costPerM3) * m3;
+  assert.ok(Math.abs(energyDelta - dailyEnergy) < 1e-3, "tariff change moves only the energy term");
+  assert.equal(base.summary.breakEvenWellCostPerM3, base.summary.costPerM3);
+});
+
+test("zero allocation yields null cost per m³, not infinity, and a zero-tariff case still has capital cost", () => {
+  const zero = calculateWaterPlan(data, { units: 0, basis: "reference" });
+  assert.equal(zero.summary.allocated, 0);
+  assert.equal(zero.summary.costPerM3, null);
+  assert.equal(zero.summary.breakEvenWellCostPerM3, null);
+  // Zero tariff: only capital + upkeep remain.
+  const free = calculateWaterPlan(data, { ...DEFAULT_SCENARIO, tariffAedPerKwh: 0 });
+  assert.ok(free.summary.costPerM3 > 0, "capital and upkeep survive a zero tariff");
+  assert.ok(Math.abs(free.summary.energyCostAed) < 1e-9, "no energy cost at zero tariff");
+});
+
+test("rain displaces well water without adding Ma Hawa energy cost", () => {
+  const rainL = 5000;
+  const plan = calculateWaterPlan(data, DEFAULT_SCENARIO, { prefilled: { "341792": rainL } });
+  const row = plan.rows.find((r) => r.id === "341792");
+  assert.ok(row.rain > 0, "rain prefilled");
+  assert.ok(row.wellDisplaced >= row.given, "displaced includes rain");
+  // Energy is charged only on Ma Hawa water, not on rain that also displaces the well.
+  assert.equal(round2(row.energyKwh), round2(row.given * 0.35));
+});
+
+test("default unit cost uses delivered cubic metres and the same tariff for both electricity examples", () => {
+  const run = tariffAedPerKwh => calculateWaterPlan(data, { ...DEFAULT_SCENARIO, tariffAedPerKwh }).summary;
+  const base = run(0.30);
+  assert.equal(base.allocated, 30902.49);
+  assert.equal(round2(base.costPerM3), 128.94);
+  assert.equal(base.awgElectricityAedPerM3, 105);
+  assert.deepEqual(base.roElectricityAedPerM3.map(round2), [1.05, 1.35]);
+  const doubled = run(0.60);
+  assert.equal(doubled.awgElectricityAedPerM3, 210);
+  assert.deepEqual(doubled.roElectricityAedPerM3.map(round2), [2.10, 2.70]);
+  assert.equal(doubled.allocated, base.allocated);
+  assert.deepEqual(run(0).roElectricityAedPerM3, [0, 0]);
+});
+
+test("cost controls reject invalid numbers and fractional machine lifetimes", async () => {
+  for (const settings of [{ machineCostAed: -1 }, { tariffAedPerKwh: "0.30" }, { machineLifeYears: 2.5 },
+                          { machineLifeYears: 0 }, { upkeepAedPerYear: -1 }]) {
+    const invalid = { ...DEFAULT_SCENARIO, ...settings };
+    assert.throws(() => calculateWaterPlan(data, invalid), RangeError);
+    assert.equal((await POST(request(invalid))).status, 400);
+  }
+});

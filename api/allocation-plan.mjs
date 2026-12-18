@@ -19,14 +19,23 @@ function json(value, status = 200) {
 }
 
 function toolResult(plan, weather) {
+  const { summary } = plan;
   return {
     ...(weather ? { weatherExample: weatherFacts(weather) } : {}),
     dataStatus: plan.dataStatus,
     screening: "Saved U-Net high-risk predictions intersected with the historical EAD groundwater map. Field verification is pending.",
     scenario: plan.scenario,
-    summary: plan.summary,
-    priorityExamples: plan.rows.filter(({ given }) => given > 0).slice(0, 3).map(({ overlapPct, given, required, status }) =>
-      ({ overlapPct, given, required, status })),
+    summary: {
+      farms: summary.farms, gross: summary.gross, available: summary.available, allocated: summary.allocated,
+      requested: summary.requested, unmet: summary.unmet, unused: summary.unused,
+      targetsMet: summary.targetsMet, partial: summary.partial, unreachable: summary.unreachable,
+      wellDisplaced: Math.round(summary.wellDisplaced), energyKwh: Math.round(summary.energyKwh),
+      energyCostAed: Math.round(summary.energyCostAed), costPerM3: summary.costPerM3,
+      breakEvenWellCostPerM3: summary.breakEvenWellCostPerM3,
+      awgElectricityAedPerM3: summary.awgElectricityAedPerM3, roElectricityAedPerM3: summary.roElectricityAedPerM3,
+    },
+    priorityExamples: plan.rows.filter(({ given }) => given > 0).slice(0, 3).map(({ overlapPct, given, required, wellDisplaced, energyCostAed, status }) =>
+      ({ overlapPct, given, required, wellDisplaced, energyCostAed, status })),
   };
 }
 
