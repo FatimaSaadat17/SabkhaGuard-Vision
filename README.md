@@ -6,7 +6,9 @@ SabkhaGuard is a Ma Hawa Environment Award prototype for farms in Liwa, Abu Dhab
 
 ## Try the demo
 
-Start with **60s tour** on the island. Switch between English and Arabic, follow one plot over ten seasons, compare the AI with always guessing low and try sharing water. Use the arrows to skip chapters or pause to try the controls.
+Choose **العربية** or **English** in the header on any page. The site remembers your choice in this browser. Share a direct link in [Arabic](https://sabkha-guard-vision.vercel.app/?lang=ar) or [English](https://sabkha-guard-vision.vercel.app/?lang=en).
+
+Start with **60s tour** on the island. Follow one plot over ten seasons, compare the AI with always guessing low and try sharing water. Use the arrows to skip chapters or pause to try the controls.
 
 In **Plot explorer**, choose any of the 25 plots, slide through ten January–March seasons and download its satellite readings. Compare leak repair and freshwater blending with the same crop demand. The water readings and leakage rates are examples. [How to reproduce the results](docs/plot-study.md)
 

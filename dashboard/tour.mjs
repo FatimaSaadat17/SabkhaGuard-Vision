@@ -10,9 +10,13 @@ let active = -1;
 let elapsed = 0;
 let playing = false;
 let lastFrame, raf;
+<<<<<<< HEAD
 const asked = new URLSearchParams(location.search).get("lang");
 const saved = (() => { try { return localStorage.getItem("sabkha-lang"); } catch { return null; } })();
 let arabic = asked ? asked === "ar" : saved === "ar"; // same choice as the main site's language switch
+=======
+let arabic = document.documentElement.lang === "ar";
+>>>>>>> 3f1c1b1 (merged value-per-cubic-metre branch)
 const choose = (en, ar) => arabic ? ar : en;
 const labels = [...document.querySelectorAll("[data-ar]")].map(element => [element, element.textContent]);
 const refresh = new Map();
@@ -245,12 +249,19 @@ $("#play").addEventListener("click", toggle);
 $("#next").addEventListener("click", () => seek(active + 1));
 $("#previous").addEventListener("click", () => seek(active - 1));
 $("#language").addEventListener("click", () => {
+<<<<<<< HEAD
   arabic = !arabic;
   const url = new URL(location.href);
   if (arabic) url.searchParams.set("lang", "ar");
   else url.searchParams.set("lang", "en");
   try { localStorage.setItem("sabkha-lang", arabic ? "ar" : "en"); } catch { /* the choice lasts for this page only */ }
   history.replaceState(null, "", url);
+=======
+  window.sabkhaLanguage.set(choose("ar", "en"), true);
+});
+window.addEventListener("sabkha:language", () => {
+  arabic = document.documentElement.lang === "ar";
+>>>>>>> 3f1c1b1 (merged value-per-cubic-metre branch)
   translate();
 });
 document.addEventListener("keydown", event => {

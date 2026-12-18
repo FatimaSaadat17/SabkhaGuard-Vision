@@ -2,12 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script src="language.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SabkhaGuard · Follow one sample farm</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="pipeline.css?v=20261211-site-weather">
   <link rel="stylesheet" href="site-weather.css?v=20261211-site-weather">
   <link rel="stylesheet" href="theme-walkthrough.css?v=studio-1">
+  <link rel="stylesheet" href="language.css">
+  <script src="arabic.js" defer></script>
+  <script src="localize.js" defer></script>
   <script src="vendor/geotiff.js" defer></script>
   <script src="local-guide.js?v=20261214-judge-fixes" defer></script>
   <script src="agent-client.js?v=20261210-groq" defer></script>
@@ -18,6 +22,7 @@
   <header class="top">
     <a class="identity" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M20 36V19M4 23Q14 22 20 32Q26 22 36 23M3 17Q14 14 20 25Q26 14 37 17M6 10Q15 8 20 19Q25 8 34 10M20 15Q15 8 20 3Q25 8 20 15Z"/></svg>SabkhaGuard</a>
     <a href="index.html#blend">Water calculator ↗</a>
+    <button type="button" id="language" data-original lang="ar">العربية</button>
     <button type="button" id="guide-toggle" aria-controls="model-guide" aria-expanded="false">Ask the AI Guide ↗</button>
   </header>
   <div class="layout">

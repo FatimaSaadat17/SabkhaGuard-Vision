@@ -377,7 +377,7 @@ function setupNavigation() {
     const changed = page.hidden || !document.body.dataset.view;
     pages.forEach(view => view.hidden = view !== page);
     document.body.dataset.view = page.dataset.page;
-    document.title = page === overview ? title : page.querySelector(".breadcrumb span").textContent + " · SabkhaGuard";
+    document.title = page === overview ? window.sabkhaLocale.text(title) : page.querySelector(".breadcrumb span").textContent + " · SabkhaGuard";
     if (changed) {
       window.dispatchEvent(new Event("resize"));
       if (target) main.focus({preventScroll: true});

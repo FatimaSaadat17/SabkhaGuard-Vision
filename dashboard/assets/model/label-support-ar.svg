@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ar" viewBox="0 0 640 340" font-family="Tahoma,Arial,sans-serif" text-anchor="middle">
+<title>عدد المواقع المصنّفة بمقياس لوغاريتمي</title>
+<rect width="640" height="340" fill="white"/>
+<text x="320" y="28" font-size="20" fill="#213f33" direction="rtl">عدد المواقع المصنّفة بمقياس لوغاريتمي</text>
+<rect x="293" y="46" width="16" height="14" fill="#a0d5bc"/><text x="232" y="60" font-size="17" fill="#213f33" direction="rtl">التدريب</text>
+<rect x="469" y="46" width="16" height="14" fill="#22664e"/><text x="408" y="60" font-size="17" fill="#213f33" direction="rtl">الاختبار</text>
+<path d="M58 280H624" stroke="#e2ebe4"/>
+<text x="29" y="285" font-size="15" fill="#213f33" direction="ltr">1</text>
+<path d="M58 235H624" stroke="#e2ebe4"/>
+<text x="29" y="240" font-size="15" fill="#213f33" direction="ltr">10</text>
+<path d="M58 190H624" stroke="#e2ebe4"/>
+<text x="29" y="195" font-size="15" fill="#213f33" direction="ltr">100</text>
+<path d="M58 145H624" stroke="#e2ebe4"/>
+<text x="29" y="150" font-size="15" fill="#213f33" direction="ltr">1000</text>
+<text x="204" y="312" font-size="17" fill="#213f33" direction="rtl">ملوحة منخفضة</text>
+<rect x="92" y="123" width="106" height="157" fill="#a0d5bc"/>
+<text x="145" y="93.0406150991773" font-size="17" fill="#213f33" direction="rtl">3076 بكسل</text>
+<text x="145" y="114.0406150991773" font-size="15" fill="#213f33" direction="rtl">المضلعات 5</text>
+<rect x="210" y="195" width="106" height="85" fill="#22664e"/>
+<text x="263" y="164.60678089193016" font-size="17" fill="#213f33" direction="rtl">79 بكسل</text>
+<text x="263" y="185.60678089193016" font-size="15" fill="#213f33" direction="rtl">المضلعات 5</text>
+<text x="474" y="312" font-size="17" fill="#213f33" direction="rtl">ملوحة مرتفعة</text>
+<rect x="362" y="224" width="106" height="56" fill="#a0d5bc"/>
+<text x="415" y="193.51273727035124" font-size="17" fill="#213f33" direction="rtl">18 بكسل</text>
+<text x="415" y="214.51273727035124" font-size="15" fill="#213f33" direction="rtl">المضلعات 4</text>
+<rect x="480" y="259" width="106" height="21" fill="#22664e"/>
+<text x="533" y="228.52954353761518" font-size="17" fill="#213f33" direction="rtl">3 بكسل</text>
+<text x="533" y="249.52954353761518" font-size="15" fill="#213f33" direction="rtl">المضلعات 2</text>
+</svg>

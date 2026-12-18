@@ -4,8 +4,12 @@ export function localDay(now, offset = 0) {
   return day.toISOString().slice(0, 10);
 }
 
-export function reminder(action, day, now) {
-  const titles = {
+export function reminder(action, day, now, lang = "en") {
+  const arabic = lang === "ar";
+  const titles = arabic ? {
+    dates: "السؤال عن طلب تمور ليوا مجدداً",
+    walk: "السؤال عن جولة في مزارع ليوا",
+  } : {
     dates: "Ask about ordering Liwa dates again",
     walk: "Ask about a guided farm walk in Liwa",
   };
@@ -20,8 +24,8 @@ export function reminder(action, day, now) {
     "BEGIN:VEVENT", "UID:" + action + "-" + day + "@sabkha-guard-vision.vercel.app",
     "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + day.replaceAll("-", ""),
     "SUMMARY:" + titles[action], "TRANSP:TRANSPARENT",
-    "DESCRIPTION:Personal reminder only. No booking or order was made.",
-    "URL:https://sabkha-guard-vision.vercel.app/#tab-community",
+    arabic ? "DESCRIPTION:تذكير شخصي فقط. لم يتم حجز أو طلب." : "DESCRIPTION:Personal reminder only. No booking or order was made.",
+    "URL:https://sabkha-guard-vision.vercel.app/" + (arabic ? "?lang=ar" : "") + "#tab-community",
     "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
 }

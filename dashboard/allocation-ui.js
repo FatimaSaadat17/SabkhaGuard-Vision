@@ -268,7 +268,7 @@ export async function createAllocationUI({ onChange }) {
     try {
       const response = await fetch("/api/allocation-plan", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...scenario, weather: result.weather, plotId }), signal: request.signal,
+        body: JSON.stringify({ ...scenario, weather: result.weather, plotId, lang: document.documentElement.lang }), signal: request.signal,
       });
       if (!response.ok) throw new Error("Pipeline API unavailable.");
       const result = await response.json();
@@ -307,11 +307,11 @@ export async function createAllocationUI({ onChange }) {
     const opener = document.querySelector("[data-guide-open]");
     if (byId("agent-guide")?.dataset.open !== "true") opener?.click();
     const input = byId("agent-question");
-    input.value = {
+    input.value = window.sabkhaLocale.text({
       dry: `How could plot ${plotId} avoid wasting irrigation water during this dry spell while managing salt?`,
       humid: `During this humid spell, what does the selected rating mean for plot ${plotId}, and what should we measure?`,
       rain: `What should we check first on plot ${plotId} after rain to protect crops and nearby water?`,
-    }[weather.mode];
+    }[weather.mode]);
     byId("agent-form")?.requestSubmit();
   }
 

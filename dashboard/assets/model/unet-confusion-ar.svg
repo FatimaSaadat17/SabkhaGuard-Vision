@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ar" viewBox="0 0 640 340" font-family="Tahoma,Arial,sans-serif" text-anchor="middle">
+<title>ملوحة التربة في مربعات الاختبار</title>
+<rect width="640" height="340" fill="white"/>
+<text x="320" y="28" font-size="20" fill="#213f33" direction="rtl">ملوحة التربة في مربعات الاختبار</text>
+<text x="395" y="61" font-size="17" fill="#213f33" direction="rtl">توقّع النموذج</text>
+<text x="81" y="107" font-size="17" fill="#213f33" direction="rtl">الخريطة</text>
+<text x="81" y="172" font-size="17" fill="#213f33" direction="rtl">منخفضة</text>
+<text x="263" y="107" font-size="17" fill="#213f33" direction="rtl">منخفضة</text>
+<rect x="138" y="119" width="249" height="96" rx="6" fill="#22664e"/>
+<text x="263" y="179" font-size="36" fill="white" direction="ltr">79</text>
+<rect x="395" y="119" width="249" height="96" rx="6" fill="#e2ebe4"/>
+<text x="520" y="179" font-size="36" fill="#213f33" direction="ltr">0</text>
+<text x="81" y="274" font-size="17" fill="#213f33" direction="rtl">مرتفعة</text>
+<text x="520" y="107" font-size="17" fill="#213f33" direction="rtl">مرتفعة</text>
+<rect x="138" y="221" width="249" height="96" rx="6" fill="#e2ebe4"/>
+<text x="263" y="281" font-size="36" fill="#213f33" direction="ltr">1</text>
+<rect x="395" y="221" width="249" height="96" rx="6" fill="#22664e"/>
+<text x="520" y="281" font-size="36" fill="white" direction="ltr">2</text>
+</svg>
