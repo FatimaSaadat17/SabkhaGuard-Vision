@@ -21,7 +21,7 @@
     { keys: ["runoff", "جريان", "مبيد", "أسمدة", "سماد", "تخثث", "طحالب", "تنوع حيوي", "تعرية", "pesticide", "fertiliz", "eutroph", "algal bloom", "buffer", "biodiversity"],
       say: () => ["Fertilizer can add nitrogen and phosphorus to water. Those nutrients can feed algal blooms that lower oxygen and harm aquatic life.",
         "Pesticides can also wash into nearby water and harm aquatic species. Ground cover and vegetated buffers can slow runoff. Keep roof collection separate from field drainage."] },
-    { keys: ["rain", "مطر", "أمطار", "امطار", "عاصفة", "تصريف", "صرف", "تجمع المياه", "غمر", "جفاف", "طقس", "رطوبة", "رطب", "جاف", "فيضان", "storm", "drain", "pooling", "pool ", "waterlog", "standing water", "hold irrigation", "overflow", "humid", "dry spell", "weather", "stored rain", "standby", "stand by", "droplet"],
+    { keys: ["rain", "مطر", "أمطار", "امطار", "عاصفة", "تصريف", "صرف", "تجمع المياه", "غمر", "جفاف", "في الجفاف", "هدر مياه الري", "طقس", "رطوبة", "رطب", "جاف", "فيضان", "storm", "drain", "pooling", "pool ", "waterlog", "standing water", "hold irrigation", "overflow", "humid", "dry spell", "weather", "stored rain", "standby", "stand by", "droplet"],
       say: (f) => {
         const w = f.allocation?.weather;
         if (!w) return ["Open “Share water across 25 plots” in the 3D section and use the weather switch. It shows a dry spell, a warm humid day and a day after heavy rain for the same plot.", "The weather is an illustrative example, not a measurement."];

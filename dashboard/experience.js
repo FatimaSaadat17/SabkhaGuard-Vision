@@ -104,11 +104,15 @@
     });
   }
 
-  function updateGuide() {
+  function updateGuideHeading(view) {
     const guide = guideContent[currentCard];
-    byId("agent-context-label").textContent = guide.label;
-    byId("agent-context-title").textContent = guide.title;
-    renderAnswer(guide.fallback);
+    byId("agent-context-label").textContent = view ? "Follow the water" : guide.label;
+    byId("agent-context-title").textContent = view ? `Plot ${view.plotId}` : guide.title;
+  }
+
+  function updateGuide() {
+    updateGuideHeading();
+    renderAnswer(guideContent[currentCard].fallback);
   }
 
 
@@ -268,6 +272,7 @@
     if (!cleanQuestion || submitButton.disabled) return;
     // While the allocation view is open, the guide describes the same plot and scenario the visitor sees in 3D.
     const view = window.sabkhaAllocationState;
+    updateGuideHeading(view);
     const local = window.sabkhaLocalGuide.answer(cleanQuestion, { blend: window.sabkhaInputs, allocation: view?.facts });
     const builtIn = builtInAnswers[topic] ?? (suggested && !local.matched ? guideContent[currentCard].fallback : local.lines);
     const showBuiltInAnswer = (message) => {
@@ -285,7 +290,7 @@
     submitButton.disabled = true;
     submitButton.textContent = "Waiting…";
     try {
-      const reply = await agent.ask(cleanQuestion, view ? { topic: currentCard, scenario: view.scenario, plotId: view.plotId, weather: view.weather } : { topic: currentCard });
+      const reply = await agent.ask(cleanQuestion, view ? { topic: "allocation", scenario: view.scenario, plotId: view.plotId, weather: view.weather } : { topic: currentCard });
       setConnection("online", "Live AI answers on");
       if (revision === guideRevision) {
         renderAnswer(reply, "Live AI answer");
