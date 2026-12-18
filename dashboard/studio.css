@@ -435,6 +435,7 @@ input[type=range]::-moz-range-thumb { width:18px; height:18px; background:#fff; 
 
 /* ---------- Guide and farm details ---------- */
 .guide-drawer { padding:28px; background:var(--paper); box-shadow:-30px 0 80px #0006 }
+.guide-drawer :focus-visible, .plot-dialog :focus-visible { outline:2px solid var(--ink); outline-offset:3px }
 .agent-head h2 { font-size:clamp(30px,2.4vw,40px); letter-spacing:-.045em }
 .agent-connection { font:500 11.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
 .agent-context { border-radius:var(--r-l); background:var(--night) }
@@ -553,6 +554,7 @@ body[data-view=story] .site-header.past-island:not(:has(.open)) {
 .home-tools { padding:clamp(88px,10vw,180px) var(--gutter); background:var(--paper) }
 .home-tools-head { display:grid; justify-items:start; gap:30px; margin-bottom:clamp(44px,5vw,92px) }
 .home-tools h2 { max-width:30ch; font-size:clamp(30px,3.5vw,66px); line-height:1.02; letter-spacing:-.042em }
+.home-decision { max-width:68ch; color:var(--ink); font-size:clamp(17px,1.35vw,22px); line-height:1.55 }
 .home-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
 .home-card {
   position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:14px;
