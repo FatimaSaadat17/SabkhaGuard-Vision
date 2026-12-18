@@ -71,3 +71,14 @@ test("the built-in guide answers about the selected plot from the same facts", (
   const without = guide.answer("Does the blend for this plot reach its target?", {});
   assert.match(without.lines[0], /choose a plot/);
 });
+
+test("offline guide quotes the selected tariff and distinguishes zero deliveries", () => {
+  const guide = createRequire(import.meta.url)("../dashboard/local-guide.js");
+  function answer(units) {
+    const plan = calculateWaterPlan(data, { units, basis: "reference", netPercent: 100, tariffAedPerKwh: 0.60 });
+    return guide.answer("What is the cost per cubic metre?", { allocation: plotFacts(plan, PLOT) }).lines.join(" ");
+  }
+  assert.match(answer(10), /233\.94/);
+  assert.match(answer(10), /2\.10–2\.70/);
+  assert.match(answer(0), /No Ma Hawa water was allocated/);
+});

@@ -110,12 +110,16 @@ export function allocationStory(plan, plotId) {
       points: [
         `Estimated mix: ${n2(row.mixedEcw)} dS/m. Mock crop target: ${n2(row.targetEcw)} dS/m. Higher means saltier.`,
         result.text,
-        "Well salt levels, targets and demand are mock values. Field tests would replace them.",
+        `This plot displaces ${n0(row.wellDisplaced)} L/day of well water. At the example tariff it costs about ${n2(row.energyCostAed)} AED/day in electricity to do so.`,
+        "Well salt levels, targets, demand and the tariff are mock values. Field tests would replace them.",
       ],
       data: [
         ["Mix salinity", `${n2(row.mixedEcw)} dS/m`],
         ["Crop target", `${n2(row.targetEcw)} dS/m`],
         [result.ok ? "Under target by" : "Over target by", `${n2(Math.abs(gap))} dS/m`],
+        ["Well water displaced", `${n0(row.wellDisplaced)} L/day`],
+        ["Energy used", `${n2(row.energyKwh)} kWh/day`],
+        ["Energy cost", `${n2(row.energyCostAed)} AED/day`],
         ["Result", row.status],
       ],
     },
@@ -127,14 +131,22 @@ export function allocationStory(plan, plotId) {
 // Short facts for the built-in guide, so its answers match the model.
 export function plotFacts(plan, plotId) {
   const { row, result } = allocationStory(plan, plotId);
+  const s = plan.summary;
   return {
     id: row.id,
     given: row.given,
     required: row.required,
     well: row.groundwater,
+    wellDisplaced: row.wellDisplaced,
+    energyCostAed: row.energyCostAed,
+    energyKwh: row.energyKwh,
+    awgElectricityAedPerM3: s.awgElectricityAedPerM3,
+    roElectricityAedPerM3: s.roElectricityAedPerM3,
     mixedEcw: row.mixedEcw,
     targetEcw: row.targetEcw,
     status: row.status,
+    costPerM3: s.costPerM3,
+    breakEvenWellCostPerM3: s.breakEvenWellCostPerM3,
     summaryLine: `Plot ${row.id}: ${n0(row.given)} L/day from Ma Hawa and ${n0(row.groundwater)} L/day from the well give an estimated ${n2(row.mixedEcw)} dS/m against a ${n2(row.targetEcw)} dS/m target. ${result.text}`,
   };
 }

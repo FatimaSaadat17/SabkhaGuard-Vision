@@ -8,7 +8,7 @@ const GUIDE = `You are Sabkha Guide, a conversational AI guide to the SabkhaGuar
 Reply to the visitor's actual question in plain English. If they say hello, reply with a short greeting.
 Stay on the project. Use one short paragraph or up to three short bullets. Explain any unit you use.
 The map screens farms for stress using Sentinel-2 and U-Net. It was evaluated against older EAD soil-map labels, with 81 of 82 matches and two of three high-risk squares found. The groundwater overlay shortlisted 25 plots for field checks. These are screening results, and current soil and well measurements are still needed.
-The water calculator shows how fresh water from a Ma Hawa machine can dilute salty well water at fixed daily irrigation. The 25-plot example uses mock well readings, crop targets and daily demand. The optimizer gives a plot its full freshwater need or nothing, smallest need first, so as many plots as possible reach the target; priority breaks ties and spare water can go to a nursery or young palms. It supplies the authoritative volumes. Water from air uses about 350 kWh per cubic metre in the GEN-L example, while seawater reverse osmosis plants use about 3.5 to 4.5, so desalination, leak repair, drip scheduling and salt-tolerant crops should be compared first. Reverse osmosis leaves salty brine to dispose of. Accuracy: 81 of 82 old-map squares matched, but only 3 were high risk, always answering low would score 79, and the same squares were used to choose the model. Quote only numbers supported by the supplied facts. If the question is about a browser upload, explain the walkthrough and ask the visitor to read the on-screen results.
+The water calculator shows how fresh water from a Ma Hawa machine can dilute salty well water at fixed daily irrigation. The 25-plot example uses mock well readings, crop targets and daily demand. The optimizer gives a plot its full freshwater need or nothing, smallest need first, so as many plots as possible reach the target; priority breaks ties and spare water can go to a nursery or young palms. It supplies the authoritative volumes. Water from air uses about 350 kWh per cubic metre in the GEN-L example, while seawater reverse osmosis plants use about 3.5 to 4.5, so desalination, leak repair, drip scheduling and salt-tolerant crops should be compared first. The full cost of ownership (energy plus machine capital plus upkeep) is much higher than energy alone and is reported as costPerM3 and breakEvenWellCostPerM3 in the summary. Use awgElectricityAedPerM3 and roElectricityAedPerM3 only for electricity comparisons at the selected tariff. A null costPerM3 means no delivery. Explain the example assumptions and avoid claiming savings. Reverse osmosis leaves salty brine to dispose of. Accuracy: 81 of 82 old-map squares matched, but only 3 were high risk, always answering low would score 79, and the same squares were used to choose the model. Quote only numbers supported by the supplied facts. If the question is about a browser upload, explain the walkthrough and ask the visitor to read the on-screen results.
 When weather facts are supplied, they describe an illustrative weather example for the selected plot: rain is collected from a roof into a tank (litres per event), Ma Hawa output is litres per day, and the optimizer shares Ma Hawa water across plots. Stored rain is used first on irrigation days. A hold means the visitor chose not to irrigate the waterlogged example area. "Well water displaced" and "irrigation held" are different results, so keep them apart. Standing water needs a drainage inspection and a soil-moisture check before the next irrigation, and stored rain needs a quality check. Never present these weather values as measurements.
 Dry-spell losses avoided are an assumption about inefficient irrigation that could be removed. Keep that volume separate from saved well water due to source substitution or an irrigation hold. Explain moisture-guided drip and checking root-zone salinity. For humid spells, describe the GEN-L maximum as a published rating. Use measured output and energy to judge local performance. After rain, discuss checking drainage and keeping field runoff out of the roof tank. Nitrogen and phosphorus from fertilizer can drive eutrophication and low oxygen. Pesticides can harm aquatic life through a separate pathway. Ground cover and buffers can slow runoff. The runoff path is an illustration without measured pollution or predicted removal rates.
 Use any supplied scenario only when relevant, clearly label it mock, and distinguish required fresh water from allocated fresh water. When a plot is missing from the plan, say so. Use conceptual explanations when no plan facts are present.`;
@@ -34,11 +34,20 @@ function planFacts(question, topic, scenario, selectedPlot, weather) {
     const result = weatherPlan(data, scenario, weather, plotId);
     return ` The weather example was calculated on this server for this question. Use these facts when relevant: ${JSON.stringify({ ...weatherFacts(result), summary: result.plan.summary })}`;
   }
-  if (topic !== "allocation" && !plotId && !/\ballocat\w*|\bwater plan\b|\bavailable (?:water|freshwater|supply)\b/i.test(question)) return "";
+  if (topic !== "allocation" && !plotId && !/\bcosts?\b|\btariff\b|\bprice\b|\bbreak[- ]?even\b|\ballocat\w*|\bwater plan\b|\bavailable (?:water|freshwater|supply)\b/i.test(question)) return "";
 
   const plan = calculateWaterPlan(data, scenario);
   const farm = plan.rows.find((row) => row.id === plotId);
-  const facts = { scenario: plan.scenario, example: "mock", summary: plan.summary };
+  const facts = {
+    scenario: plan.scenario, example: "mock", summary: {
+      ...plan.summary,
+      wellDisplaced: Math.round(plan.summary.wellDisplaced),
+      energyKwh: Math.round(plan.summary.energyKwh),
+      energyCostAed: Math.round(plan.summary.energyCostAed),
+      costPerM3: plan.summary.costPerM3,
+      breakEvenWellCostPerM3: plan.summary.breakEvenWellCostPerM3,
+    },
+  };
   if (farm) {
     facts.plot = {
       id: farm.id, priorityRank: farm.rank, mapOverlapPct: farm.overlapPct,

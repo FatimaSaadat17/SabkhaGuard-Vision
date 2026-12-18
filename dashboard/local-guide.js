@@ -73,12 +73,21 @@
         lines.push("It is a scenario from mock values, not a measured saving.");
         return lines;
       } },
-    { keys: ["energy", "electric", "kwh", "power", "cost to run", "running cost", "reverse osmosis", "desalin", "cheaper"],
+    { keys: ["energy", "electric", "kwh", "power", "cost to run", "running cost", "reverse osmosis", "desalin", "cheaper", "cost", "cost per", "break-even", "break even", "breakeven", "worth"],
       say: (f) => {
         const m = mix(f.blend);
         const lines = ["The datasheet lists 350 Wh per litre at 26.6°C and 60% relative humidity. Actual energy use depends on conditions."];
-        if (m) lines.push(`At that rate, ${n(m.fresh)} L a day needs about ${n(m.kwh)} kWh a day.`);
-        lines.push("Seawater reverse osmosis plants use about 3.5 to 4.5 kWh per 1,000 L, against 350 kWh from air. Compare leak repair, drip timing, desalination and tolerant crops first, and keep Ma Hawa water for small jobs such as nurseries.");
+        const a = f.allocation;
+        if (a?.costPerM3 != null) {
+          const [low, high] = a.roElectricityAedPerM3;
+          lines.push(`This plot uses ${n(a.energyKwh)} kWh/day for water from air. Across all plots the estimated cost is AED ${a.costPerM3.toFixed(2)}/m³ including electricity, equipment and upkeep.`);
+          lines.push(`Electricity alone at this tariff costs AED ${a.awgElectricityAedPerM3.toFixed(2)}/m³ for water from air and AED ${low.toFixed(2)}–${high.toFixed(2)}/m³ for seawater reverse osmosis.`);
+        } else if (a?.costPerM3 === null) {
+          lines.push("No Ma Hawa water was allocated. Cost per cubic metre is undefined.");
+        } else {
+          if (m) lines.push(`At that rate, ${n(m.fresh)} L a day needs about ${n(m.kwh)} kWh a day.`);
+          lines.push("Seawater reverse osmosis plants use about 3.5 to 4.5 kWh per 1,000 L, against 350 kWh from air. Compare leak repair, drip timing, desalination and tolerant crops first, and keep Ma Hawa water for small jobs such as nurseries.");
+        }
         return lines;
       } },
     { keys: ["machine", "ma hawa", "awg", "gen-l", "generator", "output", "6000", "6,000", "air to water", "from air"],
