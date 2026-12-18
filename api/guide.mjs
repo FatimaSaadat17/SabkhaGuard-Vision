@@ -75,11 +75,7 @@ export function GET() {
 }
 
 export async function POST(request) {
-<<<<<<< HEAD
-  let question, topic, scenario, plotId, weather, lang;
-=======
   let question, topic, scenario, plotId, weather, arabic;
->>>>>>> 3f1c1b1 (merged value-per-cubic-metre branch)
   try {
     if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return json({ error: "Send a JSON question." }, 415);
     if (Number(request.headers.get("content-length")) > 4096) return json({ error: "Request is too large." }, 413);
@@ -91,7 +87,6 @@ export async function POST(request) {
     if (!question || question.length > 500) return json({ error: "Enter a question of up to 500 characters." }, 400);
     topic = typeof input.topic === "string" && Object.hasOwn(TOPICS, input.topic) ? input.topic : "";
     scenario = input.scenario === undefined ? DEFAULT_SCENARIO : validateScenario(input.scenario);
-    lang = Object.hasOwn(LANGUAGES, input.lang) ? input.lang : "";
     plotId = typeof input.plotId === "string" && /^\d{4,9}$/.test(input.plotId) ? input.plotId : undefined;
     weather = input.weather === undefined ? undefined : validateWeather(input.weather);
   } catch {
@@ -101,16 +96,11 @@ export async function POST(request) {
   const key = process.env.GROQ_API_KEY?.trim();
   if (!key) return json({ error: "Live guide is not configured." }, 503);
   if (!allowRequest(request)) return json({ error: "The live guide is busy." }, 429);
-  const context = (TOPICS[topic] ?? "") + planFacts(question, topic, scenario, plotId, weather) + (lang ? ` ${LANGUAGES[lang]}` : "");
+  const context = (TOPICS[topic] ?? "") + planFacts(question, topic, scenario, plotId, weather) + (arabic ? ` ${LANGUAGES.ar}` : "");
   try {
     const message = await askGroq(key, {
-<<<<<<< HEAD
-      messages: [{ role: "system", content: `${GUIDE}\n\n${context}` }, { role: "user", content: question }],
-      max_completion_tokens: lang ? 700 : 350, // Arabic text takes more tokens for the same length
-=======
       messages: [{ role: "system", content: `${guidePrompt(arabic)}\n\n${context}` }, { role: "user", content: question }],
-      max_completion_tokens: 350,
->>>>>>> 3f1c1b1 (merged value-per-cubic-metre branch)
+      max_completion_tokens: arabic ? 700 : 350, // Arabic text takes more tokens for the same length
     }, AbortSignal.timeout(10000));
     const answer = typeof message.content === "string" ? message.content.trim() : "";
     if (!answer) return json({ error: "The guide returned no answer." }, 502);
