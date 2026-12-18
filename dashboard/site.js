@@ -30,7 +30,15 @@
   document.querySelectorAll("[data-guide-close]").forEach((link) => link.addEventListener("click", () => setGuide(false)));
   backdrop?.addEventListener("click", () => setGuide(false));
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && drawer?.dataset.open === "true") setGuide(false);
+    if (drawer?.dataset.open !== "true") return;
+    if (event.key === "Escape") setGuide(false);
+    if (event.key !== "Tab") return;
+    const first = byId("guide-close");
+    const last = drawer.querySelector("[data-guide-close]");
+    if (document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
   });
 
   // Salt labels in the water calculator ------------------------------------
