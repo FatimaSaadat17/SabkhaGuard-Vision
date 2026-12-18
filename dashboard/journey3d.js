@@ -154,6 +154,7 @@ function sprite(x, y, z, width = 3.4) {
   scene.add(object);
   // Long labels shrink to stay inside the badge.
   const fitText = (text, weight, size, y) => {
+    text = window.sabkhaLocale.text(text);
     let px = size;
     context.font = `${weight} ${px}px Helvetica, Arial, sans-serif`;
     while (px > 24 && context.measureText(text).width > 468) {
@@ -162,7 +163,10 @@ function sprite(x, y, z, width = 3.4) {
     }
     context.fillText(text, 256, y);
   };
+  let last;
   const update = (title, detail, hot = false) => {
+    last = [title, detail, hot];
+    context.direction = document.documentElement.dir;
     context.clearRect(0, 0, 512, 160);
     context.fillStyle = hot ? "#d8ff6d" : "rgba(6,30,24,0.88)";
     context.beginPath();
@@ -175,6 +179,7 @@ function sprite(x, y, z, width = 3.4) {
     fitText(detail, 700, 42, 128);
     texture.needsUpdate = true;
   };
+  window.addEventListener("sabkha:language", () => { if (last) update(...last); });
   update.object = object;
   return update;
 }

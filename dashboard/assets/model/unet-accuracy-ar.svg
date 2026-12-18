@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ar" viewBox="0 0 640 340" font-family="Tahoma,Arial,sans-serif" text-anchor="middle">
+<title>نسبة التطابق مع خريطة هيئة البيئة</title>
+<rect width="640" height="340" fill="white"/>
+<text x="320" y="28" font-size="20" fill="#213f33" direction="rtl">نسبة التطابق مع خريطة هيئة البيئة</text>
+<rect x="293" y="46" width="16" height="14" fill="#a0d5bc"/><text x="232" y="60" font-size="17" fill="#213f33" direction="rtl">التدريب</text>
+<rect x="469" y="46" width="16" height="14" fill="#22664e"/><text x="408" y="60" font-size="17" fill="#213f33" direction="rtl">الاختبار</text>
+<path d="M58 280H624" stroke="#e2ebe4"/>
+<text x="29" y="285" font-size="15" fill="#213f33" direction="ltr">0%</text>
+<path d="M58 235H624" stroke="#e2ebe4"/>
+<text x="29" y="240" font-size="15" fill="#213f33" direction="ltr">25%</text>
+<path d="M58 190H624" stroke="#e2ebe4"/>
+<text x="29" y="195" font-size="15" fill="#213f33" direction="ltr">50%</text>
+<path d="M58 145H624" stroke="#e2ebe4"/>
+<text x="29" y="150" font-size="15" fill="#213f33" direction="ltr">75%</text>
+<path d="M58 100H624" stroke="#e2ebe4"/>
+<text x="29" y="105" font-size="15" fill="#213f33" direction="ltr">100%</text>
+<text x="154" y="312" font-size="17" fill="#213f33" direction="ltr">2026</text>
+<rect x="80" y="101" width="70" height="179" fill="#a0d5bc"/>
+<text x="115" y="92.98901098901098" font-size="17" fill="#213f33" direction="ltr">99.5%</text>
+<rect x="158" y="102" width="70" height="178" fill="#22664e"/>
+<text x="193" y="94.1951219512195" font-size="17" fill="#213f33" direction="ltr">98.8%</text>
+<text x="342" y="312" font-size="17" fill="#213f33" direction="ltr">2024–2026</text>
+<rect x="268" y="102" width="70" height="178" fill="#a0d5bc"/>
+<text x="303" y="93.97802197802196" font-size="17" fill="#213f33" direction="ltr">98.9%</text>
+<rect x="346" y="104" width="70" height="176" fill="#22664e"/>
+<text x="381" y="96.39024390243904" font-size="17" fill="#213f33" direction="ltr">97.6%</text>
+<text x="530" y="312" font-size="17" fill="#213f33" direction="ltr">2017–2026</text>
+<rect x="456" y="100" width="70" height="180" fill="#a0d5bc"/>
+<text x="491" y="92.46541693600517" font-size="17" fill="#213f33" direction="ltr">99.7%</text>
+<rect x="534" y="102" width="70" height="178" fill="#22664e"/>
+<text x="569" y="94.1951219512195" font-size="17" fill="#213f33" direction="ltr">98.8%</text>
+</svg>

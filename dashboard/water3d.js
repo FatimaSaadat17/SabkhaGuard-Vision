@@ -313,7 +313,10 @@ function start() {
     sprite.position.set(x, y, z);
     sprite.scale.set(2.6, 0.76, 1);
     scene.add(sprite);
-    return (title, detail) => {
+    let last;
+    const update = (title, detail) => {
+      last = [title, detail];
+      context.direction = document.documentElement.dir;
       context.clearRect(0, 0, 512, 150);
       context.fillStyle = "rgba(6,30,24,0.86)";
       context.beginPath();
@@ -322,12 +325,14 @@ function start() {
       context.textAlign = "center";
       context.fillStyle = "#ffffff";
       context.font = "800 46px Helvetica, Arial, sans-serif";
-      context.fillText(title, 256, 64);
+      context.fillText(window.sabkhaLocale.text(title), 256, 64, 480);
       context.fillStyle = "#d8ff6d";
       context.font = "700 40px Helvetica, Arial, sans-serif";
-      context.fillText(detail, 256, 118);
+      context.fillText(window.sabkhaLocale.text(detail), 256, 118, 480);
       texture.needsUpdate = true;
     };
+    window.addEventListener("sabkha:language", () => { if (last) update(...last); });
+    return update;
   }
   const awgLabel = label(-6.2, 3.75, -1.9);
   const wellLabel = label(-6.3, 0.35, 4.55);

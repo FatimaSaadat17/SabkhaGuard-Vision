@@ -26,7 +26,11 @@
       const data = await request(13000, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+<<<<<<< HEAD
         body: JSON.stringify({ ...context, question, lang: document.documentElement.lang === "ar" ? "ar" : "en" })
+=======
+        body: JSON.stringify({ ...context, question, lang: document.documentElement.lang })
+>>>>>>> 3f1c1b1 (merged value-per-cubic-metre branch)
       });
       const answer = typeof data.answer === "string" ? data.answer.trim() : "";
       if (!answer) {

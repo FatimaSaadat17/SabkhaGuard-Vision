@@ -4,8 +4,8 @@ import { validateWeather, weatherFacts, weatherPlan } from "../dashboard/weather
 import { askGroq, GROQ_MODEL } from "../server/groq.mjs";
 import { allowRequest } from "../server/rate-limit.mjs";
 
-const GUIDE = `You are Sabkha Guide, a conversational AI guide to the SabkhaGuard Liwa farm-water prototype.
-Reply to the visitor's actual question in plain English. If they say hello, reply with a short greeting.
+const guidePrompt = arabic => `You are Sabkha Guide, a conversational AI guide to the SabkhaGuard Liwa farm-water prototype.
+Reply to the visitor's actual question in ${arabic ? "clear Modern Standard Arabic" : "plain English"}. If they say hello, reply with a short greeting.
 Stay on the project. Use one short paragraph or up to three short bullets. Explain any unit you use.
 The map screens farms for stress using Sentinel-2 and U-Net. It was evaluated against older EAD soil-map labels, with 81 of 82 matches and two of three high-risk squares found. The groundwater overlay shortlisted 25 plots for field checks. These are screening results, and current soil and well measurements are still needed.
 The water calculator shows how fresh water from a Ma Hawa machine can dilute salty well water at fixed daily irrigation. The 25-plot example uses mock well readings, crop targets and daily demand. The optimizer gives a plot its full freshwater need or nothing, smallest need first, so as many plots as possible reach the target; priority breaks ties and spare water can go to a nursery or young palms. It supplies the authoritative volumes. Water from air uses about 350 kWh per cubic metre in the GEN-L example, while seawater reverse osmosis plants use about 3.5 to 4.5, so desalination, leak repair, drip scheduling and salt-tolerant crops should be compared first. The full cost of ownership (energy plus machine capital plus upkeep) is much higher than energy alone and is reported as costPerM3 and breakEvenWellCostPerM3 in the summary. Use awgElectricityAedPerM3 and roElectricityAedPerM3 only for electricity comparisons at the selected tariff. A null costPerM3 means no delivery. Explain the example assumptions and avoid claiming savings. Reverse osmosis leaves salty brine to dispose of. Accuracy: 81 of 82 old-map squares matched, but only 3 were high risk, always answering low would score 79, and the same squares were used to choose the model. Quote only numbers supported by the supplied facts. If the question is about a browser upload, explain the walkthrough and ask the visitor to read the on-screen results.
@@ -33,14 +33,15 @@ function json(value, status = 200) {
 }
 
 function planFacts(question, topic, scenario, selectedPlot, weather) {
-  const explicitPlot = question.match(/\b(?:plot|farm)(?:\s+id)?\s*#?\s*(\d{4,9})\b/i)?.[1];
+  question = question.replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x660));
+  const explicitPlot = question.match(/(?:\b(?:plot|farm)(?:\s+id)?|(?:قطعة|مزرعة)\s*(?:رقم)?)\s*#?\s*(\d{4,9})\b/i)?.[1];
   const barePlot = question.match(/\b\d{6}\b/)?.[0];
   const plotId = explicitPlot ?? (data.farms.some(({ id }) => id === barePlot) ? barePlot : selectedPlot);
   if (weather && data.farms.some(({ id }) => id === plotId)) {
     const result = weatherPlan(data, scenario, weather, plotId);
     return ` The weather example was calculated on this server for this question. Use these facts when relevant: ${JSON.stringify({ ...weatherFacts(result), summary: result.plan.summary })}`;
   }
-  if (topic !== "allocation" && !plotId && !/\bcosts?\b|\btariff\b|\bprice\b|\bbreak[- ]?even\b|\ballocat\w*|\bwater plan\b|\bavailable (?:water|freshwater|supply)\b/i.test(question)) return "";
+  if (topic !== "allocation" && !plotId && !/تكلف|تكاليف|سعر|تعرفة|توزيع|تخصيص|خطة المياه|المياه المتاحة|\bcosts?\b|\btariff\b|\bprice\b|\bbreak[- ]?even\b|\ballocat\w*|\bwater plan\b|\bavailable (?:water|freshwater|supply)\b/i.test(question)) return "";
 
   const plan = calculateWaterPlan(data, scenario);
   const farm = plan.rows.find((row) => row.id === plotId);
@@ -74,13 +75,18 @@ export function GET() {
 }
 
 export async function POST(request) {
+<<<<<<< HEAD
   let question, topic, scenario, plotId, weather, lang;
+=======
+  let question, topic, scenario, plotId, weather, arabic;
+>>>>>>> 3f1c1b1 (merged value-per-cubic-metre branch)
   try {
     if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return json({ error: "Send a JSON question." }, 415);
     if (Number(request.headers.get("content-length")) > 4096) return json({ error: "Request is too large." }, 413);
     const text = await request.text();
     if (text.length > 4096) return json({ error: "Request is too large." }, 413);
     const input = JSON.parse(text);
+    arabic = input.lang === "ar";
     question = typeof input.question === "string" ? input.question.trim() : "";
     if (!question || question.length > 500) return json({ error: "Enter a question of up to 500 characters." }, 400);
     topic = typeof input.topic === "string" && Object.hasOwn(TOPICS, input.topic) ? input.topic : "";
@@ -98,8 +104,13 @@ export async function POST(request) {
   const context = (TOPICS[topic] ?? "") + planFacts(question, topic, scenario, plotId, weather) + (lang ? ` ${LANGUAGES[lang]}` : "");
   try {
     const message = await askGroq(key, {
+<<<<<<< HEAD
       messages: [{ role: "system", content: `${GUIDE}\n\n${context}` }, { role: "user", content: question }],
       max_completion_tokens: lang ? 700 : 350, // Arabic text takes more tokens for the same length
+=======
+      messages: [{ role: "system", content: `${guidePrompt(arabic)}\n\n${context}` }, { role: "user", content: question }],
+      max_completion_tokens: 350,
+>>>>>>> 3f1c1b1 (merged value-per-cubic-metre branch)
     }, AbortSignal.timeout(10000));
     const answer = typeof message.content === "string" ? message.content.trim() : "";
     if (!answer) return json({ error: "The guide returned no answer." }, 502);

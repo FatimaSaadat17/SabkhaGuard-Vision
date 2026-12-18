@@ -133,8 +133,10 @@
     event.preventDefault();
     const index = cardTabs.indexOf(event.currentTarget);
     let next = index;
-    if (event.key === "ArrowRight") next = (index + 1) % cardTabs.length;
-    if (event.key === "ArrowLeft") next = (index - 1 + cardTabs.length) % cardTabs.length;
+    const forward = document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+    if (event.key.startsWith("Arrow")) {
+      next = (index + (event.key === forward ? 1 : -1) + cardTabs.length) % cardTabs.length;
+    }
     if (event.key === "Home") next = 0;
     if (event.key === "End") next = cardTabs.length - 1;
     setCard(cardTabs[next].dataset.cardTarget, { focus: true, updateHash: true });

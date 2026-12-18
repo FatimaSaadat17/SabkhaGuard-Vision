@@ -80,12 +80,17 @@ if (!calm) {
     for (const node of [...heading.childNodes]) {
       if (node.nodeType === Node.TEXT_NODE) {
         if (!node.data.trim()) continue;
-        const pieces = document.createDocumentFragment();
-        for (const piece of node.data.split(/(\s+)/)) {
-          if (!piece) continue;
-          pieces.append(piece.trim() ? word(piece) : piece);
-        }
-        node.replaceWith(pieces);
+        // Keep the complete phrase available when the language changes.
+        const group = document.createElement('span');
+        group.dataset.original = '';
+        group.style.display = 'contents';
+        node.replaceWith(group);
+        const render = () => {
+          const parts = window.sabkhaLocale.text(node.data).split(/(\s+)/);
+          group.replaceChildren(...parts.map(part => part.trim() ? word(part) : part));
+        };
+        render();
+        window.addEventListener('sabkha:language', () => { index = 0; render(); });
       } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== 'BR') {
         const holder = word('');
         node.replaceWith(holder);

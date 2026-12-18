@@ -39,10 +39,10 @@ function toolResult(plan, weather) {
   };
 }
 
-async function runAgent(key, scenario, getPlan, getWeather) {
+async function runAgent(key, scenario, getPlan, getWeather, arabic) {
   const signal = AbortSignal.timeout(12000);
   const messages = [
-    { role: "system", content: "You coordinate a mock Liwa farm-water planning demo. Call the allocation tool for the selected scenario. The tool alone calculates quantities. Reply in valid JSON with a bullets array of exactly three brief strings. Explain the farm action, the effect on the water plan, and what to measure. Use plain English and leave out numbers because the dashboard supplies them. For rain, check soil moisture and drainage, keep roof water and field runoff separate, and explain a runoff protection option. Fertilizer nutrients can cause algal blooms. Pesticides pose a separate water-quality risk. The runoff diagram has no pollutant measurements. In dry mode, discuss root-zone moisture and drip scheduling, and keep assumed losses avoided separate from well water displaced by alternate sources. In humid mode, compare the chosen output with logged temperature, humidity, energy and delivered water. The manufacturer's maximum is a rating. Treat all weather results as examples." },
+    { role: "system", content: `You coordinate a mock Liwa farm-water planning demo. Call the allocation tool for the selected scenario. The tool alone calculates quantities. Reply in valid JSON with a bullets array of exactly three brief strings. Explain the farm action, the effect on the water plan, and what to measure. Use ${arabic ? "clear Modern Standard Arabic" : "plain English"} and leave out numbers because the dashboard supplies them. For rain, check soil moisture and drainage, keep roof water and field runoff separate, and explain a runoff protection option. Fertilizer nutrients can cause algal blooms. Pesticides pose a separate water-quality risk. The runoff diagram has no pollutant measurements. In dry mode, discuss root-zone moisture and drip scheduling, and keep assumed losses avoided separate from well water displaced by alternate sources. In humid mode, compare the chosen output with logged temperature, humidity, energy and delivered water. The manufacturer's maximum is a rating. Treat all weather results as examples.` },
     { role: "user", content: `Run the mock allocation and recommend next checks for this demo scenario: ${JSON.stringify(scenario)}` },
   ];
   const choice = await askGroq(key, {
@@ -73,7 +73,7 @@ export function GET() {
 }
 
 export async function POST(request) {
-  let scenario, weather, plotId;
+  let scenario, weather, plotId, arabic;
   try {
     if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
       return json({ error: "Send a JSON scenario." }, 415);
@@ -82,6 +82,7 @@ export async function POST(request) {
     const text = await request.text();
     if (text.length > 1024) return json({ error: "Scenario is too large." }, 413);
     const input = JSON.parse(text);
+    arabic = input.lang === "ar";
     scenario = validateScenario(input);
     weather = input.weather === undefined ? undefined : validateWeather(input.weather);
     plotId = typeof input.plotId === "string" && /^\d{4,9}$/.test(input.plotId) && data.farms.some(({ id }) => id === input.plotId)
@@ -97,7 +98,7 @@ export async function POST(request) {
   const key = process.env.GROQ_API_KEY?.trim();
   if (key && allowRequest(request)) {
     try {
-      const recommendations = await runAgent(key, scenario, getPlan, getWeather);
+      const recommendations = await runAgent(key, scenario, getPlan, getWeather, arabic);
       return json({ plan: getPlan(), recommendations, agent: "qwen", ...(weather ? { weather: weatherFacts(getWeather()) } : {}) });
     } catch {
       // Preserve the calculated plan when the provider is busy or a reply cannot be used.

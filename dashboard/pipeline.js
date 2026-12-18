@@ -605,7 +605,15 @@
   let hasAsked = false;
   let guideRevision = 0;
   function say(title, text, you = false) {
-    const message = el("div", { class: you ? "msg you" : "msg" }, title ? el("strong", { textContent: title }) : null, document.createTextNode(text));
+    const message = el("div", { class: you ? "msg you" : "msg" }, title ? el("strong", { textContent: title }) : null);
+    // Preserve visitor input and live responses verbatim, including across locale changes.
+    if (title === "You" || title === "Live AI answer") {
+      const original = el("span", { textContent: text, dir: "auto" });
+      original.dataset.original = "";
+      message.append(original);
+    } else {
+      for (const line of text.split("\n")) message.append(document.createTextNode(line + "\n"));
+    }
     $("chat").append(message);
     $("chat").scrollTop = you ? $("chat").scrollHeight : message.offsetTop - $("chat").offsetTop - 8;
     return message;
