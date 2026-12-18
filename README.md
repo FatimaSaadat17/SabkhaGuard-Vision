@@ -48,3 +48,4 @@ On Windows, use `py` in place of `python3`. If port 8000 is busy, use 3000 in th
 
 - [Dataset downloads and attribution](data/README.md)
 - [Technical guide, model results and deployment](docs/technical-guide.md)
+- [Arabic / RTL support: how it works and how to add strings](docs/arabic.md)

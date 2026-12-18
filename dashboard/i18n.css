@@ -1,0 +1,14 @@
+/* Language switch + Arabic typography. Layout mirroring lives in the *.rtl.css files. */
+@font-face { font-family: "Readex Pro"; font-style: normal; font-display: swap; font-weight: 160 700; src: url("assets/fonts/readex-pro-arabic.woff2") format("woff2-variations"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+
+.lang-toggle { min-height: 38px; padding: 6px 16px; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: 500 15px/1.2 "Readex Pro", "Segoe UI", Tahoma, sans-serif; cursor: pointer; white-space: nowrap; }
+.lang-toggle:hover, .lang-toggle:focus-visible { color: var(--lime, #c8fa9e); }
+
+/* Arabic letters join, so negative tracking and forced capitals break them. */
+html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after { letter-spacing: 0 !important; text-transform: none !important; }
+html[lang="ar"] body { font-family: "Readex Pro", "Segoe UI", Tahoma, system-ui, sans-serif; line-height: 1.7; }
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] .eyebrow { line-height: 1.3; }
+
+/* Maps, 3D scenes, charts and numbers keep their own left-to-right geometry. */
+html[dir="rtl"] canvas, html[dir="rtl"] .maplibregl-map, html[dir="rtl"] svg[role="img"], html[dir="rtl"] [data-scene],
+html[dir="rtl"] input[type="range"], html[dir="rtl"] table.numeric, html[dir="rtl"] .eco-scene { direction: ltr; }

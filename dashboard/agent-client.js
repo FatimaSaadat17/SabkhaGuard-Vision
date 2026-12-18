@@ -26,7 +26,7 @@
       const data = await request(13000, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...context, question })
+        body: JSON.stringify({ ...context, question, lang: document.documentElement.lang === "ar" ? "ar" : "en" })
       });
       const answer = typeof data.answer === "string" ? data.answer.trim() : "";
       if (!answer) {

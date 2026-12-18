@@ -56,3 +56,18 @@ test("the guide can explain the exact currently selected 3D scenario", async (t)
   assert.equal(response.status, 200);
   assert.match((await response.json()).answer, /mock target/);
 });
+
+test("Arabic visitors get an Arabic instruction and room for a longer answer", async (t) => {
+  setKey(t, "test-key");
+  let sent;
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    sent = JSON.parse(options.body);
+    return Response.json({ choices: [{ message: { content: "أهلاً!" } }] });
+  });
+  assert.equal((await POST(request({ question: "Hi", lang: "ar" }))).status, 200);
+  assert.match(sent.messages[0].content, /Modern Standard Arabic/);
+  assert.equal(sent.max_completion_tokens, 700);
+  assert.equal((await POST(request({ question: "Hi", lang: "fr" }))).status, 200);
+  assert.doesNotMatch(sent.messages[0].content, /Arabic/);
+  assert.equal(sent.max_completion_tokens, 350);
+});

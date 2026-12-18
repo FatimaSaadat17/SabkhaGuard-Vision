@@ -30,7 +30,6 @@ The guide uses the same `GROQ_API_KEY` as the pipeline agent. After deploying, o
 
 The 3D scene receives the calculated freshwater and well-water amounts for the selected mock plot. Amounts shown in the scene, table and CSV come from the optimizer. The chatbot can explain those results or answer general project questions. The pipeline agent runs a scenario and gives field-check recommendations.
 
-[Frontend and Claude handoff](claude-handoff.md)
 
 ## Download the dataset
 
