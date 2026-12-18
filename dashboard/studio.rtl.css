@@ -1,0 +1,733 @@
+/* SabkhaGuard studio layer.
+   One type system, one colour story and one set of components for every view, after
+   the team's reference site. It loads last and only restyles: the words and the
+   structure the scripts rely on stay as they are. */
+
+@font-face { font-family:"Inter Tight"; font-style:normal; font-weight:100 900; font-display:swap; src:url("assets/fonts/inter-tight-latin.woff2") format("woff2") }
+@font-face { font-family:"JetBrains Mono"; font-style:normal; font-weight:500; font-display:swap; src:url("assets/fonts/jetbrains-mono-latin-500.woff2") format("woff2") }
+
+:root {
+  --font:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  --deep:#06100a;
+  --moss:#11231a;
+  --paper:#f1f0eb;
+  --card:#fff;
+  --ink:#0e1c13;
+  --muted:#5a685f;
+  --lime-soft:#e7f8d4;
+  --hair:#0e1c1317;
+  --hair-strong:#0e1c1340;
+  --hair-dark:#ffffff1a;
+  --out:cubic-bezier(.16,1,.3,1);
+  --r-xl:24px;
+  --r-l:18px;
+  --r-m:12px;
+  --header:74px;
+  --hero-top:calc(var(--header) + clamp(76px,8.4vw,136px));
+  font-family:var(--font);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+body { background:var(--paper); color:var(--ink); font-family:var(--font) }
+::selection { color:var(--night); background:var(--lime) }
+:focus-visible { outline:2px solid var(--lime); outline-offset:3px }
+h1,h2,h3,h4 { font-family:var(--font); font-weight:500; text-wrap:balance }
+main h2 { font-size:clamp(36px,4.5vw,86px); line-height:.97; letter-spacing:-.048em }
+main h3 { font-size:clamp(23px,2vw,38px); line-height:1.04; letter-spacing:-.035em }
+main h4 { font-size:clamp(17px,1.25vw,21px); line-height:1.15; letter-spacing:-.02em }
+main p { text-wrap:pretty }
+
+/* Shared labels: a lime tag, a mono caption, and the outlined call to action */
+.tag,.farm-plan .farm-plan-label,.example-tag,.breadcrumb span,.continue>span,.dialog-kicker {
+  display:inline-block; width:fit-content; margin:0; padding:6px 8px 5px; border:0; border-radius:4px;
+  font:500 11.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase;
+  color:var(--night); background:var(--lime);
+}
+.cta {
+  display:inline-flex; align-items:center; gap:20px; padding:8px 16px 8px 8px;
+  border:1px solid #ffffff42; border-radius:8px; color:inherit; text-decoration:none;
+  font:500 12.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase;
+  transition:background .3s, border-color .3s;
+}
+.cta .arrow { width:28px; height:28px; border-radius:5px; background:var(--lime); color:var(--night); transition:transform .35s var(--out) }
+.cta:hover { background:#ffffff12; border-color:#ffffff8c }
+.cta:hover .arrow { transform:translateX(-3px) }
+.button {
+  min-height:46px; gap:12px; padding:10px 18px; border:1px solid transparent; border-radius:8px;
+  font:500 12.5px/1.1 var(--mono); letter-spacing:.02em; text-transform:uppercase;
+}
+.button-primary { color:var(--lime); background:var(--night) }
+.button-primary:hover { color:var(--lime); background:#1d3727 }
+.button-quiet { color:var(--ink); background:transparent; border-color:var(--hair-strong) }
+.button-quiet:hover { color:#fff; background:var(--ink); border-color:var(--ink) }
+.text-link {
+  display:inline-flex; align-items:center; gap:10px; margin-top:26px; padding-bottom:5px;
+  border-bottom:1px solid currentColor; color:var(--ink); text-decoration:none;
+  font:500 12.5px/1.2 var(--mono); letter-spacing:.02em; text-transform:uppercase;
+}
+.text-link::after { content:"→"; font-family:var(--font); transition:transform .3s var(--out) }
+.text-link[download]::after { content:"↓" }
+.text-link:hover::after { transform:translateX(-4px) }
+.text-link[download]:hover::after { transform:translateY(3px) }
+
+/* Header: clear over each dark opening, glass once the page moves, tucked away while reading down */
+.site-header { font:500 12px/1 var(--mono); letter-spacing:.02em; transition:background .35s, backdrop-filter .35s, box-shadow .35s, transform .5s var(--out) }
+.site-header-inner { height:var(--header) }
+.identity { font:600 clamp(21px,1.7vw,30px)/1 var(--font); letter-spacing:-.05em }
+body:not([data-view=story]) .site-header:not(.scrolled):not(:has(.open)) { background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none }
+.site-header.scrolled,body:not([data-view=story]) .site-header.scrolled,.site-header:has(.open) {
+  background:#08130cd6; backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:inset 0 -1px #ffffff14;
+}
+.site-header.tucked:not(:has(.open)) { transform:translateY(-102%) }
+#site-nav { gap:clamp(18px,2.2vw,40px) }
+#site-nav summary,#site-nav>a { transition:color .2s }
+#site-nav details div {
+  top:calc(100% + 6px); right:-16px; min-width:250px; padding:8px 16px;
+  background:#0d1b12f2; border:1px solid #ffffff17; border-radius:12px;
+  box-shadow:0 30px 60px #000a; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+}
+#site-nav details a { padding:14px 0; transition:color .2s, padding .3s var(--out) }
+#site-nav details a:hover { padding-right:6px }
+.site-header .ask { gap:14px; padding:7px 14px 7px 7px; border:1px solid #ffffff3d; border-radius:8px; transition:background .3s, border-color .3s }
+.site-header .ask:hover { color:#fff; background:#ffffff12; border-color:#ffffff8c }
+.site-header .ask .arrow { width:24px; height:24px; border-radius:5px; background:var(--lime); color:var(--night) }
+
+/* Every tool view opens on a dark band with the trail laid over it */
+[data-page]:not([data-page=story]) { position:relative; padding-top:0; background:var(--paper) }
+.breadcrumb {
+  position:absolute; z-index:6; top:calc(var(--header) + 22px); right:0; left:0;
+  display:flex; align-items:center; gap:16px; padding:0 var(--gutter);
+  background:none; color:#ffffffad; font:500 12px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase;
+}
+.breadcrumb a { color:inherit; text-decoration:none; transition:color .2s }
+.breadcrumb a:hover { color:#fff }
+.breadcrumb span { padding-right:8px }
+
+/* The way on: a photograph, the next step in lime, a ring that fills on hover */
+.continue {
+  position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) auto;
+  align-items:end; gap:clamp(22px,2.4vw,40px) 4vw; padding:clamp(110px,13vw,240px) var(--gutter) clamp(48px,5vw,88px);
+  background:var(--deep); color:var(--lime); text-decoration:none;
+  font:500 clamp(44px,7.2vw,148px)/.9 var(--font); letter-spacing:-.058em;
+}
+.continue::before {
+  content:""; position:absolute; inset:-14% 0; z-index:-2; background:url(assets/liwa-hero.webp) center/cover;
+  transform:translateY(calc(var(--shift,0) * 7%)) scale(1.04); transition:scale 1.4s var(--out);
+}
+.continue::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(-180deg,#06100af2 0%,#06100a99 46%,#06100af5 100%) }
+.continue span { grid-column:1/-1 }
+.continue i {
+  display:grid; place-items:center; width:clamp(58px,6.4vw,112px); height:clamp(58px,6.4vw,112px); margin:0 0 .06em;
+  border:1px solid #c5f49a8c; border-radius:50%; background:transparent; color:var(--lime);
+  font:300 clamp(24px,2.3vw,40px)/1 var(--font); transition:background .4s, color .4s, transform .5s var(--out);
+}
+.continue:hover i { background:var(--lime); color:var(--night); transform:translateX(-8px) }
+.continue:hover::before { scale:1.1 }
+[data-page=satellite] .continue::before,[data-page=mix] .continue::before,[data-page=results] .continue::before { background-image:url(assets/liwa-oasis.webp) }
+[data-page=plans] .continue::before,[data-page=atlas] .continue::before,[data-page=impact] .continue::before { background-image:url(assets/water.webp) }
+
+/* Footer: the trail of links, then the name at full width */
+.end { position:relative; isolation:isolate; overflow:hidden; background:var(--deep); color:#fff }
+.end::before { content:""; position:absolute; inset:-40px; z-index:-2; background:url(assets/liwa-oasis.webp) center 35%/cover; filter:blur(34px) saturate(.85); opacity:.5 }
+.end::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(-180deg,#06100a 0%,#06100ad9 38%,#06100a8c 100%) }
+.directory {
+  grid-template-columns:1.7fr 1fr 1.3fr auto; gap:36px 4vw; padding:clamp(64px,7vw,124px) var(--gutter) clamp(40px,4vw,64px);
+  background:none; border-bottom:1px solid #ffffff21;
+}
+.directory .identity { font-size:clamp(24px,1.9vw,34px) }
+.directory p { opacity:1; margin-top:24px; max-width:24ch; color:#fff; font-size:clamp(20px,1.55vw,28px); line-height:1.16; letter-spacing:-.03em }
+.directory h2 { opacity:1; margin-bottom:18px; color:#ffffff80; font:500 11.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.directory nav { gap:12px }
+.directory nav a,.directory>a { color:#fff; font:500 12.5px/1.35 var(--mono); letter-spacing:.02em; text-transform:uppercase; transition:color .2s }
+.directory nav a:hover,.directory>a:hover { color:var(--lime) }
+.wordmark {
+  margin:0; padding:clamp(18px,2vw,34px) var(--gutter) 0; color:var(--lime); white-space:nowrap; user-select:none;
+  font:500 clamp(60px,16.6vw,330px)/.78 var(--font); letter-spacing:-.068em; translate:0 var(--rise,0);
+}
+
+@media(max-width:760px) {
+  :root { --header:64px }
+  .directory { grid-template-columns:1fr 1fr }
+  .directory>div:first-child { grid-column:1/-1 }
+  .continue { grid-template-columns:1fr auto; font-size:clamp(38px,11vw,64px) }
+}
+
+/* ---------- Shared surfaces ---------- */
+.shell { width:min(1440px,calc(100% - 2 * var(--gutter))) }
+.section { padding-block:clamp(64px,8vw,150px) }
+.section-head p,.farms-lead>p,.card-intro { font-size:clamp(18px,1.45vw,26px); line-height:1.28; letter-spacing:-.022em }
+/* Folding rows: a hairline, a title and a plus that turns into a cross */
+main :is(.farm-plan-details,.alternatives,.wx-more,.journey-table,.runoff-more,.different,.formula,.wx-field-checks)>summary {
+  display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px 0; list-style:none; cursor:pointer;
+  font:500 clamp(17px,1.3vw,21px)/1.25 var(--font); letter-spacing:-.02em;
+}
+main :is(.farm-plan-details,.alternatives,.wx-more,.journey-table,.runoff-more,.different,.formula,.wx-field-checks)>summary::after {
+  content:"+"; display:grid; place-items:center; flex:none; width:34px; height:34px; border:1px solid currentColor; border-radius:50%;
+  font:300 22px/1 var(--font); opacity:.7; transition:transform .45s var(--out), background .3s, color .3s;
+}
+main details[open]>summary::after { transform:rotate(-45deg) }
+main details>summary:hover::after { opacity:1 }
+main :is(.formula,.wx-field-checks)>summary { padding:14px 0; font-size:16px }
+main :is(.formula,.wx-field-checks)>summary::after { width:26px; height:26px; font-size:18px }
+
+/* Sliders: a hairline track, an ink fill and a round thumb */
+input[type=range] { height:4px; background:linear-gradient(-90deg,var(--ink) var(--range,50%),#0e1c1324 var(--range,50%)) }
+input[type=range]::-webkit-slider-thumb { width:22px; height:22px; background:#fff; border:2px solid var(--ink); box-shadow:0 4px 14px #0e1c1338; transition:transform .2s }
+input[type=range]:active::-webkit-slider-thumb { transform:scale(1.15) }
+input[type=range]::-moz-range-thumb { width:18px; height:18px; background:#fff; border:2px solid var(--ink) }
+
+/* ---------- Satellite screening ---------- */
+[data-page=satellite] { background:#040805 }
+.observations article { padding-inline:var(--gutter) }
+.observations h2 { font-size:clamp(42px,5.4vw,104px); line-height:.94 }
+.observations p { color:#e6ede4 }
+.observations .tag { margin-bottom:30px }
+.observations .cta { margin-top:clamp(28px,3vw,52px) }
+
+/* ---------- Weather plans ---------- */
+.farm-plan .section-head {
+  position:relative; isolation:isolate; gap:18px; padding:var(--hero-top) var(--gutter) 0;
+  background:linear-gradient(-90deg,#06100af5 8%,#06100a99 52%,#06100a33),url(assets/liwa-oasis.webp) center 60%/cover;
+}
+.farm-plan .section-head::after { content:""; position:absolute; inset:auto 0 0; height:40%; z-index:-1; background:linear-gradient(0deg,#06100acc,transparent) }
+.farm-plan h2 { max-width:15ch; font-size:clamp(44px,6.2vw,118px); line-height:.93 }
+.farm-plan .farm-plan-label { margin:0 0 10px }
+#farm-plan-summary { max-width:34ch; font-size:clamp(19px,1.6vw,28px); line-height:1.25; letter-spacing:-.025em }
+.farm-plan .farm-plan-note { color:#ffffffa6; font:500 12px/1.4 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.plan-options {
+  margin-top:clamp(48px,6vw,110px); gap:0; overflow:hidden; border:1px solid #ffffff1f; border-bottom:0; border-radius:16px 16px 0 0;
+  background:#0a140dad; backdrop-filter:blur(18px) saturate(1.3); -webkit-backdrop-filter:blur(18px) saturate(1.3);
+}
+.plan-options button { position:relative; padding:clamp(20px,2vw,34px) clamp(18px,2vw,32px); color:#fff; transition:background .35s, color .35s }
+.plan-options button+button { border-right:1px solid #ffffff17 }
+.plan-options button:hover { background:#ffffff0f }
+.plan-options button[aria-pressed=true] { background:var(--lime); color:var(--night) }
+.plan-options strong { font-size:clamp(19px,1.7vw,30px) }
+.plan-options span { opacity:.8; font-size:15px }
+.farm-plan-stages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:clamp(40px,5vw,80px) 0 0; counter-reset:stage }
+.farm-plan-stages>li {
+  position:relative; display:flex; flex-direction:column; gap:14px; min-height:340px; padding:clamp(24px,2.4vw,40px);
+  background:var(--card); border:0; border-radius:var(--r-l); counter-increment:stage;
+}
+.farm-plan-stages>li::before {
+  content:counter(stage,decimal-leading-zero); position:absolute; top:clamp(24px,2.4vw,40px); left:clamp(24px,2.4vw,40px);
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--lime); color:var(--night); font:500 14px/1 var(--mono);
+}
+.farm-plan-stages>li>p { color:var(--muted); font:500 12px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.farm-plan-stages h3 { max-width:12ch; margin-top:auto; font-size:clamp(26px,2.3vw,42px) }
+.farm-plan-stages ul { padding:18px 0 0; margin:0; list-style:none; border-top:1px solid var(--hair); color:var(--muted); font-size:16px }
+.farm-plan-stages ul li { position:relative; padding-right:18px }
+.farm-plan-stages ul li::before { content:""; position:absolute; right:0; top:.6em; width:6px; height:6px; border-radius:50%; background:var(--ink) }
+.farm-plan>.shell>.cta { margin-top:40px; color:var(--ink); border-color:var(--hair-strong) }
+.farm-plan>.shell>.cta:hover { background:#0e1c130a; border-color:var(--ink) }
+.farm-plan-review { gap:16px }
+.farm-plan-review>section { padding:28px; background:var(--card); border-radius:var(--r-l) }
+.farm-plan-details>ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:16px 0; padding:0; list-style:none }
+.farm-plan-details>ul li { margin:0; padding:24px; background:var(--card); border-radius:var(--r-l); color:var(--muted) }
+.farm-plan-details>ul strong { display:block; margin-bottom:8px; color:var(--ink); font-size:19px; font-weight:500; letter-spacing:-.02em }
+.farm-plan-sources { color:var(--muted); font:500 12px/1.6 var(--mono); text-transform:uppercase }
+
+/* ---------- Soil and runoff ---------- */
+.problem { padding-top:var(--hero-top); background:var(--deep) }
+.problem-lead { align-items:end }
+.problem-lead h2 { font-size:clamp(44px,5.6vw,108px); line-height:.94 }
+.problem-stat { max-width:30ch; color:#d8e2d6; font-size:clamp(17px,1.3vw,22px); line-height:1.35 }
+.problem-stat strong { margin-bottom:14px; font-size:clamp(84px,11vw,220px); line-height:.82; font-weight:500; letter-spacing:-.065em; font-variation-settings:normal }
+.salt-cycle { gap:10px; counter-reset:cycle }
+.salt-cycle li,.salt-cycle li:last-child {
+  padding:22px 76px 22px 22px; border:1px solid #ffffff14; border-radius:var(--r-m); background:#ffffff06; transition:border-color .4s, background .4s;
+}
+.salt-cycle li::before { top:20px; right:20px; width:38px; height:38px; font:500 14px/1 var(--mono) }
+.salt-cycle .is-active { background:#c5f49a12; border-color:#c5f49a66 }
+.salt-cycle strong { font-size:clamp(18px,1.4vw,24px); font-weight:500; letter-spacing:-.02em }
+.salt-cycle span { color:#b9c8bb }
+.eco-risks { padding-top:clamp(48px,5vw,90px); gap:16px }
+.eco-risks figure { overflow:hidden; padding:clamp(18px,2vw,30px); border:1px solid #ffffff14; border-radius:var(--r-xl); background:linear-gradient(-160deg,#ffffff0d,#ffffff03) }
+.eco-risks figcaption { margin-top:8px }
+.eco-risks h3 { font-size:clamp(28px,2.6vw,48px) }
+.eco-risks p { color:#bccabe }
+.honest-note { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:20px 5vw; padding:clamp(28px,3vw,48px); border:1px solid #c5f49a4d; border-radius:var(--r-xl); background:#c5f49a0b }
+.honest-note h3 { font-size:clamp(24px,2.2vw,40px) }
+.honest-note p { font-size:clamp(17px,1.3vw,22px); line-height:1.35; color:#e3ebe1 }
+
+/* ---------- Farm risk map ---------- */
+.map-section { padding-top:var(--hero-top); padding-bottom:clamp(56px,6vw,110px); background:var(--deep); color:#fff }
+.map-section .section-head { margin-bottom:clamp(36px,4vw,64px) }
+.map-section .section-head h2 { font-size:clamp(44px,5.6vw,108px); line-height:.94 }
+.map-section .section-head p { color:#c9d5c7 }
+.map-stage { margin-inline:0; padding:0 clamp(14px,1.6vw,24px) clamp(14px,1.6vw,24px); border:1px solid #ffffff17; border-radius:var(--r-xl); background:linear-gradient(-160deg,#13261a,#0a150e) }
+.map-toolbar { padding:clamp(16px,1.6vw,24px) 0 }
+.map-title strong { font-size:20px; font-weight:500; letter-spacing:-.02em }
+.map-title small { font:500 11.5px/1.5 var(--mono); text-transform:uppercase; letter-spacing:.02em }
+.layer-switcher { gap:4px; padding:4px; border-radius:999px; background:#ffffff12 }
+.layer-switcher button { min-height:36px; padding:6px 16px; border-radius:999px; font:500 12px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.layer-switcher button[aria-pressed=true] { color:var(--night); background:var(--lime) }
+.map-viewport { border-radius:var(--r-l) }
+.map-hud button { min-height:34px; padding:6px 12px; border:1px solid #ffffff26; border-radius:999px; background:#08120bcc; font:500 11.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase; backdrop-filter:blur(10px) }
+.map-hud button:hover,.map-hud button[aria-pressed=true] { color:var(--night); background:var(--lime); border-color:var(--lime) }
+.map-coordinate { border-radius:6px; font:500 11px/1 var(--mono) }
+.map-legend { padding:18px clamp(18px,2vw,32px) 0 0 }
+.map-legend h3 { font-size:clamp(22px,1.8vw,30px) }
+.map-legend li { font-size:15px }
+.map-legend li strong { font:500 15px/1 var(--mono) }
+.map-meta { color:#b7c4b6; font-size:15px; line-height:1.45 }
+.plot-card { border-radius:var(--r-m); box-shadow:0 30px 60px #0008 }
+.farms-section { background:var(--paper) }
+.farms-lead h2 { font-size:clamp(40px,4.6vw,88px); line-height:.95 }
+.farms-lead>p { color:var(--muted) }
+.farm-terrain { padding:12px; border-radius:var(--r-l); background:var(--card) }
+.farm-facts div { padding:16px 0 }
+.farm-facts dd { color:var(--ink); font:500 clamp(20px,1.6vw,28px)/1 var(--font); letter-spacing:-.03em }
+.farm-list { overflow:hidden; padding:8px clamp(16px,2vw,32px); border-radius:var(--r-xl); background:var(--card) }
+.farm-card,.list-more { padding:22px 0; background:none; border:0; border-top:1px solid var(--hair); border-radius:0; transition:padding .4s var(--out), background .3s }
+.farm-list>:first-child { border-top:0 }
+.farm-card:hover,.list-more:hover { padding-right:10px; background:none }
+.farm-rank { width:46px; height:46px; font:500 14px/1 var(--mono) }
+.farm-main strong { font-size:clamp(20px,1.6vw,26px) }
+.farm-main small { color:var(--muted); font-size:14px }
+.farm-risk strong { color:#a8452c; font:500 clamp(18px,1.4vw,24px)/1.1 var(--font); letter-spacing:-.02em }
+.farm-risk small { font:500 11px/1.6 var(--mono); text-transform:uppercase; letter-spacing:.02em }
+.list-more { color:var(--muted); font:500 12.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.list-more strong { color:var(--ink) }
+.visit { margin-top:clamp(64px,7vw,128px); padding-top:0; border:0 }
+.visit h3 { font-size:clamp(32px,3.4vw,64px); letter-spacing:-.045em }
+.visit-checks { gap:16px; margin:clamp(28px,3vw,48px) 0 32px }
+.visit-checks li { gap:10px; min-height:230px; padding:clamp(24px,2.4vw,36px); padding-top:96px; border-radius:var(--r-l); background:var(--card) }
+.visit-checks li::before { top:clamp(24px,2.4vw,36px); right:clamp(24px,2.4vw,36px); width:44px; height:44px; font:500 14px/1 var(--mono); content:counter(visit,decimal-leading-zero) }
+.visit-checks strong { font-size:clamp(20px,1.6vw,27px); font-weight:500; letter-spacing:-.025em; line-height:1.1 }
+.visit-checks span { font-size:16px }
+
+/* ---------- Water calculator ---------- */
+.blend-intro { padding:var(--hero-top) var(--gutter) clamp(56px,6vw,110px); background:radial-gradient(ellipse at 25% 55%,#1d3a26,transparent 62%),var(--deep) }
+.blend-intro .section-head h2 { font-size:clamp(46px,6.2vw,118px); line-height:.93 }
+.blend-intro .section-head p { color:#cfdacd }
+.eco-air figcaption { color:#a9b8ab; font-size:14px }
+.salt-scale { margin:clamp(48px,5vw,90px) 0 24px; padding:20px 24px; border-radius:var(--r-m); background:var(--card); color:var(--muted); font-size:16px }
+.salt-scale strong { color:var(--ink); font-weight:500 }
+.blend-lab { gap:16px; align-items:stretch; background:none; border:0; overflow:visible }
+.lab-controls { gap:26px; padding:clamp(26px,3vw,48px); border:0; border-radius:var(--r-xl); background:var(--card) }
+.range-control>span { font-size:17px; letter-spacing:-.01em }
+.range-control output { color:var(--ink); font:500 15px/1 var(--mono) }
+.hazard { border-radius:4px; font:500 11px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase; padding:6px 8px 5px }
+.lab-result { justify-content:center; padding:clamp(28px,3.4vw,56px); border-radius:var(--r-xl); background:linear-gradient(-160deg,#0b1f14d9,#06100af7),url(assets/water.webp) center/cover }
+.result-label { font:500 12px/1.4 var(--mono); letter-spacing:.02em; text-transform:uppercase; color:#ffffffb3 }
+.result-value { margin:14px 0 18px; font-size:clamp(64px,20cqi,150px); font-weight:400; line-height:.85; letter-spacing:-.065em }
+.mix-bar { height:10px; margin-top:28px; background:#ffffff1f }
+.mix-bar i { background:var(--lime) }
+.mix-bar b { background:#e0a462 }
+.volume-grid { gap:24px; margin-top:24px; padding-top:20px; border-top:1px solid #ffffff1f }
+.volume-grid span,.volume-grid small { font:500 11.5px/1.5 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.volume-grid strong { margin:8px 0 2px; font:500 clamp(30px,3vw,52px)/1 var(--font); letter-spacing:-.04em }
+.reality-block { margin-top:clamp(64px,7vw,130px) }
+.reality-block>h3 { font-size:clamp(32px,3.4vw,64px); letter-spacing:-.045em }
+.reality { gap:16px; margin-top:28px }
+.reality div,.reality>div { padding:clamp(24px,2.4vw,36px); border:0; border-radius:var(--r-l); background:var(--card) }
+.reality dt { font:500 12px/1.4 var(--mono); letter-spacing:.02em; text-transform:uppercase; color:var(--muted) }
+.reality dd { margin:20px 0 10px; color:var(--ink); font-size:clamp(46px,5vw,96px); font-weight:500; line-height:.9; letter-spacing:-.06em }
+.reality small { font-size:14px }
+.fix-list { gap:12px }
+.scene-block { margin-top:clamp(56px,6vw,110px); padding:clamp(28px,3vw,56px) var(--gutter); background:radial-gradient(ellipse at 30% 50%,#1b3624,transparent 65%),var(--deep) }
+.scene-copy h3 { font-size:clamp(32px,3.2vw,60px); letter-spacing:-.045em }
+.scene-copy p { color:#bfcdbf; font-size:18px }
+.before-trying { align-items:start; margin-top:clamp(56px,6vw,110px); padding:clamp(28px,3vw,48px); border:0; border-radius:var(--r-xl); background:var(--card) }
+.before-trying h3 { font-size:clamp(28px,2.6vw,48px) }
+.before-trying ul { gap:14px 40px; padding:0; list-style:none; color:var(--muted); font-size:17px }
+.before-trying li { position:relative; padding:14px 0 0 0; border-top:1px solid var(--hair) }
+
+/* ---------- 3D water allocation ---------- */
+.journey { padding:var(--hero-top) var(--gutter) clamp(64px,6vw,110px); background:radial-gradient(ellipse at 20% 0%,#173323,transparent 55%),var(--deep) }
+.journey[data-weather=humid] { background:radial-gradient(ellipse at 20% 0%,#14403a,transparent 55%),#061512 }
+.journey[data-weather=rain] { background:radial-gradient(ellipse at 20% 0%,#163a55,transparent 55%),#061019 }
+.journey-head h2 { font-size:clamp(46px,6.2vw,118px); line-height:.93 }
+.journey-head p { color:#cbd7cb; font-size:clamp(17px,1.3vw,21px) }
+.journey-head button,.journey-stages button,.journey-controls button,.alloc-actions button,.journey-download,.wx-basis-options button {
+  min-height:38px; padding:9px 14px; border:1px solid #ffffff2e; border-radius:999px; background:transparent; color:#fff;
+  font:500 11.5px/1.15 var(--mono); letter-spacing:.02em; text-transform:uppercase; transition:background .3s, border-color .3s, color .3s;
+}
+.journey-head button:hover:not(:disabled),.journey-stages button:hover,.journey-controls button:hover,.alloc-actions button:hover:not(:disabled) { border-color:#ffffffa6; background:#ffffff0d }
+.journey-head [aria-pressed=true],.journey-stages button[aria-current=true],#journey-play,#alloc-run { color:var(--night); background:var(--spring-light,var(--lime)); border-color:transparent }
+.weather-switch span { color:#ffffff99; font:500 11.5px/1 var(--mono); letter-spacing:.02em }
+.weather-result { border-color:#ffffff1a }
+.weather-result h4 { font-size:clamp(22px,1.8vw,32px); letter-spacing:-.03em }
+.weather-result .wx-result { font-size:clamp(19px,1.5vw,26px); line-height:1.25 }
+.journey-scene { border:1px solid #ffffff17; border-radius:var(--r-l) }
+.journey-panel { padding:clamp(20px,1.8vw,28px); border:1px solid #ffffff17; border-radius:var(--r-l); background:#ffffff07 }
+.journey-panel small { font:500 11.5px/1.4 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.journey-panel h4 { font-size:clamp(24px,2vw,34px) }
+.journey-panel dt { font:500 10.5px/1.4 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.journey-panel dd { font-size:17px; font-weight:500 }
+.wx-action { padding:clamp(22px,2.4vw,36px); border:1px solid #ffffff1c; border-radius:var(--r-l); background:#ffffff08 }
+.wx-action h4 { font-size:clamp(20px,1.6vw,28px); letter-spacing:-.025em }
+.alloc-col { padding:clamp(22px,2vw,30px); border:1px solid #ffffff17; border-radius:var(--r-l); background:#ffffff06 }
+.alloc-col h4 { font-size:clamp(22px,1.8vw,30px) }
+.alloc-col input[type=number],.alloc-col select { min-height:44px; border-radius:8px; font-size:15px }
+.journey input[type=range] { background:linear-gradient(-90deg,var(--spring-light,var(--lime)) var(--range,50%),#ffffff26 var(--range,50%)) }
+.journey input[type=range]::-webkit-slider-thumb { border-color:var(--spring-light,var(--lime)); background:var(--night) }
+.journey-table table { font-size:14px }
+.journey-table th { font:500 11px/1.3 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+
+/* ---------- Impact ---------- */
+.benefits { padding-top:0; background:var(--paper) }
+.benefits .section-head {
+  margin:0 calc(50% - 50vw) clamp(40px,4vw,72px); padding:var(--hero-top) calc(50vw - 50%) clamp(56px,6vw,110px);
+  background:radial-gradient(ellipse at 15% 30%,#1d3a26,transparent 60%),var(--deep); color:#fff; align-items:end;
+}
+.benefits .section-head h2 { font-size:clamp(46px,6.2vw,118px); line-height:.93 }
+.benefits .section-head p { color:#c9d5c7 }
+.topics { gap:0; overflow:hidden; border-radius:var(--r-l); background:var(--card) }
+.topics button { padding:20px; border-top:1px solid var(--hair); font:500 12.5px/1.2 var(--mono); letter-spacing:.02em; text-transform:uppercase; transition:background .3s, padding .4s var(--out) }
+.topics button:first-child { border-top:0 }
+.topics button:hover { padding-right:26px }
+.topics button[aria-selected=true] { background:var(--lime); color:var(--night) }
+.report { gap:30px }
+.report::before { height:clamp(200px,24vw,420px); border-radius:var(--r-xl) }
+.report h3 { font-size:clamp(36px,4vw,76px); line-height:.95; letter-spacing:-.05em }
+.report .card-intro { color:var(--muted) }
+.two-col,.three-col,.chart-pair { gap:16px }
+.two-col section,.three-col section,.report .mini-chart,.report .slider-grid,.report .kpis div,.report .plain-steps,.visitor-loop li {
+  padding:clamp(22px,2vw,30px); border:0; border-radius:var(--r-l); background:var(--card);
+}
+.report h4 { font-size:clamp(20px,1.6vw,26px) }
+.two-col ul,.three-col p { color:var(--muted); font-size:16px }
+.report .kpis { gap:16px }
+.kpis dt { font:500 11.5px/1.4 var(--mono); letter-spacing:.02em; text-transform:uppercase; color:var(--muted) }
+.kpis dd { color:var(--ink) }
+.visitor-loop { gap:12px }
+.visitor-loop li { padding-right:clamp(22px,2vw,30px); padding-top:78px }
+.visitor-loop li::before { top:24px; right:clamp(22px,2vw,30px); width:36px; height:36px; font:500 13px/1 var(--mono); content:counter(loop,decimal-leading-zero) }
+.mini-chart figcaption { font:500 12px/1.4 var(--mono); letter-spacing:.02em; text-transform:uppercase; color:var(--muted) }
+.different { margin:0 var(--gutter) clamp(56px,6vw,110px); border-top:1px solid var(--hair-strong) }
+.compare { gap:16px }
+.compare div { padding:28px; border:0; border-radius:var(--r-l); background:var(--card) }
+.compare dt { font-size:22px; font-weight:500; letter-spacing:-.03em }
+.compare .compare-us { background:var(--night) }
+.compare .compare-us dt { color:var(--lime) }
+
+/* ---------- Model results ---------- */
+.experts-body { padding-top:0 }
+.evidence-intro {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,38%); gap:24px 6vw; align-items:end;
+  margin:0 calc(50% - 50vw) clamp(24px,3vw,48px); padding:var(--hero-top) calc(50vw - 50%) clamp(56px,6vw,110px);
+  background:radial-gradient(ellipse at 20% 40%,#1d3a26,transparent 60%),var(--deep); color:#fff;
+}
+.evidence-intro h2 { font-size:clamp(46px,6.2vw,118px); line-height:.93 }
+.evidence-intro p { color:#c9d5c7; font-size:clamp(18px,1.45vw,26px); line-height:1.28; letter-spacing:-.022em }
+.kpis { gap:16px }
+.kpis div,.model-scoreboard div,.metric-strip div { padding:clamp(22px,2.2vw,34px); border:0; border-radius:var(--r-l); background:var(--card) }
+.model-scoreboard dd { margin-top:18px; font-size:clamp(46px,4.6vw,88px); line-height:.9; letter-spacing:-.06em }
+.model-scoreboard small { margin-top:12px; font-size:14px }
+.metric-strip { gap:0; overflow:hidden; border-radius:var(--r-l); background:var(--card) }
+.metric-strip div { border-radius:0; border-right:1px solid var(--hair) }
+.metric-strip div:first-child { border-right:0 }
+.metric-strip dd { margin-top:12px; font-size:clamp(24px,2vw,38px); letter-spacing:-.04em }
+.chart-grid { gap:16px }
+.chart-grid .mini-chart { padding:clamp(20px,2vw,30px); border:0; border-radius:var(--r-xl); background:var(--card) }
+.later-section h2 { margin-top:clamp(40px,4vw,80px); font-size:clamp(40px,4.8vw,92px) }
+.later-list { display:grid; gap:12px }
+.later-list article { padding:clamp(24px,2.4vw,36px); border:0; border-radius:var(--r-l); background:var(--card) }
+.later-list h3 { font-size:clamp(22px,2vw,34px) }
+.status { padding:6px 8px 5px; border-radius:4px; font:500 11px/1.3 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.status { background:var(--lime-soft); color:var(--night) }
+
+/* Scroll-linked lift from the old theme gives way to the motion in motion.js */
+.later-list article,.farm-plan-stages>li,.visit,.mini-chart,.eco-risks figure,.reality div { animation:none }
+
+/* ---------- Guide and farm details ---------- */
+.guide-drawer { padding:28px; background:var(--paper); box-shadow:30px 0 80px #0006 }
+.agent-head h2 { font-size:clamp(30px,2.4vw,40px); letter-spacing:-.045em }
+.agent-connection { font:500 11.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.agent-context { border-radius:var(--r-l); background:var(--night) }
+.prompt-chips button { padding:14px 0; border-top:1px solid var(--hair); font-size:16px }
+.agent-form input,.agent-form button { min-height:48px; border-radius:10px }
+.agent-form button { background:var(--night); color:var(--lime); font:500 12.5px/1 var(--mono); text-transform:uppercase }
+.guide-close,.dialog-close { min-height:38px; padding:6px 14px; border:1px solid var(--hair-strong); border-radius:999px; font:500 11.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.plot-dialog { padding:clamp(24px,3vw,40px); border-radius:var(--r-xl); background:var(--paper); box-shadow:0 40px 100px #000a }
+.plot-dialog h2 { margin-top:16px; font-size:clamp(34px,3vw,52px); letter-spacing:-.045em }
+.dialog-metrics div { border-radius:var(--r-m); background:var(--card) }
+.dialog-metrics dt { font:500 11px/1.4 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.dialog-metrics dd { font-size:20px; font-weight:500 }
+
+@media(max-width:1040px) {
+  .farm-plan-stages,.farm-plan-details>ul { grid-template-columns:1fr }
+  .farm-plan-stages>li { min-height:0 }
+  .evidence-intro { grid-template-columns:1fr }
+  .honest-note { grid-template-columns:1fr }
+  .map-legend { padding-right:0 }
+  .metric-strip div:nth-child(odd) { border-right:0 }
+  .metric-strip div { border-top:1px solid var(--hair) }
+}
+@media(max-width:760px) {
+  .visit-checks li { min-height:0 }
+  .breadcrumb { top:calc(var(--header) + 14px); gap:12px }
+  .plan-options { border-radius:12px 12px 0 0 }
+  .lab-result,.lab-controls,.before-trying,.map-stage { border-radius:var(--r-l) }
+  .farm-list { padding-inline:16px }
+}
+
+/* ---------- Fixes after the first pass ---------- */
+.section.farm-plan,.section.blend-section,.section.benefits { padding-top:0 }
+[data-page]:not([data-page=story]) { overflow-wrap:break-word }
+main details>summary { color:inherit }
+.later-list { display:grid; grid-template-columns:1fr; gap:12px }
+.later-list article { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.62fr); gap:12px 4vw; align-items:start }
+.later-list article p { font-size:17px }
+.later-list .status { justify-self:start; margin:0 }
+.farm-plan-stages ul { align-self:stretch; width:100% }
+@media(max-width:1040px) { .later-list article { grid-template-columns:1fr } }
+
+/* ---------- Motion (motion.js adds .js-motion, .rise and .in) ---------- */
+html.lenis,html.lenis body { height:auto }
+html.lenis-smooth { scroll-behavior:auto !important }
+html.lenis-stopped { overflow:clip }
+.js-motion main h2 .w { display:inline-block; overflow:hidden; vertical-align:top; padding:.08em 0 .14em .07em; margin:-.08em 0 -.14em -.07em }
+.js-motion main h2 .w>span { display:inline-block; transform:translateY(112%); transition:transform 1.1s var(--out) calc(var(--i,0) * 42ms) }
+.js-motion main h2.in .w>span { transform:none }
+.js-motion .rise { opacity:0; translate:0 42px; transition:opacity .9s var(--out) var(--d,0ms), translate 1.2s var(--out) var(--d,0ms) }
+.js-motion .rise.in { opacity:1; translate:none }
+main :is(.farm-plan-details,.alternatives,.wx-more,.journey-table,.runoff-more,.different,.formula,.wx-field-checks)>summary { color:inherit }
+
+/* The island hands over to the footer, so the opening ends on the name as well */
+body[data-view=story] .end { display:block }
+
+/* White cards lift a little under the pointer */
+@media(hover:hover) {
+  :is(.farm-plan-stages>li,.visit-checks li,.reality>div,.model-scoreboard>div,.later-list article,.two-col section,.three-col section,.compare div,.chart-grid .mini-chart) { transition:transform .6s var(--out), box-shadow .6s var(--out) }
+  :is(.farm-plan-stages>li,.visit-checks li,.reality>div,.model-scoreboard>div,.later-list article,.two-col section,.three-col section,.compare div,.chart-grid .mini-chart):hover { transform:translateY(-4px); box-shadow:0 34px 60px -34px #0e1c1366 }
+}
+
+/* The next step's words, once motion.js wraps them */
+.continue>.next-line { display:block; padding:0; border-radius:0; background:none; color:inherit; font:inherit; letter-spacing:inherit; text-transform:none }
+.continue .next-line .w,.continue .next-line .w>span { font:inherit; letter-spacing:inherit; text-transform:none }
+.js-motion .continue .w { display:inline-block; overflow:hidden; vertical-align:top; padding:.08em 0 .14em .07em; margin:-.08em 0 -.14em -.07em }
+.js-motion .continue .w>span { display:inline-block; transform:translateY(112%); transition:transform 1.1s var(--out) calc(var(--i,0) * 50ms) }
+.js-motion .continue .next-line.in .w>span { transform:none }
+
+@media(max-width:760px) { .model-scoreboard dd { font-size:clamp(34px,9.6vw,60px); white-space:nowrap } }
+.continue>.next-line { grid-column:1 }
+/* Inter Tight is already narrow: open the tightest settings a touch */
+.narrative :is(h1,h2) { letter-spacing:-.062em }
+.continue { letter-spacing:-.05em }
+/* Focus rings: ink on the light pages, lime on the dark bands */
+[data-page]:not([data-page=story]) :focus-visible { outline:2px solid var(--ink); outline-offset:3px }
+:is(.problem,.map-section,.journey,.blend-intro,.scene-block,.orbit,.continue,.end,.site-header,.breadcrumb,.farm-plan .section-head,.benefits .section-head,.evidence-intro,.lab-result,.compare-us) :focus-visible,.continue:focus-visible { outline-color:var(--lime) }
+/* The survey figure breaks only between words, and the name in the footer keeps its feet */
+.problem-stat { max-width:none }
+.problem-stat strong { overflow-wrap:normal; font-size:clamp(68px,9.4vw,190px) }
+.wordmark { padding-bottom:clamp(10px,1.4vw,26px) }
+
+/* ---------- Homepage, after the island ---------- */
+body[data-view=story] .site-header.past-island:not(:has(.open)) {
+  background:#08130cd6; backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:inset 0 -1px #ffffff14;
+}
+[data-page=story] { background:var(--paper) }
+[data-page=story] .continue::before { background-image:url(assets/liwa-oasis.webp) }
+
+/* The problem: a photograph under mist, the survey figure and the four steps */
+.home-salt {
+  position:relative; isolation:isolate; overflow:hidden; display:grid; gap:clamp(56px,7vw,130px);
+  padding:clamp(120px,13vw,240px) var(--gutter) clamp(36px,3.4vw,60px); background:#07150e; color:#fff;
+}
+.home-salt::before { content:""; position:absolute; inset:-12% 0; z-index:-2; background:url(assets/liwa-hero.webp) center 40%/cover; transform:translateY(calc(var(--shift,0) * 9%)) scale(1.05) }
+.home-salt::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(-180deg,#07150e 0%,#07150ecc 16%,#07150e59 46%,#07150ed9 82%,#07150e 100%) }
+.home-salt-copy { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:26px 6vw; align-items:end }
+.home-salt-copy .tag { grid-column:1/-1 }
+.home-salt h2 { font-size:clamp(46px,6.4vw,124px); line-height:.92 }
+.home-stat { max-width:36ch; color:#e1e9de; font-size:clamp(17px,1.3vw,22px); line-height:1.35 }
+.home-stat strong { display:block; margin-bottom:14px; color:var(--lime); font-size:clamp(64px,7.6vw,156px); font-weight:500; line-height:.84; letter-spacing:-.062em; white-space:nowrap }
+.home-salt .cta { grid-column:1; justify-self:start }
+.home-cycle { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0; padding:0; list-style:none; counter-reset:homecycle }
+.home-cycle li {
+  display:flex; flex-direction:column; gap:10px; min-height:clamp(200px,17vw,270px); padding:clamp(20px,1.8vw,28px);
+  border:1px solid #ffffff24; border-radius:var(--r-l); background:#09160ea6; counter-increment:homecycle;
+  backdrop-filter:blur(18px) saturate(1.3); -webkit-backdrop-filter:blur(18px) saturate(1.3);
+}
+.home-cycle li::before {
+  content:counter(homecycle,decimal-leading-zero); display:grid; place-items:center; width:40px; height:40px; margin-bottom:auto;
+  border-radius:50%; background:var(--lime); color:var(--night); font:500 13px/1 var(--mono);
+}
+.home-cycle strong { margin-top:26px; font-size:clamp(20px,1.6vw,27px); font-weight:500; line-height:1.08; letter-spacing:-.03em }
+.home-cycle span { color:#c7d3c5; font-size:15.5px; line-height:1.4 }
+
+/* The four tools, as photograph cards */
+.home-tools { padding:clamp(88px,10vw,180px) var(--gutter); background:var(--paper) }
+.home-tools-head { display:grid; justify-items:start; gap:30px; margin-bottom:clamp(44px,5vw,92px) }
+.home-tools h2 { max-width:30ch; font-size:clamp(30px,3.5vw,66px); line-height:1.02; letter-spacing:-.042em }
+.home-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.home-card {
+  position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:14px;
+  min-height:clamp(360px,36vw,600px); padding:clamp(24px,2.4vw,40px); border-radius:var(--r-xl); background:#0d1b12; color:#fff; text-decoration:none;
+}
+.home-card::before { content:""; position:absolute; inset:0; z-index:-2; background:center/cover no-repeat; transition:scale 1.4s var(--out) }
+.home-card::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(-180deg,#06100a73 0%,#06100a00 34%,#06100ae0 100%) }
+.home-card:hover::before { scale:1.06 }
+.card-map::before { background-image:url(assets/geo/satellite.webp) }
+.card-plans::before { background-image:url(assets/liwa-oasis.webp) }
+.card-mix::before { background-image:url(assets/water.webp) }
+.card-water::before { background:url(assets/descent/40.webp) 50% 38%/82% auto no-repeat,radial-gradient(ellipse at 50% 40%,#2c4f2f,#0b1a10 70%) }
+.home-card small { position:absolute; top:clamp(24px,2.4vw,40px); right:clamp(24px,2.4vw,40px); font:500 12px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.home-card small::before { content:"[" }
+.home-card small::after { content:"]" }
+.home-card i {
+  position:absolute; top:clamp(18px,1.9vw,32px); left:clamp(18px,1.9vw,32px); display:grid; place-items:center; width:36px; height:36px;
+  border-radius:50%; background:var(--lime); color:var(--night); font:400 18px/1 var(--font); font-style:normal; transition:transform .5s var(--out);
+}
+.home-card:hover i { transform:rotate(45deg) }
+.home-card strong { max-width:17ch; font-size:clamp(28px,2.6vw,48px); font-weight:500; line-height:.98; letter-spacing:-.04em }
+.home-card span { max-width:44ch; color:#ffffffd1; font-size:16px; line-height:1.4 }
+
+/* The technology: a scan line reads the satellite picture as the page passes */
+.home-tech { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); gap:clamp(40px,4vw,76px) 5vw; align-items:center; padding:clamp(96px,10vw,190px) var(--gutter); background:#040805; color:#fff }
+.home-tech-copy { display:grid; justify-items:start; gap:26px }
+.home-tech-copy h2 { font-size:clamp(42px,5.2vw,100px); line-height:.94 }
+.home-tech-copy p:not(.tag) { max-width:30ch; color:#d6dfd4; font-size:clamp(18px,1.5vw,26px); line-height:1.26; letter-spacing:-.022em }
+.home-tech-copy .cta { margin-top:6px }
+.home-scan { --scan:.55; position:relative; margin:0; overflow:hidden; aspect-ratio:2256/1111; border:1px solid #ffffff1c; border-radius:var(--r-xl); background:#000 }
+.home-scan img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.home-scan-flags { clip-path:inset(0 calc(100% - var(--scan) * 100%) 0 0) }
+.home-scan-line { position:absolute; top:0; bottom:0; right:calc(var(--scan) * 100%); width:2px; margin-right:-1px; background:#eaffdb; box-shadow:0 0 22px 4px #c5f49a8c; opacity:calc(1 - var(--scan) * var(--scan) * var(--scan)) }
+.home-scan figcaption { position:absolute; inset:16px 16px auto; display:flex; justify-content:space-between; gap:12px; font:500 11.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.home-scan figcaption span { padding:6px 8px 5px; border-radius:4px; background:#06100acc; color:#fff }
+.home-scan figcaption span+span { background:var(--lime); color:var(--night) }
+.home-figures { grid-column:1/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0 }
+.home-figures div { padding:clamp(22px,2.2vw,34px); border:1px solid #ffffff17; border-radius:var(--r-l); background:#ffffff06 }
+.home-figures dt { color:#ffffff8f; font:500 11.5px/1.4 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+.home-figures dd { margin:24px 0 0; font:500 clamp(40px,4.2vw,80px)/.9 var(--font); letter-spacing:-.055em; white-space:nowrap }
+.home-figures div:first-child dd { color:var(--lime) }
+.home-figures small { display:block; margin-top:12px; color:#ffffff99; font-size:14px }
+.home-shortlist { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px 6vw; align-items:end; margin-top:clamp(24px,3vw,56px); padding-top:clamp(48px,5vw,90px); border-top:1px solid #ffffff1c }
+.home-shortlist>div { display:grid; justify-items:start; gap:22px }
+.home-shortlist h3 { font-size:clamp(38px,4.2vw,80px); line-height:.95; letter-spacing:-.05em }
+.home-shortlist p:not(.tag) { max-width:42ch; color:#cdd8cb; font-size:18px; line-height:1.4 }
+.home-shortlist dl { margin:0 }
+.home-shortlist dl div { display:flex; justify-content:space-between; align-items:baseline; gap:20px; padding:18px 0; border-top:1px solid #ffffff1c }
+.home-shortlist dt { color:#c3cec1; font-size:15px }
+.home-shortlist dd { margin:0; font:500 clamp(22px,1.9vw,32px)/1 var(--font); letter-spacing:-.03em; white-space:nowrap }
+
+/* Where SabkhaGuard fits: a line down to the heading, then three cards */
+.home-services { padding:0 var(--gutter) clamp(90px,10vw,180px); background:var(--paper); text-align:center }
+.home-services::before { content:""; display:block; width:1px; height:clamp(80px,9vw,160px); margin:0 auto clamp(36px,4vw,64px); background:linear-gradient(var(--hair-strong),var(--ink)) }
+.home-services h2 { max-width:17ch; margin:0 auto clamp(40px,4.4vw,80px); font-size:clamp(36px,4.4vw,84px) }
+.home-compare { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:0; text-align:right }
+.home-compare div { display:flex; flex-direction:column; gap:20px; min-height:clamp(220px,20vw,300px); padding:clamp(24px,2.4vw,36px); border-radius:var(--r-l); background:var(--card) }
+.home-compare dt { font-size:clamp(28px,2.4vw,44px); font-weight:500; letter-spacing:-.04em; line-height:1 }
+.home-compare dd { margin:auto 0 0; color:var(--muted); font-size:17px; line-height:1.4 }
+.home-compare .is-us { background:var(--night); color:#fff }
+.home-compare .is-us dt { color:var(--lime) }
+.home-compare .is-us dd { color:#d6dfd4 }
+.home-honest { display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px 40px; align-items:baseline; max-width:980px; margin:16px auto 0; padding:clamp(22px,2.4vw,34px); border:1px solid var(--hair-strong); border-radius:var(--r-l); text-align:right }
+.home-honest h3 { font-size:clamp(20px,1.6vw,26px) }
+.home-honest p { color:var(--muted); font-size:17px; line-height:1.4 }
+
+@media(hover:hover) {
+  .home-compare div { transition:transform .6s var(--out), box-shadow .6s var(--out) }
+  .home-compare div:hover { transform:translateY(-4px); box-shadow:0 34px 60px -34px #0e1c1366 }
+}
+@media(max-width:1040px) {
+  .home-salt-copy,.home-tech,.home-shortlist { grid-template-columns:1fr }
+  .home-cycle,.home-figures { grid-template-columns:1fr 1fr }
+  .home-compare { grid-template-columns:1fr }
+  .home-compare div { min-height:0 }
+}
+@media(max-width:760px) {
+  .home-cards { grid-template-columns:1fr }
+  .home-card { min-height:400px }
+  .home-cycle { grid-template-columns:1fr }
+  .home-cycle li { min-height:0 }
+  .home-cycle strong { margin-top:16px }
+  .home-figures dd { font-size:clamp(34px,10vw,56px) }
+  .home-honest { grid-template-columns:1fr }
+  .home-scan figcaption { inset:10px 10px auto }
+}
+@media(max-width:480px) { .home-figures { grid-template-columns:1fr } }
+/* The scanned side darkens a little so the flagged areas stand out */
+.home-scan img { z-index:0 }
+.home-scan::before { content:""; position:absolute; inset:0; z-index:1; background:#020604; opacity:.42; clip-path:inset(0 calc(100% - var(--scan) * 100%) 0 0) }
+.home-scan .home-scan-flags { z-index:2 }
+.home-scan-line { z-index:3 }
+.home-scan figcaption { z-index:4 }
+
+/* ---------- With the plot explorer (study.css) ---------- */
+/* The chapter tabs keep filling with the scroll; with no script the open chapter shows full */
+.tour a:not(.tour-next)::before { inset:-1px 0 auto; height:2px; transform:scaleX(var(--p,0)) }
+.tour a[aria-current]:not(.tour-next)::before { transform:scaleX(var(--p,1)) }
+/* Plot explorer opens like the other tools: the trail laid over a dark band */
+#study .breadcrumb { padding-block:0; border:0; background:none; color:#ffffffad }
+#study .breadcrumb span { color:var(--night) }
+#study-loading { min-height:70svh; padding:var(--hero-top) var(--gutter) 10svh; background:var(--deep); color:#ffffffb3; font:500 12px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+#study .record { padding-top:var(--hero-top); background:radial-gradient(ellipse at 20% 20%,#1d3a26,transparent 60%),var(--deep) }
+#study-title { letter-spacing:-.052em }
+.study-action { gap:10px; padding:14px 16px; border-radius:8px; font:500 12.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase; transition:background .3s }
+.visit-strip { background:radial-gradient(ellipse at 20% 40%,#1d3a26,transparent 60%),var(--deep) }
+.trial { background:var(--paper) }
+.study-context { background:#e8ece0 }
+#study-plot { border-radius:8px; font:500 13px/1.2 var(--mono) }
+.audit { border-radius:var(--r-xl) }
+.audit-switch button { font:500 12px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
+[data-page=study] .continue::before { background-image:url(assets/geo/satellite.webp) }
+
+/* The plot explorer card spans the row above the four tools */
+.home-cards>.card-study { grid-column:1/-1; min-height:clamp(320px,30vw,500px) }
+.card-study::before { background:url(assets/geo/ndvi.png) 60% 58%/118% auto no-repeat,radial-gradient(ellipse at 40% 55%,#173a24,#06100a 72%) }
+@media(max-width:760px) { .card-study::before { background-size:220% auto,auto } }
+/* Fatima's folding notes and results heading join the same system */
+main :is(.audit-details,.study-method)>summary {
+  display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px 0; list-style:none; cursor:pointer; color:inherit;
+  font:500 clamp(17px,1.3vw,21px)/1.25 var(--font); letter-spacing:-.02em;
+}
+main :is(.audit-details,.study-method)>summary::after {
+  content:"+"; display:grid; place-items:center; flex:none; width:34px; height:34px; border:1px solid currentColor; border-radius:50%;
+  font:300 22px/1 var(--font); opacity:.7; transition:transform .45s var(--out);
+}
+main :is(.audit-details,.study-method)>summary::-webkit-details-marker { display:none }
+.audit-details { border-block:1px solid var(--hair-strong) }
+.evidence-section>h3 { margin-top:clamp(28px,3vw,56px); font-size:clamp(28px,2.8vw,52px); letter-spacing:-.045em }
+.card-study::before { filter:saturate(1.5) brightness(1.3) }
+
+/* Island entry points and field notes */
+#hero-title .line + .line { color:var(--lime) }
+.island-start { display:flex; align-items:center; gap:clamp(12px,1.3vw,24px); margin-top:clamp(14px,3.2svh,40px); white-space:nowrap }
+.island-start a { display:inline-flex; align-items:center; min-height:44px; font-size:clamp(14px,1.14vw,21px); font-weight:500; letter-spacing:-.01em }
+.island-start a.play-tour {
+  gap:.55em; padding:.84em 1.14em; border-radius:100px; text-shadow:none; color:#091c10; background:var(--lime);
+  transition:background-color .25s,box-shadow .25s;
+}
+.island-start a.play-tour:hover { text-decoration:none; background:white; box-shadow:0 0 32px #beff9730 }
+.home-figures a { display:inline-block; color:var(--lime); text-underline-offset:3px }
+.field-feedback { display:grid; grid-template-columns:1fr 1fr; gap:48px 7vw; padding:var(--section-space) var(--gutter); color:var(--ink); background:linear-gradient(-145deg,#dfecd1,var(--paper) 78%) }
+.field-feedback h2 { margin:28px 0 22px; max-width:14ch; font-size:clamp(44px,5.3vw,100px) }
+.field-feedback p:not(.tag) { font-size:clamp(17px,1.3vw,23px); line-height:1.45; max-width:50ch; color:#35453b }
+.feedback-notes article { padding-top:26px; border-top:1px solid var(--hair-strong) }
+.feedback-notes article+article { margin-top:40px }
+.feedback-notes h3 { margin:0 0 16px }
+.feedback-notes a { margin-top:18px }
+.field-feedback a:focus-visible { outline-color:var(--ink) }
+.report .farm-pass { display:grid; grid-template-columns:.9fr 1.1fr; border-radius:var(--r-xl); overflow:hidden; background:var(--white); color:var(--ink) }
+.pass-cover { display:grid; place-items:center; align-content:center; gap:32px; background:linear-gradient(#07190a12,#07190a55),url(assets/liwa-oasis.webp) 58% center/cover; padding:36px 15px }
+.pass-cover a { padding:10px 16px; border-radius:100px; background:#11251aeb; color:var(--lime); border:1px solid #fff5; font-size:15px; text-decoration:none }
+.pass-cover a:hover { background:var(--lime); color:var(--night) }
+.pass-cover a:focus-visible { box-shadow:0 0 0 3px white }
+.pass-cover img { width:clamp(184px,18vw,265px); filter:drop-shadow(0 10px 22px #07150ea3); rotate:6deg; transition:rotate .8s var(--out) }
+.pass-cover:hover img { rotate:0deg }
+.farm-pass form { display:grid; justify-items:start; align-content:center; gap:18px; padding:clamp(24px,4vw,72px); min-width:0 }
+.report .farm-pass h4 { font-size:clamp(34px,3.3vw,66px); margin:0 }
+.farm-pass label { display:grid; gap:6px; width:100%; font-size:16px; font-weight:500 }
+.farm-pass input,.farm-pass select { min-height:46px; padding:8px 12px; color:var(--ink); background:#f7f9f2; border:1px solid var(--hair-strong); border-radius:6px; width:100%; min-width:0; font-size:16px; text-align:start; box-sizing:border-box }
+.farm-pass #pass-status { max-width:47ch; margin:0; font-size:15px; color:var(--muted) }
+@media(max-width:960px) {
+  .field-feedback,.report .farm-pass { grid-template-columns:minmax(0,1fr) }
+  .farm-pass form { padding:24px 18px }
+}
+@media(max-width:1060px),(max-height:580px) {
+  .island-start { gap:12px; margin-top:1.6svh }
+  .island-start a { font-size:13px; min-height:38px }
+  .island-start a.play-tour { padding:.7em .85em }
+}
+@media(min-width:741px) and (max-width:860px) {
+  .island-start { gap:8px }
+  .island-start a { font-size:12px }
+}
+#card-community::before { display:none }
+#farm-community-title { scroll-margin-top:24px }
+@media(min-width:961px) { #tab-community { scroll-margin-top:155px } }
+@media(prefers-reduced-motion:reduce) { .pass-cover img { rotate:0deg } }

@@ -13,6 +13,12 @@ When weather facts are supplied, they describe an illustrative weather example f
 Dry-spell losses avoided are an assumption about inefficient irrigation that could be removed. Keep that volume separate from saved well water due to source substitution or an irrigation hold. Explain moisture-guided drip and checking root-zone salinity. For humid spells, describe the GEN-L maximum as a published rating. Use measured output and energy to judge local performance. After rain, discuss checking drainage and keeping field runoff out of the roof tank. Nitrogen and phosphorus from fertilizer can drive eutrophication and low oxygen. Pesticides can harm aquatic life through a separate pathway. Ground cover and buffers can slow runoff. The runoff path is an illustration without measured pollution or predicted removal rates.
 Use any supplied scenario only when relevant, clearly label it mock, and distinguish required fresh water from allocated fresh water. When a plot is missing from the plan, say so. Use conceptual explanations when no plan facts are present.`;
 
+// The visitor's language, chosen with the site's English / Arabic switch. Arabic replies keep every number, unit and
+// product name exactly as supplied so the figures still match the model on screen.
+const LANGUAGES = {
+  ar: "Reply in clear Modern Standard Arabic, in the same short format. Write numbers with digits 0-9 and keep units such as L/day, kWh and dS/m, and the names SabkhaGuard, U-Net, Qwen and EAD, unchanged. Call Ma Hawa \"ما هوا\". The visitor's question may be in English or Arabic.",
+};
+
 const TOPICS = {
   environment: "The environment card covers salt buildup, crop stress and possible groundwater savings.",
   mahawa: "Ma Hawa GEN-L is rated for 3,300 L/day at 26.6°C and 60% RH and up to 6,000 L/day. Business projections are examples before costs.",
@@ -68,7 +74,7 @@ export function GET() {
 }
 
 export async function POST(request) {
-  let question, topic, scenario, plotId, weather;
+  let question, topic, scenario, plotId, weather, lang;
   try {
     if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return json({ error: "Send a JSON question." }, 415);
     if (Number(request.headers.get("content-length")) > 4096) return json({ error: "Request is too large." }, 413);
@@ -79,6 +85,7 @@ export async function POST(request) {
     if (!question || question.length > 500) return json({ error: "Enter a question of up to 500 characters." }, 400);
     topic = typeof input.topic === "string" && Object.hasOwn(TOPICS, input.topic) ? input.topic : "";
     scenario = input.scenario === undefined ? DEFAULT_SCENARIO : validateScenario(input.scenario);
+    lang = Object.hasOwn(LANGUAGES, input.lang) ? input.lang : "";
     plotId = typeof input.plotId === "string" && /^\d{4,9}$/.test(input.plotId) ? input.plotId : undefined;
     weather = input.weather === undefined ? undefined : validateWeather(input.weather);
   } catch {
@@ -88,11 +95,11 @@ export async function POST(request) {
   const key = process.env.GROQ_API_KEY?.trim();
   if (!key) return json({ error: "Live guide is not configured." }, 503);
   if (!allowRequest(request)) return json({ error: "The live guide is busy." }, 429);
-  const context = (TOPICS[topic] ?? "") + planFacts(question, topic, scenario, plotId, weather);
+  const context = (TOPICS[topic] ?? "") + planFacts(question, topic, scenario, plotId, weather) + (lang ? ` ${LANGUAGES[lang]}` : "");
   try {
     const message = await askGroq(key, {
       messages: [{ role: "system", content: `${GUIDE}\n\n${context}` }, { role: "user", content: question }],
-      max_completion_tokens: 350,
+      max_completion_tokens: lang ? 700 : 350, // Arabic text takes more tokens for the same length
     }, AbortSignal.timeout(10000));
     const answer = typeof message.content === "string" ? message.content.trim() : "";
     if (!answer) return json({ error: "The guide returned no answer." }, 502);
