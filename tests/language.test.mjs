@@ -64,6 +64,19 @@ test("offline Arabic questions select relevant answers, including the new cost p
   }
 });
 
+test("the offline plot prompt explains the dry spell in both languages", () => {
+  const t = page("https://example.org/", "ar").sabkhaLocale.text;
+  const prompt = "How could plot 341792 avoid wasting irrigation water during this dry spell while managing salt?";
+  const allocation = { weatherSummary: "Selected plot", weather: {
+    weather: "dry", sourcesLitresPerDay: { maHawa: 0, storedRain: 0, well: 12500 },
+  } };
+  for (const question of [prompt, t(prompt)]) {
+    const reply = localGuide.answer(question, { allocation });
+    assert.equal(reply.lines[0], allocation.weatherSummary);
+    assert.match(reply.lines[1], /stored rain 0/);
+  }
+});
+
 test("both Arabic calendar reminders retain valid short UTF-8 lines", () => {
   for (const action of ["dates", "walk"]) {
     const file = reminder(action, "2027-01-10", new Date(2026, 11, 18), "ar");
