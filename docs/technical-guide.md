@@ -12,7 +12,7 @@ The maps, sample walkthrough, 3D scenes and built-in guide run in the browser. S
 
 ### Set up the freshwater allocation agent
 
-The allocation page uses the saved 25-plot U-Net and historical groundwater screening, plus mock water inputs. Available freshwater is the machine count × litres per machine per day × the share available for farms. The [GEN-L specifications](https://mahawa.ae/docs/GEN_L/GEN_L_Specs.pdf#page=1) list 3,300 L/day at 26.6°C and 60% humidity, and 6,000 L/day as the maximum. The demo starts at 10 machines at the reference condition.
+The allocation page uses the saved 25-plot U-Net and historical groundwater screening, plus mock water inputs. Available freshwater is the machine count × litres per machine per day × the share available for farms. The [GEN-L specifications](https://connect.mahawa.ae/api/v1/public/machines/gen-l/documents/specification#page=1) list 3,300 L/day at 26.6°C and 60% humidity, and 6,000 L/day as the maximum. The demo starts at 10 machines at the reference condition.
 
 - Each priority score combines mapped overlap (65%) and the share of each farm’s daily irrigation that needs to be fresh (35%). The optimizer gives each plot its whole claim or nothing, smallest claim first, so the most plots reach the target. Priority breaks ties, and water that cannot finish another claim is left spare.
 - The browser and Vercel use the same calculations. Qwen asks the server to load the saved screening, run the allocation and return a summary. The model writes field-check recommendations from those results. The table and CSV come from the calculation.
@@ -112,7 +112,7 @@ Run `python tools/build_pipeline_assets.py` to rebuild the browser walkthrough�
 ### Liwa weather context
 
 - The local climate archive contains **19,512 hourly records** of 2 m temperature and relative humidity from ERA5-Land for January–March of 2024, 2025 and 2026. The three representative locations along the shortlist use distinct ERA5-Land grid cells.
-- These seasonal reanalysis values describe regional conditions. Site-specific Ma Hawa yield still needs production data at the expected operating temperature and humidity. The manufacturer's GEN-L sheet lists 3,300 L/day at 26.6°C and 60% relative humidity. [Open-Meteo historical archive](https://open-meteo.com/en/docs/historical-weather-api) · [Copernicus ERA5-Land](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land) · [Ma Hawa GEN-L specifications](https://mahawa.ae/docs/GEN_L/GEN_L_Specs.pdf)
+- These seasonal reanalysis values describe regional conditions. Site-specific Ma Hawa yield still needs production data at the expected operating temperature and humidity. The manufacturer's GEN-L sheet lists 3,300 L/day at 26.6°C and 60% relative humidity. [Open-Meteo historical archive](https://open-meteo.com/en/docs/historical-weather-api) · [Copernicus ERA5-Land](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land) · [Ma Hawa GEN-L specifications](https://connect.mahawa.ae/api/v1/public/machines/gen-l/documents/specification)
 
 ```bash
 python -m sabkhaguard.climate
