@@ -52,6 +52,27 @@ test("the pipeline agent sees the weather example in the tool result", async (t)
   assert.equal(facts.poolingArea.irrigationHeld, true);
 });
 
+test("an invented desalination unit or full replacement of a required well falls back to the checklist", async (t) => {
+  setKey(t, "test-key");
+  let advice;
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    const body = JSON.parse(options.body);
+    if (body.tool_choice === "required") {
+      return Response.json({ choices: [{ message: { tool_calls: [{ id: "c1", type: "function", function: { name: "run_liwa_allocation", arguments: "{}" } }] } }] });
+    }
+    const bullets = [advice, "Check the well.", "Inspect the drippers."];
+    return Response.json({ choices: [{ message: { content: JSON.stringify({ bullets }) } }] });
+  });
+  for (advice of ["Operate the desalination unit at full capacity.", "Divert the entire daily irrigation demand to Ma Hawa.", "شغّل وحدة التحلية."]) {
+    const response = await plan(post("/api/allocation-plan", { ...scenario, weather: DEFAULT_WEATHER, plotId: "341792" }));
+    const body = await response.json();
+    assert.equal(body.agent, "unavailable");
+    assert.ok(body.weather.sourcesLitresPerDay.well > 0);
+    assert.equal(body.plan.summary.targetsMet, 3);
+    assert.ok(body.recommendations.length && !body.recommendations.includes(advice));
+  }
+});
+
 test("the guide sees rain used in the mix, without a hypothetical storm on dry or humid days", async (t) => {
   setKey(t, "test-key");
   const seen = [];
