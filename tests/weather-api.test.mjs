@@ -52,6 +52,27 @@ test("the pipeline agent sees the weather example in the tool result", async (t)
   assert.equal(facts.poolingArea.irrigationHeld, true);
 });
 
+test("the guide sees rain used in the mix, without a hypothetical storm on dry or humid days", async (t) => {
+  setKey(t, "test-key");
+  const seen = [];
+  t.mock.method(globalThis, "fetch", async (_url, options) => {
+    const { messages } = JSON.parse(options.body);
+    seen.push(JSON.parse(messages[0].content.split("Use these facts when relevant: ").at(-1)));
+    return Response.json({ choices: [{ message: { content: "Check the tank before irrigation." } }] });
+  });
+  for (const [mode, day, expectedRain] of [["dry", 3, 0], ["dry", 2, 2500], ["humid", 3, 0]]) {
+    const response = await guide(post("/api/guide", {
+      question: "What is in this mix?", scenario, plotId: "341792",
+      weather: { ...DEFAULT_WEATHER, mode, day, useRain: mode === "dry" },
+    }));
+    assert.equal(response.status, 200);
+    const facts = seen.at(-1);
+    assert.equal(facts.rain, undefined);
+    assert.equal(facts.sourcesLitresPerDay.storedRain, expectedRain);
+    assert.equal(facts.tank.withdrawnL, expectedRain);
+  }
+});
+
 test("the guide explains the selected weather and plot from server-side numbers", async (t) => {
   setKey(t, "test-key");
   t.mock.method(globalThis, "fetch", async (_url, options) => {
