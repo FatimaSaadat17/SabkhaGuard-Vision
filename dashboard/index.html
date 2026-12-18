@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="site-weather.css?v=20261211-site-weather">
   <link rel="stylesheet" href="farm-plan.css?v=20261214-judge-fixes">
   <link rel="stylesheet" href="theme.css?v=island-3">
-  <link rel="stylesheet" href="study.css?v=1">
+  <link rel="stylesheet" href="study.css?v=budget-1">
   <link rel="stylesheet" href="studio.css?v=field-tour-1">
   <link rel="stylesheet" href="language.css">
   <script src="arabic.js" defer></script>
@@ -43,7 +43,7 @@
   <script type="module" src="eco3d.js?v=field-1"></script>
   <script type="module" src="eco.js?v=island-3"></script>
   <script type="module" src="earth.js?v=descent-1"></script>
-  <script type="module" src="study.js?v=field-tour-1"></script>
+  <script type="module" src="study.js?v=budget-1"></script>
   <script src="vendor/lenis.min.js" defer></script>
   <script type="module" src="motion.js?v=field-tour-1"></script>
   <script type="module" src="home.js?v=field-tour-1"></script>
@@ -320,8 +320,59 @@
             <h3 id="trial-result"></h3>
             <p id="trial-detail"></p>
           </div>
+          <section class="plot-budget" aria-labelledby="budget-title">
+            <div class="budget-heading">
+              <div>
+                <p class="eyebrow"><span data-ar="ميزانية تجريبية للقطعة">Example budget · Plot</span> <bdi id="budget-id"></bdi></p>
+                <h3 id="budget-title" data-ar="كم تبلغ التكلفة خلال عام؟">What would one year cost?</h3>
+              </div>
+              <button type="button" id="budget-reset" data-ar="استعادة المثال">Reset budget</button>
+            </div>
+            <p data-ar="نثبت كمية المياه التي تصل إلى المحصول. غيّر نسبة التسرب وعدد الأجهزة أعلاه، ثم أدخل تعرفة فاتورتك وقراءات المضخة وعرض سعر الإصلاح.">Each option delivers the same water to the crop. Use the leak and machine sliders above, then try your electricity bill, pump readings and repair quote.</p>
+            <form id="budget-inputs" autocomplete="off">
+              <div class="budget-fields">
+                <label><span data-ar="أيام الري في السنة">Irrigation days per year</span><input type="number" name="days" required min="1" max="365" step="1"></label>
+                <label><span data-ar="الكهرباء (درهم لكل ك.و.س)">Electricity (AED/kWh)</span><input type="number" name="tariff" required min="0" max="10" step="any" inputmode="decimal"></label>
+                <label><span data-ar="طاقة المضخة (ك.و.س لكل م³)">Pump energy (kWh/m³)</span><input type="number" name="pumpKwh" required min="0" max="100" step="any" inputmode="decimal"></label>
+                <label><span data-ar="عرض الإصلاح (درهم، اختياري)">Repair quote (AED, optional)</span><input type="number" name="repair" min="0" max="10000000" step="0.01" inputmode="decimal"></label>
+              </div>
+              <details>
+                <summary data-ar="أسعار الأجهزة ومصادر الافتراضات">Machine prices and sources</summary>
+                <div class="budget-fields">
+                  <label><span data-ar="سعر الجهاز (درهم)">Price per unit (AED)</span><input type="number" name="price" required min="0" max="10000000" step="0.01"></label>
+                  <label><span data-ar="صيانة الجهاز سنوياً (درهم)">Annual upkeep per unit (AED)</span><input type="number" name="upkeep" required min="0" max="1000000" step="0.01"></label>
+                  <label><span data-ar="عمر الجهاز بالسنوات">Machine life (years)</span><input type="number" name="life" required min="1" max="30" step="1"></label>
+                </div>
+                <p data-ar="نوزّع سعر الجهاز على سنوات عمره ونضيف الصيانة السنوية حتى لو قلّ تشغيله. نفترض إنتاج ما يلزم فقط بحد أقصى 3,300 لتر يومياً لكل جهاز وباستهلاك 350 واط ساعة للتر. الأسعار تجريبية. لا تشمل التمويل والتركيب والتوزيع وصيانة البئر.">We spread purchase price over machine life and add full annual upkeep even with seasonal use. Each unit makes only the required water, up to 3,300 L/day at 350 Wh/L. Prices are illustrative. Financing, installation, distribution and well maintenance are excluded.</p>
+                <p data-ar="نفترض 0.5 ك.و.س لكل م³ لضخ المياه الجوفية استناداً إلى مرجع إقليمي. اقسم قراءة استهلاك المضخة على حجم المياه المضخوخة للفترة نفسها.">The pump starts at a regional reference of 0.5 kWh/m³. Replace it with metered pump electricity divided by the volume pumped over the same period.</p>
+                <a href="https://www.addc.ae/en-US/business/Documents/2025%20Tariff%20%28English%29.pdf#page=6" data-ar="تعرفة أبوظبي الزراعية لعام 2025 ↗">Abu Dhabi agricultural tariff, 2025 ↗</a>
+                <a href="https://leap.sei.org/documents/TechnicalReportUAEWaterEnergyNexus.pdf#page=76" data-ar="مرجع ضخ المياه الجوفية، الملحق ب ↗">AGEDI pumping reference, Annex B ↗</a>
+              </details>
+            </form>
+            <p class="budget-note" data-ar="يبدأ هذا المثال بتعرفة زراعية لعام 2025 تبلغ 4.5 فلس لكل ك.و.س. تحقّق من فئة حسابك. الأجهزة مخصصة لهذه القطعة. يبدأ مثال التوزيع المشترك بتعرفة مستقلة تبلغ 30 فلساً.">This example starts at the 2025 agricultural rate of 4.5 fils/kWh. Check your account category. These machines serve one plot. The shared fleet example starts separately at 30 fils/kWh.</p>
+            <p class="budget-error" id="budget-error" role="alert" hidden data-ar="راجع القيم المميزة. استخدم من 1 إلى 365 يوماً وعمراً للجهاز من سنة إلى 30 سنة.">Check the highlighted inputs. Use 1–365 irrigation days and a machine life of 1–30 years.</p>
+            <div id="budget-results">
+              <table aria-labelledby="budget-title">
+                <thead><tr>
+                  <th scope="col" data-ar="الخيار">Option</th>
+                  <th scope="col" data-ar="ضخ البئر (م³)">Pumped (m³)</th>
+                  <th scope="col" data-ar="تحقق هدف الملوحة؟">Salt target met?</th>
+                  <th scope="col" data-ar="تكلفة السنة (درهم)">Year cost (AED)</th>
+                </tr></thead>
+                <tbody id="budget-rows"></tbody>
+              </table>
+              <p id="budget-missing" class="budget-note" data-ar="أضف عرض الإصلاح لحساب التكلفة الكاملة للخيارين اللذين يشملان الإصلاح.">Enter a quote to include the one-time repair cost in the two repair options.</p>
+              <div class="budget-insight" aria-live="polite">
+                <div><strong id="budget-volume" dir="ltr"></strong><span data-ar="انخفاض الضخ سنوياً بالإصلاح وحده">Less pumping per year from repair alone</span></div>
+                <div><strong id="budget-saving" dir="ltr"></strong><span data-ar="ما يغطيه توفير كهرباء المضخة من تكلفة الإصلاح في عام">Repair cost covered by one year of pump electricity savings</span></div>
+              </div>
+              <p class="budget-note" data-ar="إصلاح التسرب يقلّل الضخ ويحافظ على ملوحة البئر نفسها. تحتاج قيمة أي تحسن في المحصول إلى قياس ميداني.">Repair reduces pumping while leaving the salt concentration unchanged. Any benefit to the harvest still needs field measurements.</p>
+              <button type="button" id="budget-download" data-ar="تنزيل حسابات القطعة ↓">Download plot budget ↓</button>
+            </div>
+          </section>
           <details class="study-method">
             <summary>Assumptions and research</summary>
+            <p data-ar="تخص الافتراضات التالية مقارنة كميات المياه اليومية. تضيف الميزانية السنوية أعلاه كهرباء المضخة وتكاليف الأجهزة وعرض سعر الإصلاح عند إدخاله.">The assumptions below describe the daily water comparison. The annual budget adds pump electricity, equipment costs and any repair quote you enter.</p>
             <p>We assume the leak is on the well line before the tank, and repairs eliminate it. Gross pumping equals the well water that reaches the tank divided by one minus the loss fraction. We keep the amount delivered to the crop constant. Repair reduces pumping but does not dilute salts.</p>
             <p>We add only what the example blend needs, capped at the available supply. We estimate electrical conductivity (ECw) by volume weighting the two waters. A partial blend here illustrates a shortfall. The shared allocation demo serves whole plot targets first.</p>
             <p>The GEN-L reference is 3,300 L/day at 26.6°C and 60% relative humidity. Energy assumes 350 Wh per litre produced with no excess production. Pumping, distribution, repairs and installation are excluded. This comparison cannot establish a cheapest option. Measure local machine output and energy use first.</p>
