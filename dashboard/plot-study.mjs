@@ -1,4 +1,4 @@
-import { SUPPLY_BASES } from "./water-allocation.mjs";
+import { SUPPLY_BASES, WH_PER_LITRE } from "./water-allocation.mjs";
 
 // A dedicated, single-plot trial. Hold crop delivery fixed and vary the
 // volume lost on the well line upstream of the freshwater mixing tank.
@@ -16,7 +16,7 @@ export function compareOptions(farm, leakPercent, units) {
     const delivered = demand - fresh;
     const pumped = repaired ? delivered : delivered / (1 - leakPercent / 100);
     const ec = (delivered * wellEcw + fresh * freshEcw) / demand;
-    return { label, delivered, fresh, pumped, lost: pumped - delivered, ec, energy: fresh * 0.35 };
+    return { label, repaired, blend, delivered, fresh, pumped, lost: pumped - delivered, ec, energy: fresh * WH_PER_LITRE / 1000 };
   }
   const rows = [
     option("Well only", false, false),

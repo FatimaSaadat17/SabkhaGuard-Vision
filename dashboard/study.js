@@ -1,4 +1,5 @@
 import { compareOptions, readingsCsv, windowChange } from "./plot-study.mjs";
+import { BUDGET_DEFAULTS, budgetCsv, plotBudget } from "./plot-budget.mjs";
 
 const byId = id => document.getElementById(id);
 const write = (id, value) => { byId(id).textContent = value; };
@@ -71,6 +72,69 @@ function showSeason() {
   [...byId("study-ticks").children].forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
 }
 
+const budgetForm = byId("budget-inputs");
+const money = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format;
+let currentBudget;
+
+function showBudget() {
+  const farm = examples.get(selected?.id);
+  if (!farm) return;
+  write("budget-id", farm.id);
+  const valid = budgetForm.checkValidity();
+  byId("budget-results").hidden = !valid;
+  byId("budget-error").hidden = valid;
+  currentBudget = null;
+  if (!valid) return;
+  const settings = {};
+  for (const key of Object.keys(BUDGET_DEFAULTS)) {
+    const field = budgetForm.elements.namedItem(key);
+    settings[key] = field.value === "" ? null : field.valueAsNumber;
+  }
+  currentBudget = plotBudget(farm, byId("leak-rate").valueAsNumber, byId("study-units").valueAsNumber, settings);
+  byId("budget-rows").replaceChildren(...currentBudget.rows.map(row => {
+    const tr = document.createElement("tr");
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = row.label;
+    tr.append(label);
+    tr.insertCell().textContent = money(row.pumpedM3);
+    const result = tr.insertCell();
+    result.textContent = row.meetsTarget ? "Yes" : "No";
+    result.dataset.ar = row.meetsTarget ? "نعم" : "لا";
+    result.className = row.meetsTarget ? "met" : "unmet";
+    const total = tr.insertCell();
+    total.textContent = money(row.total ?? row.beforeRepair);
+    if (row.total === null) {
+      const quote = document.createElement("small");
+      quote.textContent = "+ quote";
+      quote.dataset.ar = "+ الإصلاح";
+      total.append(quote);
+    }
+    return tr;
+  }));
+  byId("budget-missing").hidden = !currentBudget.rows.some(row => row.total === null);
+  write("budget-volume", money(currentBudget.avoidedM3) + " m³");
+  write("budget-saving", "AED " + money(currentBudget.repairCeiling));
+}
+
+function resetBudget() {
+  for (const [key, value] of Object.entries(BUDGET_DEFAULTS)) {
+    budgetForm.elements.namedItem(key).value = value ?? "";
+  }
+  showBudget();
+}
+budgetForm.addEventListener("submit", event => event.preventDefault());
+budgetForm.addEventListener("input", showBudget);
+byId("budget-reset").addEventListener("click", resetBudget);
+byId("budget-download").addEventListener("click", () => {
+  if (!currentBudget) return;
+  const link = document.createElement("a");
+  link.href = "data:text/csv;charset=utf-8," + encodeURIComponent(budgetCsv(currentBudget));
+  link.download = "liwa-" + currentBudget.farm.id + "-example-budget.csv";
+  link.click();
+});
+resetBudget();
+
 function showTrial() {
   const example = examples.get(selected.id);
   byId("study-trial").hidden = !example;
@@ -97,6 +161,7 @@ function showTrial() {
     `The blend is ${number(shortfall)} L/day short of the example target. It would take ${unitsNeeded} machines at the reference output.` :
     "The blend reaches the example target at the reference output.";
   write("trial-detail", `Compared with well water alone, repairing the line avoids ${number(rows[0].lost)} L of leakage and the blend replaces ${number(rows[3].fresh)} L of delivered well water. ${outcome}`);
+  showBudget();
 }
 
 function showPlot(id) {
