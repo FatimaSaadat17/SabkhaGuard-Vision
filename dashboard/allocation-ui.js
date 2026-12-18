@@ -271,17 +271,17 @@ export async function createAllocationUI({ onChange }) {
         body: JSON.stringify({ ...scenario, weather: result.weather, plotId, lang: document.documentElement.lang }), signal: request.signal,
       });
       if (!response.ok) throw new Error("Pipeline API unavailable.");
-      const result = await response.json();
+      const reviewResult = await response.json();
       if (pending !== request) return;
       // The server runs the same optimizer and weather model. The page keeps its own copy of the plan.
       const steps = ["Loaded the saved U-Net screening results and mock farm inputs.", "Calculated Ma Hawa supply for this scenario.", "Optimized allocations across the shortlisted plots."];
-      if (result.agent === "qwen") steps.push("Qwen reviewed the calculated plan and wrote the checks below.");
+      if (reviewResult.agent === "qwen") steps.push("Qwen reviewed the calculated plan and wrote the checks below.");
       const messages = {
         qwen: "Qwen review complete · mock scenario",
         "not-configured": "Calculated on the server. Add GROQ_API_KEY in Vercel to enable the Qwen review.",
         unavailable: "Qwen is temporarily unavailable. The calculated plan and built-in checks are ready.",
       };
-      showRecs(result.recommendations, messages[result.agent] ?? messages.unavailable, steps);
+      showRecs(reviewResult.recommendations, messages[reviewResult.agent] ?? messages.unavailable, steps);
     } catch {
       if (pending === request) showRecs(story.checklist, "The hosted review could not run. The browser’s calculation and field checks are ready.");
     } finally {
