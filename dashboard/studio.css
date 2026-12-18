@@ -435,6 +435,7 @@ input[type=range]::-moz-range-thumb { width:18px; height:18px; background:#fff; 
 
 /* ---------- Guide and farm details ---------- */
 .guide-drawer { padding:28px; background:var(--paper); box-shadow:-30px 0 80px #0006 }
+.guide-drawer :focus-visible, .plot-dialog :focus-visible { outline:2px solid var(--ink); outline-offset:3px }
 .agent-head h2 { font-size:clamp(30px,2.4vw,40px); letter-spacing:-.045em }
 .agent-connection { font:500 11.5px/1 var(--mono); letter-spacing:.02em; text-transform:uppercase }
 .agent-context { border-radius:var(--r-l); background:var(--night) }
