@@ -2,7 +2,7 @@
 
 **Where should a Liwa grower test for salt first, and would fixing a leak or blending water help more?** Salty irrigation can leave salt around roots. Heavy rain can carry soil and fertilizer off the farm. SabkhaGuard helps growers and irrigation crews in Al Dhafra choose a plot to inspect, then compare options before spending money.
 
-[Open the live demo](https://sabkha-guard-vision.vercel.app/) · [العربية](https://sabkha-guard-vision.vercel.app/?lang=ar) · [60-second tour](https://sabkha-guard-vision.vercel.app/tour.html) · [Download the narrated walkthrough](docs/media/sabkhaguard-demo.mp4?raw=true) (4:57, 15 MB, English captions)
+[Open the live demo](https://sabkha-guard-vision.vercel.app/) · [العربية](https://sabkha-guard-vision.vercel.app/?lang=ar) · [60-second tour](https://sabkha-guard-vision.vercel.app/tour.html) · [Download the narrated walkthrough](https://raw.githubusercontent.com/FatimaSaadat17/SabkhaGuard-Vision/main/docs/media/sabkhaguard-demo.mp4) (4:57, 15 MB, English captions)
 
 [![Frame at 02:05 showing the shared tank and three green plots that reach their example salt target. Open the interactive water planner.](docs/media/allocation.jpg)](https://sabkha-guard-vision.vercel.app/#allocation)
 
