@@ -2,6 +2,8 @@
 
 **Which Liwa farms should we test for salt first, and where would a limited supply of fresh water help most?**
 
+**[Judges’ guide · Watch the demo, inspect the data flow and verify the results](JUDGES.md)**
+
 [Open the live demo](https://sabkha-guard-vision.vercel.app/) · [Take the 60-second tour](https://sabkha-guard-vision.vercel.app/tour.html) · [العربية](https://sabkha-guard-vision.vercel.app/?lang=ar)
 
 ## The problem
@@ -49,7 +51,7 @@ In the [proposed field pilot](docs/liwa-weather-pilot.md), crews would meter wel
 
 The one-season and ten-season models gave identical predictions on the 82 evaluation squares. A field pilot would need an independent test. The winter imagery leaves summer irrigation demand unobserved.
 
-To run the demo locally, use Git and Python 3.
+To run the demo locally, use Git and Python 3. We tested it with Python 3.12.
 
 ```bash
 git clone https://github.com/FatimaSaadat17/SabkhaGuard-Vision.git
@@ -57,7 +59,7 @@ cd SabkhaGuard-Vision/dashboard
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local dashboard](http://127.0.0.1:8000/). On Windows, replace `python3` with `py`. The static server supports the maps, calculator, 3D walkthrough and built-in guide. Live AI replies require the hosted API.
+Open [the local dashboard](http://127.0.0.1:8000/). If `python3` points to an older installation, use `python3.12` if installed. On Windows, replace `python3` with `py`. The static server supports the maps, calculator, 3D walkthrough and built-in guide. Live AI replies require the hosted API.
 
 To run the tests, use `node --test tests/*.test.mjs` from the repository root with Node.js 22. No npm installation is required.
 
